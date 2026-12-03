@@ -72,6 +72,13 @@ export const ENDINGS = {
       'Ele não senta no trono: deita-se sobre ele, como quem guarda uma toca. Enquanto a lua permanecer no céu do Abismo, nenhuma presa escapa da caçada eterna.',
     ],
   },
+  seraphis: {
+    title: 'O NINHO SOBRE O TRONO',
+    text: [
+      'Seraphis assenta o corpo sobre o trono como quem volta a um berço. As serpentes descem pelos degraus, e a areia do Abismo se ergue para saudar a imperatriz que a morte não soube guardar.',
+      'Cada prece que sobe vira veneno na garganta. O inferno, enfim, tem uma rainha que não pede culto: ela o exige, e quem recusa é engolido pelo ninho.',
+    ],
+  },
   azrael: {
     title: 'O JULGAMENTO INVERTIDO',
     text: [

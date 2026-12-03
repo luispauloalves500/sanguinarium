@@ -591,6 +591,71 @@ const azraelProj = {
 };
 
 
+
+const seraphisMoves = {
+  lp: mv('lp', 'Picada', 13, [hit(4, 6, [0.25, 1.1, 1.1, 1.6], 24, 'high', { hs: 14, bs: 10 })],
+    { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'jab' }),
+  lp2: mv('lp2', 'Picada (2)', 15, [hit(4, 6, [0.25, 1.1, 1.15, 1.6], 24, 'high', { hs: 14, bs: 10 })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
+  hp: mv('hp', 'Chicote de Cauda', 28, [hit(9, 12, [0.25, 0.8, 1.55, 1.7], 54, 'mid', { hs: 18, bs: 13, push: 0.1, heavy: true })],
+    { cancel: ['hk', ...STD_CANCEL], anim: 'axeSwing' }),
+  lk: mv('lk', 'Chute da Areia', 17, [hit(5, 7, [0.25, 0.4, 1.3, 0.95], 32, 'mid', { hs: 15, bs: 10 })],
+    { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
+  lk2: mv('lk2', 'Chute da Areia (2)', 18, [hit(5, 7, [0.25, 0.9, 1.3, 1.55], 32, 'high', { hs: 16, bs: 10 })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'kickHigh', chainOnly: true }),
+  hk: mv('hk', 'Chute Imperial', 30, [hit(10, 13, [0.25, 0.9, 1.5, 1.75], 64, 'high', { hs: 20, bs: 14, push: 0.11, heavy: true })],
+    { cancel: STD_CANCEL, anim: 'kickHigh' }),
+  clp: mv('clp', 'Picada Baixa', 14, [hit(4, 6, [0.25, 0.5, 1.1, 0.95], 22, 'mid', { hs: 13, bs: 9 })],
+    { crouch: true, cancel: ['clp', 'chp', ...STD_CANCEL], anim: 'cjab' }),
+  chp: mv('chp', 'Serpente Ascendente', 30, [hit(7, 10, [0.1, 0.8, 1.05, 2.35], 74, 'mid', { launch: 0.24, kd: true, hs: 30, bs: 13, heavy: true, push: 0.03 })],
+    { crouch: true, cancel: ['special'], anim: 'uppercut' }),
+  clk: mv('clk', 'Rasteira de Areia', 17, [hit(5, 7, [0.25, 0, 1.3, 0.35], 26, 'low', { hs: 13, bs: 9 })],
+    { crouch: true, cancel: ['clk', 'special'], anim: 'clow' }),
+  chk: mv('chk', 'Rasteira', 32, [hit(9, 12, [0.25, 0, 1.6, 0.35], 56, 'low', { kd: true, launch: 0.07, hs: 30, bs: 12, heavy: true })],
+    { crouch: true, anim: 'sweep' }),
+  jlp: mv('jlp', 'Picada Aérea', 40, [hit(3, 16, [0.05, 0.6, 0.9, 1.25], 26, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jpunch' }),
+  jhp: mv('jhp', 'Cauda Aérea', 40, [hit(6, 16, [0.05, 0.1, 1.2, 1.3], 58, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jaxe' }),
+  jlk: mv('jlk', 'Joelhada Aérea', 40, [hit(3, 16, [0.05, 0.3, 0.9, 0.95], 30, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jknee' }),
+  jhk: mv('jhk', 'Chute Voador', 40, [hit(6, 15, [0.15, 0.35, 1.2, 1.0], 62, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jkick' }),
+  grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
+  serpente: mv('serpente', 'Serpente Venenosa', 38, [], { kind: 'special', anim: 'castLow', spawn: [{ f: 12, proj: 'snake' }] }),
+  danca_serpente: mv('danca_serpente', 'Dança da Serpente', 50, [
+    hit(8, 10, [0.1, 0.5, 1.4, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(14, 16, [0.1, 0.5, 1.4, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(20, 22, [0.1, 0.5, 1.45, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(28, 32, [0.1, 0.4, 1.55, 1.9], 28, 'mid', { hs: 24, bs: 12, push: 0.12, kd: true, launch: 0.08, poison: 80 }),
+  ], { kind: 'special', anim: 'flurry', vel: [{ f0: 6, f1: 30, vx: 0.07 }], multi: true }),
+  tempestade_areia: mv('tempestade_areia', 'Tempestade de Areia', 44, [], { kind: 'special', anim: 'castUp', spawn: [{ f: 12, proj: 'sand', atTarget: true }] }),
+  maldicao: mv('maldicao', 'Maldição Ancestral', 42, [], { kind: 'special', anim: 'cast', spawn: [{ f: 12, proj: 'curse' }] }),
+  ninho_viboras: mv('ninho_viboras', 'Ninho de Víboras', 40, [], { kind: 'special', anim: 'castLow', spawn: [{ f: 14, proj: 'ninho' }] }),
+  constricao: mv('constricao', 'Constrição', 42, [], { kind: 'special', anim: 'grab', cmdGrab: { f0: 8, f1: 11, range: 1.4, dmg: 110, slam: true } }),
+  picada_ceu: mv('picada_ceu', 'Picada do Céu', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.65], 72, 'mid', { launch: 0.26, kd: true, hs: 30, bs: 16, heavy: true, push: 0.02, poison: 70 })],
+    { kind: 'special', anim: 'slashUp' }),
+  deslize_areia: mv('deslize_areia', 'Deslize de Areia', 36, [hit(8, 20, [0.1, 0, 1.5, 0.45], 62, 'low', { kd: true, launch: 0.06, hs: 24, bs: 12, push: 0.1 })],
+    { kind: 'special', anim: 'slide', vel: [{ f0: 5, f1: 20, vx: 0.22 }], invuln: [4, 12] }),
+  imperio_serpente: mv('imperio_serpente', 'Império das Serpentes', 50, [hit(9, 15, [0.2, 0.3, 2.2, 2.0], 0, 'mid', { effect: 'cinematic', bs: 12, push: 0.1 })],
+    { kind: 'super', anim: 'castLow', invuln: [0, 10],
+      seq: { dur: 155, hits: [{ f: 28, dmg: 50 }, { f: 52, dmg: 50 }, { f: 76, dmg: 50 }, { f: 128, dmg: 150 }] } }),
+  sarcofago_areia: mv('sarcofago_areia', 'Sarcófago de Areia', 54, [hit(12, 18, [0.2, 0.2, 2.4, 2.2], 0, 'mid', { effect: 'cinematic', bs: 14, push: 0.08 })],
+    { kind: 'super', anim: 'castUp', invuln: [0, 12],
+      seq: { dur: 165, hits: [{ f: 40, dmg: 70 }, { f: 80, dmg: 70 }, { f: 140, dmg: 190 }] } }),
+};
+seraphisMoves.lp.chainName = 'Picadas Gêmeas';
+
+const seraphisProj = {
+  snake: { vx: 0.14, y: 0.0, box: [-0.5, 0, 0.55, 0.4], life: 70, clash: false, fx: 'snake', ground: true,
+    hit: hit(0, 0, null, 56, 'low', { kd: true, launch: 0.08, hs: 28, bs: 13, push: 0.06, poison: 120 }), ex: { vx: 0.18, dmg: 78, poison: 180 } },
+  sand: { vx: 0, y: 0, delay: 8, box: [-0.9, 0, 0.9, 2.0], life: 130, clash: false, fx: 'sand', linger: true, tick: 30, ground: true,
+    hit: hit(0, 0, null, 12, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 90 }), ex: { dmg: 16, poison: 160, wide: 0.9 } },
+  curse: { vx: 0.16, y: 1.2, box: [-0.35, -0.3, 0.35, 0.4], life: 55, clash: true, fx: 'curse',
+    hit: hit(0, 0, null, 48, 'mid', { hs: 20, bs: 12, push: 0.05, effect: 'freeze', freeze: 32, poison: 100 }),
+    ex: { vx: 0.2, dmg: 68, freeze: 48, poison: 160 } },
+  ninho: { vx: 0, y: 0, delay: 20, box: [-0.45, 0, 0.45, 0.35], life: 240, clash: false, fx: 'ninho', ground: true, maxActive: 1,
+    hit: hit(0, 0, null, 70, 'low', { hs: 24, bs: 8, push: 0.04, poison: 140, kd: true, launch: 0.08 }),
+    ex: { dmg: 95, poison: 200 } },
+};
+
+
 const SPECIAL_CMDS = {
   qcfP: { motion: [2, 6], btn: 'P', label: '↓ → + Soco' },
   qcfK: { motion: [2, 6], btn: 'K', label: '↓ → + Chute' },
@@ -917,7 +982,44 @@ export const CHARACTERS = {
       close: ['asas_cortantes', 'investida_serafim', 'juizo_raio', 'asa_ascendente'], long: ['corte_alado', 'raio_celeste', 'mergulho_celeste', 'ascensao'], antiAir: 'asa_ascendente' },
   },
 
+  seraphis: {
+    id: 'seraphis', name: 'Seraphis', title: 'a Imperatriz das Serpentes', proposalNames: true,
+    bio: 'Rainha ancestral ressuscitada: serpentes venenosas, tempestades de areia, maldições que paralisam e um ninho que espera no chão.',
+    height: 1.82, walkF: 0.054, walkB: 0.046, jumpVX: 0.07,
+    moves: seraphisMoves, projectiles: seraphisProj,
+    specials: [
+      { move: 'serpente', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
+      { move: 'danca_serpente', cmd: SPECIAL_CMDS.qcfK, simple: 'f' },
+      { move: 'tempestade_areia', cmd: SPECIAL_CMDS.qcbP },
+      { move: 'maldicao', cmd: SPECIAL_CMDS.qcbK },
+      { move: 'ninho_viboras', cmd: SPECIAL_CMDS.bfP, simple: 'd' },
+      { move: 'constricao', cmd: SPECIAL_CMDS.bfK },
+      { move: 'picada_ceu', cmd: SPECIAL_CMDS.ddP, simple: 'b' },
+      { move: 'deslize_areia', cmd: SPECIAL_CMDS.ddK },
+    ],
+    superMove: 'imperio_serpente', superMove2: 'sarcofago_areia',
+    throwName: 'Abraço da Víbora', throwDmg: 100,
+    transform: 'Deusa da Areia',
+    winPose: 'winSeraphis', aura: 0xc8e060, superRange: 2.2, clonePose: 'cast_s',
+    combos: [
+      { name: 'Picadas Gêmeas', seq: ['lp', 'lp2', 'hp'], input: 'J, J, K' },
+      { name: 'Chute e Cauda', seq: ['lk', 'lk2', 'hp'], input: 'U, U, K' },
+      { name: 'Céu e Maldição', seq: ['chp', 'maldicao'], input: '↓ + K, ↓ ← + Chute' },
+      { name: 'Picadas e Serpente', seq: ['lp', 'lp2', 'hp', 'serpente'], input: 'J, J, K, ↓ → + Soco' },
+      { name: 'Dança e Constrição', seq: ['danca_serpente', 'constricao'], input: '↓ → + Chute, ← → + Chute' },
+    ],
+    fatalities: [
+      { id: 'ninho_mortal', name: 'Ninho Mortal', motion: [2, 6, 2], btn: 'hp', range: [0, 2.4], label: '↓ → ↓ + K (perto)', simple: 'n' },
+      { id: 'maldicao_areia', name: 'Maldição da Areia', motion: [4, 6, 4], btn: 'hk', range: [0, 2.2], label: '← → ← + I (perto)', simple: 'd' },
+      { id: 'coroa_vipera', name: 'Coroa de Víboras', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
+      { id: 'enterro_areia', name: 'Enterro de Areia', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
+    ],
+    ai: { preferred: 2.2, zoning: 0.55, aggression: 0.52, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
+      close: ['danca_serpente', 'constricao', 'deslize_areia', 'picada_ceu'], long: ['serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras'], antiAir: 'picada_ceu' },
+  },
+
 };
+
 
 
 
@@ -989,6 +1091,11 @@ export const FAT_META = {
   asas_da_morte: { dur: 310, dist: 1.2 },
   queda_do_ceu: { dur: 320, dist: 3.2 },
   crucifixao_luz: { dur: 310, dist: 1.0 },
+  ninho_mortal: { dur: 330, dist: 1.6 },
+  maldicao_areia: { dur: 320, dist: 2.0 },
+  coroa_vipera: { dur: 320, dist: 3.2 },
+  enterro_areia: { dur: 310, dist: 1.1 },
 };
+
 
 for (const ch of Object.values(CHARACTERS)) for (const f of ch.fatalities) Object.assign(f, FAT_META[f.id]);

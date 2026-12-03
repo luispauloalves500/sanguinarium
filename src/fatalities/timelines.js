@@ -1648,3 +1648,97 @@ Object.assign(SUPERS, {
     cam.setCine(V(mid - Math.sin(f * 0.018) * 3.2 * dir, 1.8 + f * 0.004, 4.0), V(dx, 1.4, 0), 3);
   },
 });
+
+Object.assign(FATALITIES, {
+  // ---------------- SERAPHIS: Ninho Mortal — o corpo é envolvido e devorado por víboras
+  ninho_mortal(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const VENOM = 0xc8e060;
+    pose(att, f < 30 ? 'castLow_w' : f < 250 ? 'castLow_s' : 'winSeraphis', { speed: 6 });
+    const hits = [50, 80, 110, 150];
+    pose(def, f < 220 ? (hits.some((h) => f >= h && f < h + 8) ? 'writhe' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 220 ? 0.25 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.3); ctx.view.darken(2.8); });
+    hits.forEach((h, i) => ctx.once('s' + i, h, () => {
+      blood.aura(dx, 0.3 + i * 0.2, 0, 8, VENOM, 0.6, 0.02);
+      blood.burst(dx, 0.8, 0, i % 2 ? dir : -dir, 24, 0.8); audio.play('hit'); cam.shake(0.18);
+    }));
+    ctx.once('boom', 220, () => { blood.spark(dx, 1.1, 0, 120, VENOM, 2.0); blood.burst(dx, 1.0, 0, dir, 110, 1.5); audio.play('gore'); audio.play('explosion'); cam.shake(0.6); ctx.hud.flash(); ctx.view.flash(0xc8e060, 40, 0.6, dx, 1.2, 1); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid + Math.sin(f * 0.025) * 2.8 * dir, 1.3, 3.4), V(dx, 1.1, 0), 3);
+  },
+  // ---------------- SERAPHIS: Maldição da Areia — a areia prende e esmaga
+  maldicao_areia(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SAND = 0xc8a060;
+    pose(att, f < 30 ? 'cast_w' : f < 230 ? 'cast_s' : 'winSeraphis', { speed: 6 });
+    pose(def, f < 70 ? 'dizzy' : f < 230 ? 'frozen' : 'tumble', { speed: 14, lift: f >= 230 ? 0.3 : (f > 70 ? 0.15 : 0) });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.35); ctx.view.darken(2.8); });
+    ctx.once('trap', 50, () => { for (let i = 0; i < 6; i++) blood.aura(dx + (i - 2.5) * 0.2, 0.2, 0, 6, SAND, 0.7, 0.01); audio.play('freeze'); cam.shake(0.2); });
+    ctx.once('crush', 120, () => { blood.spark(dx, 0.8, 0, 60, SAND, 1.4); blood.burst(dx, 0.8, 0, dir, 50, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.35); });
+    ctx.once('boom', 230, () => { blood.spark(dx, 1.1, 0, 140, SAND, 2.0); blood.burst(dx, 1.0, 0, dir, 110, 1.6); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.02) * 2.6 * dir, 1.4, 3.5), V(dx, 1.1, 0), 3);
+  },
+  // ---------------- SERAPHIS: Coroa de Víboras (proposta) — as serpentes descem da coroa
+  coroa_vipera(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const VENOM = 0xc8e060;
+    pose(att, f < 30 ? 'castUp_w' : f < 240 ? 'castUp_s' : 'winSeraphis', { speed: 6 });
+    const hits = [48, 76, 104, 140];
+    pose(def, f < 220 ? (hits.some((h) => f >= h && f < h + 8) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 220 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    hits.forEach((h, i) => ctx.once('v' + i, h, () => {
+      slashArc(vfx, dx, 1.3, 0, [0.4, 0, i * 0.6], VENOM, 0.9, 0.3);
+      blood.burst(dx, 1.2, 0, i % 2 ? dir : -dir, 28, 0.9); audio.play('hit', { slash: true }); cam.shake(0.2);
+    }));
+    ctx.once('boom', 220, () => { blood.spark(dx, 1.3, 0, 130, VENOM, 2.0); blood.burst(dx, 1.2, 0, dir, 110, 1.6); audio.play('gore'); cam.shake(0.6); ctx.hud.flash(); ctx.view.flash(0xc8e060, 40, 0.6, dx, 1.3, 1); blood.pool(dx, 0.2, 1.15); });
+    cam.setCine(V(mid + Math.sin(f * 0.03) * 3.0 * dir, 1.6, 3.6), V(dx, 1.25, 0), 3);
+  },
+  // ---------------- SERAPHIS: Enterro de Areia (proposta) — o chão abre e engole
+  enterro_areia(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SAND = 0xc8a060;
+    pose(att, f < 30 ? 'castLow_w' : f < 200 ? 'castLow_s' : 'winSeraphis', { speed: 6 });
+    const sink = f < 60 ? 0 : f < 200 ? Math.min(1.2, (f - 60) * 0.01) : 1.2;
+    pose(def, f < 200 ? 'writhe' : 'tumble', { speed: 14, lift: -sink });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    ctx.once('open', 40, () => { blood.aura(dx, 0.1, 0, 12, SAND, 0.8, 0.02); audio.play('explosion'); cam.shake(0.3); });
+    if (f > 60 && f < 200 && f % 4 === 0) blood.aura(dx, 0.15, 0, 3, SAND, 0.4, 0.01);
+    ctx.once('boom', 200, () => { blood.spark(dx, 0.4, 0, 120, SAND, 1.8); blood.burst(dx, 0.3, 0, dir, 90, 1.3); audio.play('gore'); cam.shake(0.6); ctx.hud.flash(); blood.pool(dx, 0.15, 1.4); });
+    cam.setCine(V(mid + dir * 1.6, 1.6 - sink * 0.3, 3.2), V(dx, 0.8 - sink * 0.3, 0), 3);
+  },
+});
+Object.assign(SUPERS, {
+  // ---------------- SERAPHIS: Império das Serpentes (proposta)
+  imperio_serpente(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const VENOM = 0xc8e060;
+    const hits = [28, 52, 76];
+    pose(att, f < 20 ? 'castLow_w' : f < 120 ? 'castLow_s' : 'cast_s', { speed: 10 });
+    pose(def, f < 128 ? (hits.some((h) => f >= h && f < h + 6) ? 'hitLow' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 128 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.4); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      blood.aura(dx, 0.3, 0, 8, VENOM, 0.5, 0.02);
+      blood.burst(dx, 0.8, 0, i % 2 ? dir : -dir, 24, 0.8); audio.play('hit'); cam.shake(0.18);
+    }));
+    ctx.once('boom', 128, () => { blood.burst(dx, 1.1, 0, dir, 110, 1.5); blood.spark(dx, 1.1, 0, 80, VENOM, 1.6); audio.play('gore'); cam.shake(0.55); ctx.hud.flash(); blood.pool(dx, 0.2, 1.0); });
+    cam.setCine(V(mid + Math.sin(f * 0.05) * 2.8 * dir, 1.3, 3.3), V(dx, 1.1, 0), 3.4);
+  },
+  // ---------------- SERAPHIS: Sarcófago de Areia (proposta)
+  sarcofago_areia(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SAND = 0xc8a060;
+    pose(att, f < 30 ? 'castUp_w' : f < 140 ? 'cast_s' : 'winSeraphis', { speed: 6 });
+    const hits = [40, 80];
+    pose(def, f < 140 ? (hits.some((h) => f >= h && f < h + 10) ? 'hitHigh' : 'frozen') : 'tumble', { speed: 16, lift: f >= 140 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); audio.play('magic'); ctx.hud.flash(0.4); ctx.view.darken(2.8); });
+    hits.forEach((h, i) => ctx.once('w' + i, h, () => { blood.spark(dx, 1.1, 0, 50, SAND, 1.3); blood.burst(dx, 1.1, 0, dir, 40, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.3); }));
+    if (f > 20 && f < 140 && f % 3 === 0) blood.aura(dx, 0.3 + Math.random() * 1.6, 0, 3, SAND, 0.5, 0.01);
+    ctx.once('boom', 140, () => { blood.spark(dx, 1.3, 0, 140, SAND, 2.1); blood.burst(dx, 1.2, 0, dir, 120, 1.7); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0xc8a060, 40, 0.7, dx, 1.3, 1); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.018) * 3.0 * dir, 1.6 + f * 0.003, 3.8), V(dx, 1.2, 0), 3);
+  },
+});

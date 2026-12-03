@@ -9,7 +9,7 @@ const QCF = (b) => [D, D | R, R | b], QCB = (b) => [D, D | L, L | b], DD = (b) =
 function ready(p1, p2) { const m = new Match({ p1, p2 }); while (m.phase !== 'fight') m.step([0, 0]); return m; }
 function input(m, list, n, p2 = () => 0) { for (let i = 0; i < n; i++) m.step([list[i] ?? 0, p2(i)]); }
 
-const NEW = ['azrael'];
+const NEW = ['azrael', 'seraphis'];
 
 test('v0.6: novos lutadores com 8 especiais, EX, 2 supers, transformação, 4 fatalidades, IA e final do arcade', async () => {
   const { ENDINGS, buildLadder } = await import('../src/modes/arcade.js');
@@ -84,4 +84,55 @@ test('Azrael: Mergulho Celeste é por cima; Asas Cortantes dão múltiplos golpe
   const x0 = m3.fighters[0].x;
   input(m3, DD(BTN.lk), 30);
   assert.ok(Math.abs(m3.fighters[0].x - x0) > 0.8, `ascensão deveria teleportar (x0=${x0} x=${m3.fighters[0].x})`);
+});
+
+
+test('Seraphis: Serpente Venenosa é baixa e envenena; Tempestade de Areia deixa nuvem; Maldição paralisa', () => {
+  const m = ready('seraphis', 'varkhan'); place(m, -3, 3);
+  let saw = false;
+  for (let i = 0; i < 90; i++) {
+    m.step([QCF(BTN.lp)[i] ?? 0, 0]);
+    if (m.projectiles.some((p) => p.kind === 'snake' && p.alive)) saw = true;
+  }
+  assert.ok(saw, 'serpente não nasceu');
+  assert.ok(m.fighters[1].hp < 1000, `serpente deveria acertar hp=${m.fighters[1].hp}`);
+  assert.ok(m.fighters[1].poison > 0, 'serpente deveria envenenar');
+
+  const m2 = ready('seraphis', 'varkhan'); place(m2, -2, 2);
+  let sand = false;
+  for (let i = 0; i < 90; i++) {
+    m2.step([QCB(BTN.lp)[i] ?? 0, 0]);
+    if (m2.projectiles.some((p) => p.kind === 'sand' && p.alive)) sand = true;
+  }
+  assert.ok(sand, 'areia não nasceu');
+
+  const m3 = ready('seraphis', 'varkhan'); place(m3, -2.2, 2.2);
+  let curse = false;
+  for (let i = 0; i < 80; i++) {
+    m3.step([QCB(BTN.lk)[i] ?? 0, 0]);
+    if (m3.projectiles.some((p) => p.kind === 'curse' && p.alive)) curse = true;
+  }
+  assert.ok(curse, 'maldição não nasceu');
+  assert.ok(m3.fighters[1].hp < 1000 || m3.fighters[1].frozen || m3.fighters[1].poison > 0, 'maldição deveria acertar ou aplicar efeito');
+});
+
+test('Seraphis: Dança da Serpente é multi-golpe; Constrição é agarrão de comando; Deslize é baixo', () => {
+  const m = ready('seraphis', 'varkhan'); place(m, -1.2, 1.2);
+  input(m, QCF(BTN.lk), 55);
+  const hits = m.events.filter((e) => e.type === 'hit').length;
+  assert.ok(hits >= 3, `dança deveria dar vários golpes (hits=${hits})`);
+
+  let sawGrab = false;
+  const m3 = ready('seraphis', 'varkhan'); place(m3, -0.6, 0.6);
+  for (let i = 0; i < 50; i++) {
+    m3.step([BF(BTN.lk)[i] ?? 0, 0]);
+    if (m3.fighters[0].move && m3.fighters[0].move.id === 'constricao') sawGrab = true;
+  }
+  assert.ok(sawGrab, 'constrição não saiu');
+  assert.ok(m3.fighters[1].hp < 1000, `constrição deveria acertar hp=${m3.fighters[1].hp}`);
+
+  const m4 = ready('seraphis', 'varkhan'); place(m4, -1.4, 0.8);
+  input(m4, DD(BTN.lk), 40);
+  assert.ok(m4.fighters[1].hp < 1000, 'deslize deveria acertar');
+  assert.equal(CHARACTERS.seraphis.moves.deslize_areia.hits[0].level, 'low');
 });
