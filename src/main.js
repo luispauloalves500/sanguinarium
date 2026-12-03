@@ -12,7 +12,7 @@ import { Screens } from './ui/screens.js';
 import { PerfGovernor } from './render/perf.js';
 import { buildLadder, ENDINGS } from './modes/arcade.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.5.0';
 
 const SIM_DT = 1 / 60;
 const params = new URLSearchParams(location.search);

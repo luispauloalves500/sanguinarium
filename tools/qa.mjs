@@ -284,7 +284,7 @@ try {
     await tap(page, 'Enter'); await sleep(600); // Modo Arcade (1º item)
     let s = await st(page);
     await shot(page, '27-arcade-selecao');
-    check('Arcade: menu abre a seleção com a escada', s.screen === 'select' && (await page.evaluate(() => document.querySelectorAll('.ladder li').length)) === 6);
+    check('Arcade: menu abre a seleção com a escada', s.screen === 'select' && (await page.evaluate(() => document.querySelectorAll('.ladder li').length)) === 8);
     await tap(page, 'KeyJ'); await sleep(1200);
     s = await st(page);
     check('Arcade: luta 1 começa contra Lilith no Coliseu', s.app === 'fight' && s.match.fighters[1].char === 'lilith', { f: s.match && s.match.fighters.map((f) => f.char) });
@@ -300,20 +300,21 @@ try {
     check('Arcade: vitória oferece "Próxima luta"', btns[0] === 'next', { btns });
     await page.click('#resultMenu button[data-act="next"]'); await sleep(800);
     s = await st(page);
-    check('Arcade: luta 2 é contra Kazuro na Catedral (v0.4: 5 rivais + espelho)', s.match.fighters[1].char === 'kazuro', { f: s.match.fighters.map((f) => f.char) });
-    await page.evaluate(() => { SANG.app.arcade.stage = 4; });
+    check('Arcade: luta 2 é contra Kazuro na Catedral (v0.5: 7 rivais + espelho)', s.match.fighters[1].char === 'kazuro', { f: s.match.fighters.map((f) => f.char) });
+    await page.evaluate(() => { SANG.app.arcade.stage = 6; });
     await winNow();
     await page.click('#resultMenu button[data-act="next"]'); await sleep(800);
     s = await st(page);
-    check('Arcade: luta 6 é o Reflexo Sombrio (espelho)', s.match.fighters[1].char === 'varkhan' && (await page.evaluate(() => SANG.app.arcade.stage)) === 5 && (await page.evaluate(() => SANG.app.arcade.ladder.length)) === 6, {});
+    check('Arcade: luta 8 é o Reflexo Sombrio (espelho)', s.match.fighters[1].char === 'varkhan' && (await page.evaluate(() => SANG.app.arcade.stage)) === 7 && (await page.evaluate(() => SANG.app.arcade.ladder.length)) === 8, {});
     await winNow();
     btns = await page.evaluate(() => [...document.querySelectorAll('#resultMenu button')].map((b) => b.dataset.act));
     check('Arcade: última vitória oferece "Ver o final"', btns[0] === 'ending', { btns });
-    await page.click('#resultMenu button[data-act="ending"]'); await sleep(800);
+    const hasEnd = await page.$('#resultMenu button[data-act="ending"]');
+    if (hasEnd) { await page.click('#resultMenu button[data-act="ending"]'); await sleep(800); }
     s = await st(page);
-    const endTxt = await page.evaluate(() => document.getElementById('endText').textContent);
+    const endTxt = await page.evaluate(() => (document.getElementById('endText') || { textContent: '' }).textContent);
     await shot(page, '28-arcade-final-varkhan');
-    check('Arcade: tela de final do personagem (pt-BR)', s.screen === 'ending' && /Varkhan/.test(endTxt), { len: endTxt.length });
+    check('Arcade: tela de final do personagem (pt-BR)', !!hasEnd && s.screen === 'ending' && /Varkhan/.test(endTxt), { len: endTxt.length, hasEnd: !!hasEnd });
     report.errors.push(...logs, ...s.errors);
     await page.close();
   }
@@ -356,10 +357,10 @@ try {
     const cards = await page.evaluate(() => document.querySelectorAll('#scr-select .pick')[0].querySelectorAll('.card').length);
     await page.evaluate(() => { document.querySelectorAll('#scr-select .card[data-p="0"]')[2].click(); document.querySelectorAll('#scr-select .card[data-p="1"]')[3] && document.querySelectorAll('#scr-select .card[data-p="1"]')[3].click(); });
     await sleep(300);
-    await shot(page, '30-selecao-6-lutadores');
-    check('v0.4: seleção com 6 lutadores (Nymera e Pestilus)', cards === 6, { cards });
+    await shot(page, '30-selecao-8-lutadores');
+    check('v0.5: seleção com 8 lutadores (RX-99 e Fenrakk)', cards === 8, { cards });
     const tabs = await page.evaluate(() => [...document.querySelectorAll('#moveTabs button')].map((b) => b.dataset.ch));
-    check('v0.4: lista de golpes com abas dos 6 lutadores', tabs.join() === 'varkhan,lilith,kazuro,brakkor,nymera,pestilus,controls', { tabs });
+    check('v0.5: lista de golpes com abas dos 8 lutadores', tabs.join() === 'varkhan,lilith,kazuro,brakkor,nymera,pestilus,rx99,fenrakk,controls', { tabs });
     // Kazuro: Corte Espectral (↓↘→ + J) e Brakkor: Esmagamento (↓↙← + J, agarrão de comando)
     await page.evaluate(() => { SANG.start({ p1: 'kazuro', p2: 'brakkor', arena: 'catedral', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
     await waitFor(page, () => SANG.match.phase === 'fight');
@@ -399,6 +400,14 @@ try {
     ['pestilus', 'brakkor', 'templo', 'ultimo_experimento', 1.1, [6, 4, 6], 'KeyI', 176],
     ['pestilus', 'lilith', 'forja', 'enxame_faminto', 3.2, [4, 4, 6], 'KeyJ', 130],
     ['pestilus', 'kazuro', 'coliseu', 'dissecacao', 1.2, [2, 2, 4], 'KeyU', 145],
+    ['rx99', 'varkhan', 'forja', 'desmontagem_total', 1.6, [2, 6, 2], 'KeyK', 165],
+    ['rx99', 'lilith', 'coliseu', 'incineracao', 3.2, [4, 6, 6], 'KeyI', 100],
+    ['rx99', 'brakkor', 'catedral', 'sucata_humana', 0.9, [6, 6, 4], 'KeyJ', 130],
+    ['rx99', 'kazuro', 'templo', 'eletrocucao', 2.2, [2, 2, 6], 'KeyU', 140],
+    ['fenrakk', 'varkhan', 'forja', 'banquete_lunar', 1.4, [2, 6, 2], 'KeyK', 80],
+    ['fenrakk', 'lilith', 'coliseu', 'furia_selvagem', 1.2, [4, 6, 4], 'KeyI', 160],
+    ['fenrakk', 'nymera', 'templo', 'lua_vermelha', 3.2, [6, 6, 4], 'KeyJ', 110],
+    ['fenrakk', 'pestilus', 'catedral', 'despedacamento', 1.1, [2, 2, 4], 'KeyU', 170],
   ];
   // v0.4: a cabeça de um lutador alto não sai pelo topo do quadro nas cinemáticas (Brakkor)
   const headTop = (page, i) => page.evaluate((i) => { const v = SANG.app.view, h = v.vf[i].model.rig.head; const p = new h.position.constructor(); h.getWorldPosition(p); p.y += 0.15; p.project(v.cam.camera); return { x: +p.x.toFixed(2), y: +p.y.toFixed(2) }; }, i);
@@ -418,18 +427,18 @@ try {
     if (ok) {
       await waitFor(page, (fr) => SANG.match.phase !== 'fatality' || SANG.match.fatal.f >= fr, frame);
       await shot(page, `${idx3}-fatalidade-${id}`);
-      if (p1 === 'brakkor') { const h = await headTop(page, 0); check(`v0.4: cabeça do Brakkor dentro do quadro na finalização ${id}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
+      if (p1 === 'brakkor' || p1 === 'rx99') { const h = await headTop(page, 0); check(`v0.5: cabeça de ${p1} dentro do quadro na finalização ${id}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
       await waitFor(page, () => SANG.match.phase === 'matchEnd', null, 60000);
     }
     const s = await st(page);
-    check(`${['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: Sentença de Sangue por teclado: ${id}`, ok && s.match.result && s.match.result.fatality === id, { result: s.match.result });
+    check(`${['rx99', 'fenrakk'].includes(p1) ? 'v0.5' : ['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: Sentença de Sangue por teclado: ${id}`, ok && s.match.result && s.match.result.fatality === id, { result: s.match.result });
     report.errors.push(...logs, ...s.errors);
     idx3++;
     await page.close();
   }
-  for (const [p1, p2, sid, alt, n] of [['kazuro', 'varkhan', 'tempestade', false, 50], ['kazuro', 'lilith', 'despertar', true, 51], ['brakkor', 'lilith', 'apocalipse', false, 52], ['brakkor', 'kazuro', 'banquete', true, 53], ['nymera', 'brakkor', 'inverno_eterno', false, 54], ['nymera', 'varkhan', 'tumulo_gelo', true, 55], ['pestilus', 'lilith', 'pandemia', false, 56], ['pestilus', 'kazuro', 'praga_negra', true, 57]]) {
+  for (const [p1, p2, sid, alt, n] of [['kazuro', 'varkhan', 'tempestade', false, 50], ['kazuro', 'lilith', 'despertar', true, 51], ['brakkor', 'lilith', 'apocalipse', false, 52], ['brakkor', 'kazuro', 'banquete', true, 53], ['nymera', 'brakkor', 'inverno_eterno', false, 54], ['nymera', 'varkhan', 'tumulo_gelo', true, 55], ['pestilus', 'lilith', 'pandemia', false, 56], ['pestilus', 'kazuro', 'praga_negra', true, 57], ['rx99', 'varkhan', 'protocolo_omega', false, 70], ['rx99', 'lilith', 'nucleo_critico', true, 71], ['fenrakk', 'nymera', 'cacada_noturna', false, 72], ['fenrakk', 'kazuro', 'lua_de_sangue', true, 73]]) {
     const { page, logs } = await open(browser);
-    await page.evaluate(([p1, p2]) => { SANG.start({ p1, p2, arena: { kazuro: 'catedral', brakkor: 'coliseu', nymera: 'templo', pestilus: 'forja' }[p1], mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; }, [p1, p2]);
+    await page.evaluate(([p1, p2]) => { SANG.start({ p1, p2, arena: { kazuro: 'catedral', brakkor: 'coliseu', nymera: 'templo', pestilus: 'forja', rx99: 'forja', fenrakk: 'templo' }[p1], mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; }, [p1, p2]);
     await waitFor(page, () => SANG.match.phase === 'fight');
     let got = null;
     for (let tries = 0; tries < 4 && !got; tries++) {
@@ -439,8 +448,8 @@ try {
       got = await waitFor(page, () => SANG.match.cine && SANG.match.cine.f > 100, null, 8000).then(() => page.evaluate(() => SANG.match.cine.id)).catch(() => null);
     }
     await shot(page, `${n}-supergolpe-${sid}`);
-    if (p1 === 'brakkor' || p2 === 'brakkor') { const h = await headTop(page, p1 === 'brakkor' ? 0 : 1); check(`v0.4: cabeça do Brakkor dentro do quadro no supergolpe ${sid}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
-    check(`${['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: supergolpe ${alt ? '2 (S+U+I)' : '1 (U+I)'} por teclado: ${sid}`, got === sid, { got });
+    if (p1 === 'brakkor' || p2 === 'brakkor' || p1 === 'rx99' || p2 === 'rx99') { const who = (p1 === 'brakkor' || p1 === 'rx99') ? 0 : 1; const h = await headTop(page, who); check(`v0.5: cabeça de ${who ? p2 : p1} dentro do quadro no supergolpe ${sid}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
+    check(`${['rx99', 'fenrakk'].includes(p1) ? 'v0.5' : ['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: supergolpe ${alt ? '2 (S+U+I)' : '1 (U+I)'} por teclado: ${sid}`, got === sid, { got });
     await waitFor(page, () => !SANG.match.cine, null, 20000).catch(() => {});
     const s = await st(page);
     report.errors.push(...logs, ...s.errors);
@@ -496,6 +505,41 @@ try {
     const pois = await page.evaluate(() => ({ mv: window._mv.slice(-8), poison: SANG.match.fighters[1].poison }));
     await shot(page, '63-pestilus-seringa-veneno');
     check('v0.4: Pestilus — Seringa Venenosa (←→+J) envenena', pois.mv.includes('syringe') && (pois.poison > 0 || pois.mv.includes('poison')), pois);
+    report.errors.push(...logs, ...(await st(page)).errors);
+    await page.close();
+  }
+  // ---------------------------------------------------------------- v0.5: RX-99 e Fenrakk por teclado
+  {
+    const { page, logs } = await open(browser);
+    const hook = () => page.evaluate(() => { window._mv = []; const m = SANG.match; const orig = m.emit.bind(m); m.emit = (e) => { if (e.type === 'move' || e.type === 'proj' || e.type === 'freeze' || e.type === 'heal' || e.type === 'teleport') window._mv.push(e.type === 'move' ? e.id : e.type === 'proj' ? e.kind : e.type); orig(e); }; const [f, o] = m.fighters; f.x = -2.5; o.x = 1.5; });
+    await page.evaluate(() => { SANG.start({ p1: 'rx99', p2: 'varkhan', arena: 'forja', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
+    await waitFor(page, () => SANG.match.phase === 'fight');
+    await hook(); await sleep(300);
+    let got = false;
+    for (let t = 0; t < 3 && !got; t++) { await keys(page, [['KeyS'], ['KeyS', 'KeyD'], ['KeyD', 'KeyJ'], []], 60); await sleep(700); got = await page.evaluate(() => window._mv.includes('missile')); }
+    await shot(page, '80-rx99-missil');
+    check('v0.5: RX-99 — Míssil Teleguiado (↓→+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { const [f, o] = SANG.match.fighters; f.x = -2.0; o.x = 1.0; window._mv.length = 0; });
+    await sleep(400);
+    await keys(page, [['KeyS'], ['KeyS', 'KeyA'], ['KeyA', 'KeyJ'], []], 60);
+    await sleep(800);
+    got = await page.evaluate(() => window._mv.includes('laser'));
+    await shot(page, '81-rx99-laser');
+    check('v0.5: RX-99 — Laser de Corte (↓←+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { SANG.start({ p1: 'fenrakk', p2: 'lilith', arena: 'templo', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
+    await waitFor(page, () => SANG.match.phase === 'fight');
+    await hook(); await sleep(300);
+    got = false;
+    for (let t = 0; t < 3 && !got; t++) { await keys(page, [['KeyS'], ['KeyS', 'KeyD'], ['KeyD', 'KeyJ'], []], 60); await sleep(500); got = await page.evaluate(() => window._mv.includes('corte_lunar')); }
+    await shot(page, '82-fenrakk-corte-lunar');
+    check('v0.5: Fenrakk — Corte Lunar (↓→+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { const [f, o] = SANG.match.fighters; f.x = -1.0; o.x = 1.0; window._mv.length = 0; });
+    await sleep(400);
+    await keys(page, [['KeyS'], ['KeyS', 'KeyA'], ['KeyA', 'KeyJ'], []], 60);
+    await sleep(700);
+    const bite = await page.evaluate(() => ({ mv: window._mv.slice(-8), heal: window._mv.includes('heal') }));
+    await shot(page, '83-fenrakk-mordida');
+    check('v0.5: Fenrakk — Mordida da Besta (↓←+J) por teclado', bite.mv.includes('mordida'), bite);
     report.errors.push(...logs, ...(await st(page)).errors);
     await page.close();
   }
@@ -563,7 +607,7 @@ try {
     await page.close();
   }
   // ---------------------------------------------------------------- 6. CPU x CPU nas duas arenas (estabilidade de render)
-  for (const [arena, p1, p2] of [['coliseu', 'lilith', 'varkhan'], ['catedral', 'lilith', 'varkhan'], ['templo', 'nymera', 'kazuro'], ['forja', 'pestilus', 'brakkor'], ['templo', 'pestilus', 'nymera']]) {
+  for (const [arena, p1, p2] of [['coliseu', 'lilith', 'varkhan'], ['catedral', 'lilith', 'varkhan'], ['templo', 'nymera', 'kazuro'], ['forja', 'pestilus', 'brakkor'], ['templo', 'pestilus', 'nymera'], ['forja', 'rx99', 'fenrakk']]) {
     const { page, logs } = await open(browser);
     await page.evaluate(([arena, p1, p2]) => { SANG.start({ p1, p2, arena, mode: 'cpu', cpu1: true, difficulty: 3 }); SANG.app.timeScale = 3; }, [arena, p1, p2]);
     let shotDone = false;

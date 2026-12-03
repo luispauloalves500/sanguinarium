@@ -1,17 +1,32 @@
-# SANGUINARIUM — Pacto de Sangue (v0.4.0)
+# SANGUINARIUM — Pacto de Sangue (v0.5.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
-**Nymera, a Rainha Glacial** e **Pestilus, o Médico da Peste**; arenas **Coliseu Carmesim**, **Catedral Profana**,
-**Templo dos Samurais Mortos** e **Forja Infernal**, cada uma com elementos interativos e uma transição para um segundo
-cenário (**Fosso do Coliseu** / **Cripta Profana** / **Cemitério dos Ronins** / **Coração da Forja**);
-Modo Arcade (escada de 6 lutas com final por personagem), 1 jogador vs CPU (5 dificuldades), 2 jogadores locais,
+**Nymera, a Rainha Glacial**, **Pestilus, o Médico da Peste**, **RX-99, a Máquina de Extermínio** e **Fenrakk, a Besta Lunar**;
+arenas **Coliseu Carmesim**, **Catedral Profana**, **Templo dos Samurais Mortos** e **Forja Infernal**, cada uma com
+elementos interativos e uma transição para um segundo cenário (**Fosso do Coliseu** / **Cripta Profana** /
+**Cemitério dos Ronins** / **Coração da Forja**);
+Modo Arcade (escada de 8 lutas com final por personagem), 1 jogador vs CPU (5 dificuldades), 2 jogadores locais,
 treinamento, controles de toque e gamepad, remapeamento de teclado (J1 e J2) e de gamepad, sangue com poças
-persistentes, ferimentos progressivos, **24 Sentenças de Sangue** (4 por personagem) e **2 supergolpes por personagem**.
+persistentes, ferimentos progressivos, **32 Sentenças de Sangue** (4 por personagem) e **2 supergolpes por personagem**.
 
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
 > Os lutadores continuam sendo **placeholders** montados com primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.5.0
+- **RX-99, a Máquina de Extermínio** — experimento militar: **mísseis teleguiados** (EX dispara rajada), **laser de corte**,
+  punhos e investida hidráulicos com **superarmadura**, **sobrecarga elétrica** que paralisa, barragem de mísseis,
+  canhão de plasma (antiaéreo) e propulsão (teletransporte).
+- **Fenrakk, a Besta Lunar** — licantropo rápido: corte lunar em dois golpes, **salto do predador** (por cima),
+  **mordida que recupera vida**, uivo da lua, dança das garras (5 golpes), investida bestial, garra do céu (antiaéreo)
+  e salto das sombras (teletransporte).
+- Cada um com 8 especiais + EX, 2 supergolpes, transformação, 4 Sentenças com câmera cinematográfica, IA, final de
+  Arcade, lista de golpes e seleção. Arcade com 8 lutas.
+- **Forja Infernal:** cinemáticas mais claras (exposição e preenchimento de luz; o escurecimento padrão deixava as
+  sentenças ilegíveis nessa arena).
+- **Correção confirmada:** a bomba do Pestilus que vira nuvem troca o id do projétil (teste de regressão em `npm test`).
+- **Balanceamento** com 8 lutadores: todos entre 45% e 55% (CPU×CPU, dif. 2–4). Ver tabela em `CHECKPOINTS.md`.
 
 ## Novidades da v0.4.0
 - **Nymera, a Rainha Glacial** — assassina de controle: lança de gelo (EX congela), espinhos no alvo, **armadilha de
@@ -95,6 +110,8 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 | Brakkor | Apocalipse Ígneo (meteoros e pilar de fogo) | **Banquete do Devorador** (agarrão imbloqueável de curto alcance; cura 80) |
 | Nymera | **Inverno Eterno** (nevasca e lanças; prende no gelo) | **Túmulo de Gelo** (sarcófago de estacas que implode) |
 | Pestilus | **Pandemia** (nuvem pestilenta) | **Praga Negra** (revoada de corvos) |
+| RX-99 | **Protocolo Ômega** (barragem de mísseis e laser) | **Núcleo Crítico** (sobrecarga do reator) |
+| Fenrakk | **Caçada Noturna** (saltos e garras) | **Lua de Sangue** (uivo e lua vermelha) |
 
 ### Especiais dos novos lutadores
 | Comando | Kazuro | Brakkor |
@@ -118,6 +135,17 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 | `←→` + Chute | Garra do Inverno (antiaéreo) | Corvos da Peste (por cima) |
 | `↓↓` + Soco | Nevasca (4 golpes) | Explosão Miasmática (antiaéreo, ESP + ←) |
 | `↓↓` + Chute | Passo Glacial (teletransporte) | Frasco Ácido (2 golpes) |
+
+| Comando | RX-99 | Fenrakk |
+|---|---|---|
+| `↓→` + Soco (ESP) | Míssil Teleguiado (EX rajada) | Corte Lunar (2 golpes) |
+| `↓→` + Chute (ESP + →) | Investida do Pistão (superarmadura) | Salto do Predador (por cima) |
+| `↓←` + Soco | Laser de Corte | Mordida da Besta (cura) |
+| `↓←` + Chute (ESP + ↓) | Sobrecarga Elétrica (paralisa) | Uivo da Lua |
+| `←→` + Soco | Punho Hidráulico (superarmadura) | Dança das Garras (5 golpes) |
+| `←→` + Chute | Barragem de Mísseis | Investida Bestial |
+| `↓↓` + Soco (ESP + ←) | Canhão de Plasma (antiaéreo) | Garra do Céu (antiaéreo) |
+| `↓↓` + Chute | Propulsão de Combate (teletransporte) | Salto das Sombras (teletransporte) |
 
 ### Sentenças de Sangue (após “FINALIZE-O!” no último round)
 | Personagem | Sentença | Comando | Distância | Toque |
@@ -146,6 +174,14 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 | Pestilus | Último Experimento | `→ ← → + I` | colado | ESP + ↓ |
 | Pestilus | **Enxame Faminto** | `← ← → + J` | longe | ESP + → |
 | Pestilus | **Dissecação** | `↓ ↓ ← + U` | perto | ESP + ← |
+| RX-99 | Desmontagem Total | `↓ → ↓ + K` | perto | ESP |
+| RX-99 | Incineração | `← → → + I` | longe | ESP + ↓ |
+| RX-99 | **Sucata Humana** | `→ → ← + J` | colado | ESP + → |
+| RX-99 | **Eletrocussão Total** | `↓ ↓ → + U` | média | ESP + ← |
+| Fenrakk | Banquete Lunar | `↓ → ↓ + K` | perto | ESP |
+| Fenrakk | Fúria Selvagem | `← → ← + I` | perto | ESP + ↓ |
+| Fenrakk | **Lua Vermelha** | `→ → ← + J` | longe | ESP + → |
+| Fenrakk | **Despedaçamento** | `↓ ↓ ← + U` | perto | ESP + ← |
 
 ### Arenas interativas (desligáveis em Opções → “Perigos e transições de arena”)
 - **Corrente do Muro** (Coliseu/Fosso): `↑ + O` de costas para a borda — salta por cima do oponente.
@@ -162,14 +198,14 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
   vez por luta). A luta continua no novo cenário.
 
 ### Modo Arcade
-Escolha o lutador e enfrente 6 lutas (os outros 5 lutadores nas 4 arenas → Reflexo Sombrio, com dificuldade crescente). Derrota
+Escolha o lutador e enfrente 8 lutas (os outros 7 lutadores nas 4 arenas → Reflexo Sombrio, com dificuldade crescente). Derrota
 permite continuar a mesma luta; vencer a última mostra o final do personagem.
 
 ## Desenvolvimento
 
 ```bash
 npm test                 # testes automatizados da simulação (node --test)
-node tools/balance.mjs   # balanceamento CPU×CPU entre os 6 lutadores
+node tools/balance.mjs   # balanceamento CPU×CPU entre os 8 lutadores
 node tools/qa.mjs        # QA no Chromium headless (precisa de servidor em http://127.0.0.1:8090)
 node tools/live.mjs      # verifica o site publicado (GitHub Pages) sem erros de console
 python3 tools/build.py   # gera /workspace/sanguinarium-build.zip
@@ -187,7 +223,9 @@ procedural), `src/input`, `src/ui`, `src/modes` (Arcade).
 
 Veja `docs/screenshots/` e `docs/qa-report.json`.
 
-![Seleção com 6 lutadores](docs/screenshots/30-selecao-6-lutadores.png)
+![Seleção com 8 lutadores](docs/screenshots/30-selecao-8-lutadores.png)
+![RX-99: Incineração na Forja](docs/screenshots/57-fatalidade-incineracao.png)
+![Fenrakk: Banquete Lunar](docs/screenshots/60-fatalidade-banquete_lunar.png)
 ![Nymera: Estilhaços Humanos](docs/screenshots/48-fatalidade-estilhacos_humanos.png)
 ![Pestilus: Último Experimento](docs/screenshots/53-fatalidade-ultimo_experimento.png)
 ![Kazuro: Mil Cortes](docs/screenshots/40-fatalidade-mil_cortes.png)

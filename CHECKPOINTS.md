@@ -1,4 +1,4 @@
-# CHECKPOINTS — SANGUINARIUM v0.4.0
+# CHECKPOINTS — SANGUINARIUM v0.5.0
 
 Regra do GDD (§21): nada é marcado "Concluído" sem implementação real, testes de regressão **e validação nas
 plataformas-alvo**. Esta build foi validada em Chromium headless (SwiftShader, sem GPU), no site publicado
@@ -10,7 +10,7 @@ Legenda: ✅ Implementado (validado em headless) · 🟡 Parcial · ⬜ Pendente
 | CP | Item | Status | Evidência / testes | Pendências e próxima ação |
 |---|---|---|---|---|
 | CP01 | Engine e movimentação | ✅ | Simulação determinística a 60 Hz separada da renderização; testes de determinismo (inclusive com arenas interativas e transição); limites da arena e separação máxima; câmera dinâmica | Validar em GPU real |
-| CP02 | Seis personagens 3D com rig | 🟡 **PLACEHOLDER** | **v0.4:** Nymera (traje justo com placas de cristal no peito, ombreiras de estilhaços, braçadeiras e perneiras de gelo translúcido, duas adagas de gelo, saia em painéis, capa de geada com molas e pingentes, cabelo branco longo com molas, coroa de espinhos de gelo, cristais orbitando e aura de geada na transformação) e Pestilus (sobretudo longo em painéis + cauda, avental de couro com correias, cinto de frascos que brilham, capelete e gola alta, mochila alquímica com tanques, máscara de bico com anéis de latão e lentes que brilham, chapéu de aba larga, bisturi e seringa, moscas orbitando e névoa tóxica na transformação); 2 paletas cada. **v0.3:** Kazuro (couraça laqueada em placas amarradas, hakama em painéis que seguem as coxas, haori rasgado e ombreiras com molas, coque, máscara oni rachada com chifres e olhos espectrais, katana com tsuba e bainha, chamas azuis na lâmina e espíritos orbitando na transformação) e Brakkor (gigante de 2,35 m, corcunda com espinhos dorsais, fissuras de lava, chifres em espiral, mandíbula articulada com garganta incandescente, grilhões partidos com correntes, garras, cauda segmentada com molas, cascos; chamas nos ombros na transformação); 2 paletas cada. v0.2: Varkhan (placa peitoral com caveira, correntes, ombreiras com espetos, capa rasgada com molas, machado em crescente com chamas na Fúria) e Lilith (corpete dourado, saia em painéis presos à pelve que seguem as coxas, mangas de sino, garras, cabelo com molas, orbes de sangue). IK de perna com pés plantados e tornozelos planos; molas secundárias. Conferido com `tools/poseshot.mjs` (agachar, ajoelhar, estocada) | Substituir por modelos GLB com rig e animações reais; mistura de animação ainda é interpolação de poses (sem curvas/keyframes autorais) |
+| CP02 | Oito personagens 3D com rig | 🟡 **PLACEHOLDER** | **v0.5:** RX-99 (tronco blindado com núcleo e viseira que brilham, lançadores de mísseis nos ombros, pistões hidráulicos nos braços e pernas, punhos reforçados, canhão no antebraço, antena, escapamentos, cabo de energia, aura ciano na transformação) e Fenrakk (pelo, crina, focinho com dentes, orelhas pontudas, garras, cauda articulada com mola, loincloth rasgado, marca da lua no peito, orbes lunares e aura na transformação); 2 paletas cada. **v0.4:** Nymera (traje justo com placas de cristal no peito, ombreiras de estilhaços, braçadeiras e perneiras de gelo translúcido, duas adagas de gelo, saia em painéis, capa de geada com molas e pingentes, cabelo branco longo com molas, coroa de espinhos de gelo, cristais orbitando e aura de geada na transformação) e Pestilus (sobretudo longo em painéis + cauda, avental de couro com correias, cinto de frascos que brilham, capelete e gola alta, mochila alquímica com tanques, máscara de bico com anéis de latão e lentes que brilham, chapéu de aba larga, bisturi e seringa, moscas orbitando e névoa tóxica na transformação); 2 paletas cada. **v0.3:** Kazuro (couraça laqueada em placas amarradas, hakama em painéis que seguem as coxas, haori rasgado e ombreiras com molas, coque, máscara oni rachada com chifres e olhos espectrais, katana com tsuba e bainha, chamas azuis na lâmina e espíritos orbitando na transformação) e Brakkor (gigante de 2,35 m, corcunda com espinhos dorsais, fissuras de lava, chifres em espiral, mandíbula articulada com garganta incandescente, grilhões partidos com correntes, garras, cauda segmentada com molas, cascos; chamas nos ombros na transformação); 2 paletas cada. v0.2: Varkhan (placa peitoral com caveira, correntes, ombreiras com espetos, capa rasgada com molas, machado em crescente com chamas na Fúria) e Lilith (corpete dourado, saia em painéis presos à pelve que seguem as coxas, mangas de sino, garras, cabelo com molas, orbes de sangue). IK de perna com pés plantados e tornozelos planos; molas secundárias. Conferido com `tools/poseshot.mjs` (agachar, ajoelhar, estocada) | Substituir por modelos GLB com rig e animações reais; mistura de animação ainda é interpolação de poses (sem curvas/keyframes autorais) |
 | CP03 | Colisões e dano | ✅ | hitbox/hurtbox/pushbox por quadro; testes de quadros ativos, alcance, pushbox | — |
 | CP04 | Básicos, defesa e combos | ✅ | v0.3: Kazuro e Brakkor com o mesmo conjunto de básicos (em pé, agachado, aéreo) e combos próprios; Leves/fortes (em pé, agachado, aéreo), bloqueio alto/baixo, bloqueio perfeito, agarrão com escape, esquiva, cancelamentos, escala de dano, limite de malabarismo | Meta do GDD de 24 básicos / 12 combos por personagem não atingida |
 | CP05 | Especiais e projéteis | ✅ | **v0.4, mecânicas novas genéricas:** veneno (dano a cada 15 quadros, nunca abaixo de 1 PV), nuvens persistentes que acertam em intervalos, bomba em arco que vira nuvem no chão, armadilha no chão (1 por vez, imbloqueável) e congelamento em bloco de gelo; Nymera e Pestilus com 8 especiais cada + versões EX (lança EX congela, espinhos/armadilha/nuvens EX mais largas, seringa/nuvem EX com mais veneno, corvos EX em três pontos). Testes: 7 novos. 8 especiais por personagem (48) + potencializados, especial simplificado (ESP). **v0.3, mecânicas novas genéricas:** agarrão de comando (imbloqueável, sem escape, só no chão), superarmadura (absorve 1 golpe com 80% do dano), terremoto (onda baixa no chão: pular escapa), corte projétil, salto esmagador por cima, contra-ataque e versão EX definidos por golpe (`counterMove`/`exMove`). Testes: 8 novos | — |
@@ -68,6 +68,49 @@ Infernal" com seus elementos):**
 - Arcade: títulos "o pacto de gelo" e "o pacto profano"; escada de 6 lutas.
 - Visual: aparência de Nymera e Pestilus (o GDD não descreve).
 
+**Propostas da v0.5 (não constam no GDD; o GDD só dá nomes/títulos, o estilo de combate — mísseis, laser, punhos
+hidráulicos, sobrecarga elétrica / garras, mordidas, saltos, transformação lunar — e as Sentenças "Desmontagem Total",
+"Incineração", "Banquete Lunar" e "Fúria Selvagem"):**
+- RX-99 — especiais: Míssil Teleguiado, Investida do Pistão, Laser de Corte, Sobrecarga Elétrica, Punho Hidráulico,
+  Barragem de Mísseis, Canhão de Plasma, Propulsão de Combate; supergolpes Protocolo Ômega e Núcleo Crítico;
+  transformação Modo Extermínio; Sentenças Sucata Humana e Eletrocussão Total; agarrão Esmagamento Hidráulico;
+  básicos (Soco de Pistão, Punho Blindado, Chute Articulado, Pisada Hidráulica, Gancho de Pistão, Rasteira Mecânica,
+  Martelo de Queda etc.); combos Sequência de Pistão, Pisada e Punho, Gancho e Canhão, Pistão e Míssil, Investida e
+  Punho; final "O Protocolo Final".
+- Fenrakk — especiais: Corte Lunar, Salto do Predador, Mordida da Besta, Uivo da Lua, Dança das Garras, Investida
+  Bestial, Garra do Céu, Salto das Sombras; supergolpes Caçada Noturna e Lua de Sangue; transformação Forma Lunar
+  (proposta para a "transformação lunar" do GDD); Sentenças Lua Vermelha e Despedaçamento; agarrão Arrasto da Presa;
+  básicos (Corte de Garra, Garra Profunda, Chute Bestial, Chute da Lua, Presa Ascendente, Rasteira da Besta, Garra
+  Aérea, Queda Predadora etc.); combos Garras Gêmeas, Chute e Garra, Presa e Céu, Garras e Corte, Investida e Mordida;
+  final "A Lua sobre o Abismo".
+- Arcade: títulos "o pacto de aço" e "o pacto da lua"; escada de 8 lutas.
+- Visual: aparência de RX-99 e Fenrakk (o GDD não descreve).
+
+
+
+### Balanceamento CPU × CPU (v0.5, `tools/balance.mjs`, todos os confrontos não espelhados)
+**Antes** (8 lutadores recém-entrados, 150 partidas por confronto, antes do rebalanceamento):
+
+| Dificuldade | Varkhan | Lilith | Kazuro | Brakkor | Nymera | Pestilus | RX-99 | Fenrakk |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 48,8% | 55,0% | 46,4% | 47,3% | 44,0% | 53,5% | 59,4% | 45,5% |
+| 3 | 50,6% | 52,4% | 46,4% | 47,7% | 49,0% | 50,5% | 56,7% | 46,7% |
+| 4 | 49,3% | 53,1% | 48,5% | 44,0% | 52,8% | 47,5% | 53,3% | 51,5% |
+
+**Depois** (8 lutadores, 150 partidas por confronto = 1050 partidas por lutador e dificuldade):
+
+| Dificuldade | Varkhan | Lilith | Kazuro | Brakkor | Nymera | Pestilus | RX-99 | Fenrakk |
+|---|---|---|---|---|---|---|---|---|
+| 2 | 50,2% | 53,6% | 46,7% | 48,2% | 45,0% | 54,4% | 52,0% | 50,0% |
+| 3 | 49,8% | 49,9% | 45,9% | 49,4% | 50,8% | 52,6% | 51,7% | 50,1% |
+| 4 | 49,8% | 52,1% | 51,5% | 46,9% | 50,7% | 48,6% | 46,2% | 54,2% |
+
+Ajustes: RX-99 — dano de míssil 62→56, laser 80→74, barragem 28→25, sobrecarga 58/40→54/36, punho 95→90, investida
+72→68, agarrão 110→105; Fenrakk — andar 0,060→0,062, corte/mordida/uivo/investida mais fortes, cura da mordida 35→40;
+Brakkor — andar 0,045→0,047; Kazuro — andar 0,057→0,059; Nymera — andar 0,055→0,057; Lilith — andar 0,055→0,053 e lança
+65→60. Todos entre 45% e 55% nas dificuldades 2–4. Ruído estatístico ~±2,5 pontos. Ainda é balanceamento entre CPUs;
+falta teste com jogadores reais.
+
 ### Balanceamento CPU × CPU (v0.4, `tools/balance.mjs`, todos os confrontos não espelhados)
 **Antes** (início da v0.4, 4 lutadores, 60 partidas por confronto):
 
@@ -108,12 +151,18 @@ Brakkor 20% mais larga (alvo maior), superarmadura absorve com 80% do dano, perf
 Varkhan segue o mais fraco na dificuldade 4 (35%) e Kazuro o mais forte (63%) — dentro da faixa aceita, mas é o
 primeiro ajuste a fazer. Ainda é balanceamento entre CPUs; falta teste com jogadores reais.
 
+### QA de navegador v0.5
+`tools/qa.mjs` completo (Chromium headless), rodado depois da última alteração de código (ajuste da
+escada do Arcade para 8 lutas): **116/116** verificações, 0 erros de console. Inclui as 8 Sentenças e os 4
+supergolpes de RX-99 e Fenrakk, mísseis/laser/corte/mordida por teclado, seleção e lista de golpes com 8
+lutadores, CPU×CPU RX-99×Fenrakk na Forja, e a regressão visual da bomba→nuvem do Pestilus.
+
 ### QA de navegador v0.4
 `tools/qa.mjs` completo (Chromium headless): **91/93** verificações. As 2 falhas e os erros de console vieram de (1) a
 expectativa antiga de 4 lutas na escada do Arcade (corrigida para 6) e (2) um bug real: a bomba do Pestilus virava nuvem
 reaproveitando o mesmo id de projétil e o render quebrava (`opacity` de undefined). Corrigido (novo id + recriação do
-visual quando o tipo muda) e revalidado num subconjunto: bomba→nuvem por teclado, CPU×CPU Pestilus×Nymera no Templo
-completa, 0 erros de console. O QA completo não foi rodado de novo após a correção (~22 min).
+visual quando o tipo muda) e revalidado num subconjunto na v0.4; a regressão do id da nuvem passou a fazer parte de
+`npm test` na v0.5, e o QA completo roda de novo nesta versão.
 
 ## Placeholders desta versão
 - **Personagens**: modelos procedurais de primitivas Three.js (sem GLB/rig importado), mais detalhados na v0.2.
@@ -121,6 +170,8 @@ completa, 0 erros de console. O QA completo não foi rodado de novo após a corr
 - **Áudio**: todo procedural (Web Audio); locutor usa a voz pt-BR do navegador (speechSynthesis), se existir.
 - **Texturas**: geradas em canvas.
 - **Finais do Arcade**: só texto.
+- **v0.5 — RX-99 e Fenrakk**: modelos procedurais (primitivas) com as mesmas limitações; mísseis, laser, faíscas,
+  lua e afterimages das cinemáticas também são primitivas.
 - **v0.4 — Nymera e Pestilus**: modelos procedurais (primitivas) com as mesmas limitações; ratos, corvos, nuvens e
   gelo das cinemáticas também são primitivas; Templo, Cemitério, Forja e Coração da Forja são geometria procedural.
 - **v0.3 — Kazuro e Brakkor**: modelos procedurais (primitivas) com as mesmas limitações de Varkhan/Lilith; poses novas
@@ -140,6 +191,8 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 - **v0.4 — corrigido:** a estátua deitada passava por cima de quem a derrubou (agora tomba atrás dos lutadores);
   dica do HUD do J2 com tecla fixa (Num6); cabeça do Brakkor saindo do quadro em planos fechados de cinemáticas
   (a câmera cinemática recua e mira mais alto quando há lutador alto; o QA confere a posição da cabeça na tela).
+- **v0.5 — corrigido:** cinemáticas da Forja Infernal demasiado escuras (exposição mais alta e luz de preenchimento
+  durante o escurecimento cinematográfico nessa arena); regressão da bomba→nuvem do Pestilus coberta em `npm test`.
 - Fantasmas, clones e fragmentação usam cópias do modelo placeholder.
 - O veneno não mata (para em 1 PV): por design, quem fecha o round é sempre um golpe.
 - O gamepad só foi testado com um gamepad simulado no navegador (sem controle físico neste ambiente).
@@ -149,8 +202,8 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 ```bash
 npm install                      # playwright-core (testes de navegador)
 npx playwright-core install chromium
-npm test                         # 73 testes da simulação
-node tools/balance.mjs 150 2     # taxa de vitória CPU×CPU nos 30 confrontos
+npm test                         # 81 testes da simulação
+node tools/balance.mjs 150 2     # taxa de vitória CPU×CPU nos 56 confrontos
 python3 -m http.server 8090 --bind 127.0.0.1 &
 node tools/qa.mjs                # QA headless, prints em /workspace/sanguinarium-shots
 node tools/live.mjs              # site publicado (GitHub Pages)
