@@ -7,7 +7,7 @@ import { CpuController } from '../src/ai/cpu.js';
 import * as C from '../src/core/constants.js';
 
 const R = BTN.right, L = BTN.left, D = BTN.down;
-const IDS = ['varkhan', 'lilith', 'kazuro', 'brakkor', 'nymera', 'pestilus', 'rx99', 'fenrakk', 'azrael', 'seraphis'];
+const IDS = ['varkhan', 'lilith', 'kazuro', 'brakkor', 'nymera', 'pestilus', 'rx99', 'fenrakk', 'azrael', 'seraphis', 'dullahan'];
 function ready(p1, p2) { const m = new Match({ p1, p2 }); while (m.phase !== 'fight') m.step([0, 0]); return m; }
 const QCF = (b) => [D, D | R, R | b], QCB = (b) => [D, D | L, L | b], DD = (b) => [D, 0, D | b], BF = (b) => [L, R | b];
 function input(m, who, list, n) { for (let i = 0; i < n; i++) m.step(who === 0 ? [list[i] ?? 0, 0] : [0, list[i] ?? 0]); }
@@ -152,7 +152,7 @@ for (const id of ['kazuro', 'brakkor', 'nymera', 'pestilus']) {
   });
 }
 
-test('CPU vs CPU: todos os 36 confrontos terminam; nenhum lutador domina (taxa de vitória 25–75%)', () => {
+test('CPU vs CPU: todos os confrontos terminam; nenhum lutador domina (taxa de vitória 25–75%)', () => {
   const wins = Object.fromEntries(IDS.map((i) => [i, [0, 0]]));
   let n0 = 0;
   const N = IDS.length * IDS.length * 2;
@@ -171,7 +171,7 @@ test('CPU vs CPU: todos os 36 confrontos terminam; nenhum lutador domina (taxa d
     wins[w === 0 ? p1 : p2][0]++;
   }
   const rates = Object.fromEntries(Object.entries(wins).map(([k, [w, t]]) => [k, +(w / t).toFixed(2)]));
-  console.log('# taxa de vitória CPU x CPU (dif. 2, 60 partidas não-espelho):', JSON.stringify(rates), 'quadros médios', Math.round(n0 / N));
+  console.log('# taxa de vitória CPU x CPU (dif. 2, partidas não-espelho):', JSON.stringify(rates), 'quadros médios', Math.round(n0 / N));
   for (const [k, r] of Object.entries(rates)) assert.ok(r >= 0.25 && r <= 0.75, `${k} ${r}`);
 });
 

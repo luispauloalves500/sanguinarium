@@ -9,7 +9,7 @@ const QCF = (b) => [D, D | R, R | b], QCB = (b) => [D, D | L, L | b], DD = (b) =
 function ready(p1, p2) { const m = new Match({ p1, p2 }); while (m.phase !== 'fight') m.step([0, 0]); return m; }
 function input(m, list, n, p2 = () => 0) { for (let i = 0; i < n; i++) m.step([list[i] ?? 0, p2(i)]); }
 
-const NEW = ['azrael', 'seraphis'];
+const NEW = ['azrael', 'seraphis', 'dullahan'];
 
 test('v0.6: novos lutadores com 8 especiais, EX, 2 supers, transformação, 4 fatalidades, IA e final do arcade', async () => {
   const { ENDINGS, buildLadder } = await import('../src/modes/arcade.js');
@@ -135,4 +135,62 @@ test('Seraphis: Dança da Serpente é multi-golpe; Constrição é agarrão de c
   input(m4, DD(BTN.lk), 40);
   assert.ok(m4.fighters[1].hp < 1000, 'deslize deveria acertar');
   assert.equal(CHARACTERS.seraphis.moves.deslize_areia.hits[0].level, 'low');
+});
+
+
+test('Dullahan: Chama Negra e Gume Espectral acertam; Arremesso da Cabeça teleguia', () => {
+  const m = ready('dullahan', 'varkhan'); place(m, -3, 3);
+  let fire = false;
+  for (let i = 0; i < 90; i++) {
+    m.step([QCF(BTN.lp)[i] ?? 0, 0]);
+    if (m.projectiles.some((p) => p.kind === 'darkfire' && p.alive)) fire = true;
+  }
+  assert.ok(fire, 'chama não nasceu');
+  assert.ok(m.fighters[1].hp < 1000, `chama deveria acertar hp=${m.fighters[1].hp}`);
+
+  const m2 = ready('dullahan', 'varkhan'); place(m2, -3, 3);
+  let slash = false;
+  for (let i = 0; i < 80; i++) {
+    m2.step([QCB(BTN.lp)[i] ?? 0, 0]);
+    if (m2.projectiles.some((p) => p.kind === 'gsplit' && p.alive)) slash = true;
+  }
+  assert.ok(slash, 'gume não nasceu');
+  assert.ok(m2.fighters[1].hp < 1000, 'gume deveria acertar');
+
+  const m3 = ready('dullahan', 'varkhan'); place(m3, -3, 3);
+  let head = null;
+  for (let i = 0; i < 50; i++) {
+    m3.step([QCB(BTN.lk)[i] ?? 0, 0]);
+    const p = m3.projectiles.find((x) => x.kind === 'head' && x.alive);
+    if (p) head = p;
+  }
+  assert.ok(head, 'cabeça não nasceu');
+  assert.ok(head.home, 'cabeça deveria teleguiar');
+});
+
+test('Dullahan: Investida tem superarmadura; Cavalgada é multi-golpe; Chamado é baixo; Passo teleporta', () => {
+  const m = ready('dullahan', 'varkhan'); place(m, -1.4, 1.0);
+  let used = false;
+  for (let i = 0; i < 50; i++) {
+    m.step([QCF(BTN.lk)[i] ?? 0, 0]);
+    if (m.fighters[0].move && m.fighters[0].move.id === 'investida_cavalo') used = true;
+  }
+  assert.ok(used, 'investida não saiu');
+  assert.ok(CHARACTERS.dullahan.moves.investida_cavalo.armor, 'investida deveria ter superarmadura');
+  assert.ok(m.fighters[1].hp < 1000, 'investida deveria acertar');
+
+  const m2 = ready('dullahan', 'varkhan'); place(m2, -1.2, 1.2);
+  input(m2, BF(BTN.lp), 55);
+  const hits = m2.events.filter((e) => e.type === 'hit').length;
+  assert.ok(hits >= 3, `cavalgada deveria dar vários golpes (hits=${hits})`);
+
+  const m3 = ready('dullahan', 'varkhan'); place(m3, -0.8, 0.8);
+  input(m3, DD(BTN.lp), 50);
+  assert.ok(m3.fighters[1].hp < 1000, 'chamado deveria acertar');
+  assert.equal(CHARACTERS.dullahan.moves.chamada_cavalaria.hits[0].level, 'low');
+
+  const m4 = ready('dullahan', 'varkhan'); place(m4, -3, 3);
+  const x0 = m4.fighters[0].x;
+  input(m4, DD(BTN.lk), 30);
+  assert.ok(Math.abs(m4.fighters[0].x - x0) > 0.8, `passo deveria teleportar (x0=${x0} x=${m4.fighters[0].x})`);
 });

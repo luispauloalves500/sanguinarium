@@ -1742,3 +1742,103 @@ Object.assign(SUPERS, {
     cam.setCine(V(mid - Math.sin(f * 0.018) * 3.0 * dir, 1.6 + f * 0.003, 3.8), V(dx, 1.2, 0), 3);
   },
 });
+
+Object.assign(FATALITIES, {
+  // ---------------- DULLAHAN: Colecionador de Cabeças — arranca a cabeça e a guarda
+  colecionador_cabecas(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SPECTRE = 0x8060ff;
+    pose(att, f < 40 ? 'grab_s' : f < 140 ? 'overhead_w' : f < 230 ? 'overhead_s' : 'winDullahan', { speed: 8 });
+    pose(def, f < 130 ? 'dizzy' : f < 230 ? 'kneel' : 'tumble', { speed: 14, lift: f >= 230 ? 0.2 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.8); });
+    ctx.once('grab', 36, () => { audio.play('hit', { heavy: true }); cam.shake(0.2); });
+    ctx.once('cut', 140, () => {
+      slashArc(vfx, dx, 1.55, 0, [0, 0, 0.2], SPECTRE, 1.1, 0.35);
+      if (def.model.rig.head) vfx.detach(def.model.rig.head, V(0.02, 0.08, 0.04), V(0.15, 0.2, 0.1));
+      blood.burst(dx, 1.55, 0, dir, 80, 1.3); audio.play('gore'); cam.shake(0.45); ctx.hud.flash();
+    });
+    ctx.once('pool', 230, () => { blood.pool(dx, 0.2, 1.2); audio.play('land', { heavy: true }); cam.shake(0.3); });
+    cam.setCine(f < 130 ? V(mid + dir * 0.4, 1.4, 3.0) : V(dx + dir * 1.4, 1.5, 2.6), V(dx, f < 140 ? 1.4 : 1.6, 0), 3);
+  },
+  // ---------------- DULLAHAN: Cavalgada Final — o cavalo fantasma atravessa o corpo
+  cavalgada_final(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SPECTRE = 0x8060ff;
+    const hits = [40, 70, 100, 140];
+    pose(att, f < 24 ? 'charge_w' : f < 200 ? 'charge_s' : 'winDullahan', { speed: 10 });
+    pose(def, f < 200 ? (hits.some((h) => f >= h && f < h + 8) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 200 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      afterimage(vfx, 'dullahan', SPECTRE, 'charge_s', att.x - dir * (0.4 + i * 0.15), 0, dx, 0.35, 1, 0.45);
+      blood.burst(dx, 1.15, 0, i % 2 ? dir : -dir, 30, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.22);
+    }));
+    ctx.once('boom', 200, () => { blood.spark(dx, 1.2, 0, 130, SPECTRE, 2.0); blood.burst(dx, 1.2, 0, dir, 110, 1.6); audio.play('gore'); cam.shake(0.6); ctx.hud.flash(); blood.pool(dx, 0.2, 1.15); });
+    cam.setCine(V(mid + Math.sin(f * 0.04) * 2.8 * dir, 1.4, 3.3), V(dx, 1.2, 0), 3.3);
+  },
+  // ---------------- DULLAHAN: Fogueira Negra (proposta) — chamas negras consomem
+  fogueira_negra(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SPECTRE = 0x8060ff;
+    pose(att, f < 30 ? 'cast_w' : f < 230 ? 'cast_s' : 'winDullahan', { speed: 6 });
+    const hits = [50, 90, 130];
+    pose(def, f < 220 ? (hits.some((h) => f >= h && f < h + 10) ? 'writhe' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 220 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.35); ctx.view.darken(2.8); });
+    hits.forEach((h, i) => ctx.once('b' + i, h, () => { blood.spark(dx, 1.1, 0, 50, SPECTRE, 1.4); blood.burst(dx, 1.1, 0, dir, 36, 1.0); audio.play('explosion'); cam.shake(0.25); }));
+    if (f > 30 && f < 220 && f % 3 === 0) blood.aura(dx, 0.4 + Math.random() * 1.8, 0, 3, SPECTRE, 0.5, 0.01);
+    ctx.once('boom', 220, () => { blood.spark(dx, 1.3, 0, 150, SPECTRE, 2.2); blood.burst(dx, 1.2, 0, dir, 120, 1.7); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0x8060ff, 50, 0.7, dx, 1.3, 1); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.02) * 3.0 * dir, 1.6, 3.6), V(dx, 1.25, 0), 3);
+  },
+  // ---------------- DULLAHAN: Corte do Limiar (proposta) — um único corte atravessa o além
+  corte_limiar(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SPECTRE = 0xa090ff;
+    pose(att, f < 80 ? 'overhead_w' : f < 200 ? 'overhead_s' : 'winDullahan', { speed: f < 80 ? 4 : 30 });
+    pose(def, f < 110 ? 'dizzy' : f < 200 ? 'hitHigh' : 'tumble', { speed: 16, lift: f >= 200 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    ctx.once('cut', 100, () => {
+      slashArc(vfx, dx, 1.2, 0, [0, 0, 0.4], SPECTRE, 1.4, 0.45);
+      laserBeam(vfx, V(dx - dir * 2.4, 1.2, 0), V(dx + dir * 2.4, 1.2, 0), 0.5, SPECTRE, 0.08);
+      blood.burst(dx, 1.2, 0, dir, 90, 1.5); audio.play('gore'); audio.play('hit', { slash: true, heavy: true }); cam.shake(0.55); ctx.hud.flash();
+    });
+    ctx.once('pool', 200, () => { blood.pool(dx, 0.2, 1.2); blood.spark(dx, 1.1, 0, 80, SPECTRE, 1.6); });
+    cam.setCine(f < 90 ? V(ax - dir * 1.4, 1.6, 2.8) : V(mid, 1.3, 3.4), V(dx, 1.2, 0), 3);
+  },
+});
+Object.assign(SUPERS, {
+  // ---------------- DULLAHAN: Hoste Sem Cabeça (proposta)
+  hoste_sem_cabeca(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SPECTRE = 0x8060ff;
+    const hits = [28, 52, 76];
+    pose(att, f < 20 ? 'charge_w' : f < 120 ? 'charge_s' : 'lunge_s', { speed: 12 });
+    pose(def, f < 128 ? (hits.some((h) => f >= h && f < h + 6) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 128 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.4); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      afterimage(vfx, 'dullahan', SPECTRE, 'charge_s', att.x - dir * (0.3 + i * 0.12), 0, dx, 0.35, 1, 0.45);
+      blood.burst(dx, 1.15, 0, i % 2 ? dir : -dir, 28, 0.9); audio.play('hit', { heavy: true }); cam.shake(0.18);
+    }));
+    ctx.once('boom', 128, () => { blood.burst(dx, 1.2, 0, dir, 110, 1.6); blood.spark(dx, 1.2, 0, 80, SPECTRE, 1.6); audio.play('gore'); cam.shake(0.55); ctx.hud.flash(); blood.pool(dx, 0.2, 1.0); });
+    cam.setCine(V(mid + Math.sin(f * 0.06) * 2.8 * dir, 1.4, 3.2), V(dx, 1.2, 0), 3.5);
+  },
+  // ---------------- DULLAHAN: Ceifador da Estrada (proposta)
+  ceifador_estrada(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const SPECTRE = 0xa090ff;
+    pose(att, f < 30 ? 'overhead_w' : f < 140 ? 'overhead_s' : 'winDullahan', { speed: 6 });
+    const hits = [40, 80];
+    pose(def, f < 140 ? (hits.some((h) => f >= h && f < h + 10) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 140 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); audio.play('magic'); ctx.hud.flash(0.4); ctx.view.darken(2.8); });
+    hits.forEach((h, i) => ctx.once('w' + i, h, () => {
+      slashArc(vfx, dx, 1.2, 0, [0, 0, i * 0.8], SPECTRE, 1.1, 0.3);
+      blood.spark(dx, 1.2, 0, 50, SPECTRE, 1.4); blood.burst(dx, 1.2, 0, dir, 40, 1.0); audio.play('hit', { slash: true, heavy: true }); cam.shake(0.3);
+    }));
+    ctx.once('boom', 140, () => { blood.spark(dx, 1.4, 0, 140, SPECTRE, 2.2); blood.burst(dx, 1.3, 0, dir, 120, 1.7); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0x8060ff, 40, 0.7, dx, 1.4, 1); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.018) * 3.2 * dir, 1.7 + f * 0.003, 3.9), V(dx, 1.3, 0), 3);
+  },
+});

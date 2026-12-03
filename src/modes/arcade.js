@@ -72,6 +72,13 @@ export const ENDINGS = {
       'Ele não senta no trono: deita-se sobre ele, como quem guarda uma toca. Enquanto a lua permanecer no céu do Abismo, nenhuma presa escapa da caçada eterna.',
     ],
   },
+  dullahan: {
+    title: 'A ESTRADA SEM FIM',
+    text: [
+      'Dullahan crava a espada espectral no degrau do trono e ergue a própria cabeça como um farol negro. As patas de um cavalo que ninguém vê ecoam pelo Abismo, e cada curva da estrada agora desemboca no mesmo cadafalso.',
+      'Quem ousa olhar para o rosto que ele carrega perde o próprio. O inferno ganha um cobrador, e a taxa é sempre a mesma: a cabeça.',
+    ],
+  },
   seraphis: {
     title: 'O NINHO SOBRE O TRONO',
     text: [

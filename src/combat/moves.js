@@ -554,7 +554,7 @@ const azraelMoves = {
   grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
   // ---- especiais
   corte_alado: mv('corte_alado', 'Corte Alado', 36, [], { kind: 'special', anim: 'katana', spawn: [{ f: 10, proj: 'feather' }] }),
-  mergulho_celeste: mv('mergulho_celeste', 'Mergulho Celeste', 52, [hit(28, 36, [-0.55, 0, 1.65, 1.6], 86, 'overhead', { kd: true, launch: 0.1, hs: 30, bs: 16, push: 0.1, heavy: true, slash: true })],
+  mergulho_celeste: mv('mergulho_celeste', 'Mergulho Celeste', 52, [hit(28, 36, [-0.55, 0, 1.65, 1.6], 76, 'overhead', { kd: true, launch: 0.1, hs: 30, bs: 16, push: 0.1, heavy: true, slash: true })],
     { kind: 'special', anim: 'leap', leap: { f0: 6, f1: 28, h: 1.7 }, vel: [{ f0: 6, f1: 26, vx: 0.15 }], invuln: [8, 26] }),
   raio_celeste: mv('raio_celeste', 'Raio Celeste', 42, [], { kind: 'special', anim: 'castUp', spawn: [{ f: 12, proj: 'bolt', atTarget: true }] }),
   asas_cortantes: mv('asas_cortantes', 'Asas Cortantes', 50, [
@@ -567,7 +567,7 @@ const azraelMoves = {
     { kind: 'special', anim: 'lunge', vel: [{ f0: 5, f1: 18, vx: 0.26 }], invuln: [4, 12] }),
   asa_ascendente: mv('asa_ascendente', 'Asa Ascendente', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.7], 74, 'mid', { launch: 0.28, kd: true, hs: 30, bs: 16, heavy: true, slash: true, push: 0.02 })],
     { kind: 'special', anim: 'katana' }),
-  juizo_raio: mv('juizo_raio', 'Juízo do Raio', 44, [hit(12, 20, [-1.6, 0, 1.6, 2.3], 70, 'mid', { hs: 24, bs: 14, push: 0.08, effect: 'freeze', shock: true, freeze: 28 })],
+  juizo_raio: mv('juizo_raio', 'Juízo do Raio', 44, [hit(12, 20, [-1.6, 0, 1.6, 2.3], 60, 'mid', { hs: 24, bs: 14, push: 0.08, effect: 'freeze', shock: true, freeze: 20 })],
     { kind: 'special', anim: 'castUp' }),
   ascensao: mv('ascensao', 'Ascensão', 34, [], { kind: 'special', anim: 'vanish', invuln: [3, 22], script: 'teleport', hideFrames: [5, 18], exMove: 'ascensao_ex' }),
   ascensao_ex: mv('ascensao_ex', 'Ascensão (pot.)', 28, [hit(3, 9, [0.0, 0.4, 1.3, 1.9], 68, 'mid', { hs: 22, bs: 14, push: 0.1, slash: true })],
@@ -584,10 +584,10 @@ azraelMoves.lp.chainName = 'Cortes Alados';
 
 const azraelProj = {
   feather: { vx: 0.21, y: 1.25, box: [-0.35, -0.35, 0.55, 0.45], life: 50, clash: true, fx: 'feather',
-    hit: hit(0, 0, null, 54, 'mid', { hs: 18, bs: 11, push: 0.08, slash: true }), ex: { vx: 0.28, dmg: 78 } },
+    hit: hit(0, 0, null, 46, 'mid', { hs: 18, bs: 11, push: 0.08, slash: true }), ex: { vx: 0.26, dmg: 66 } },
   bolt: { vx: 0, y: 4.4, vy: -0.18, delay: 14, box: [-0.35, -0.7, 0.35, 0.7], life: 40, clash: false, fx: 'bolt',
-    hit: hit(0, 0, null, 72, 'overhead', { hs: 24, bs: 14, push: 0.06, effect: 'freeze', shock: true, freeze: 22, kd: true, launch: 0.08 }),
-    ex: { dmg: 100, effect: 'shock', freeze: 36 } },
+    hit: hit(0, 0, null, 62, 'overhead', { hs: 24, bs: 14, push: 0.06, effect: 'freeze', shock: true, freeze: 18, kd: true, launch: 0.08 }),
+    ex: { dmg: 86, effect: 'shock', freeze: 28 } },
 };
 
 
@@ -644,15 +644,80 @@ seraphisMoves.lp.chainName = 'Picadas Gêmeas';
 
 const seraphisProj = {
   snake: { vx: 0.14, y: 0.0, box: [-0.5, 0, 0.55, 0.4], life: 70, clash: false, fx: 'snake', ground: true,
-    hit: hit(0, 0, null, 56, 'low', { kd: true, launch: 0.08, hs: 28, bs: 13, push: 0.06, poison: 120 }), ex: { vx: 0.18, dmg: 78, poison: 180 } },
+    hit: hit(0, 0, null, 48, 'low', { kd: true, launch: 0.08, hs: 28, bs: 13, push: 0.06, poison: 100 }), ex: { vx: 0.17, dmg: 68, poison: 150 } },
   sand: { vx: 0, y: 0, delay: 8, box: [-0.9, 0, 0.9, 2.0], life: 130, clash: false, fx: 'sand', linger: true, tick: 30, ground: true,
     hit: hit(0, 0, null, 12, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 90 }), ex: { dmg: 16, poison: 160, wide: 0.9 } },
   curse: { vx: 0.16, y: 1.2, box: [-0.35, -0.3, 0.35, 0.4], life: 55, clash: true, fx: 'curse',
-    hit: hit(0, 0, null, 48, 'mid', { hs: 20, bs: 12, push: 0.05, effect: 'freeze', freeze: 32, poison: 100 }),
-    ex: { vx: 0.2, dmg: 68, freeze: 48, poison: 160 } },
+    hit: hit(0, 0, null, 42, 'mid', { hs: 20, bs: 12, push: 0.05, effect: 'freeze', freeze: 24, poison: 80 }),
+    ex: { vx: 0.19, dmg: 58, freeze: 36, poison: 120 } },
   ninho: { vx: 0, y: 0, delay: 20, box: [-0.45, 0, 0.45, 0.35], life: 240, clash: false, fx: 'ninho', ground: true, maxActive: 1,
     hit: hit(0, 0, null, 70, 'low', { hs: 24, bs: 8, push: 0.04, poison: 140, kd: true, launch: 0.08 }),
     ex: { dmg: 95, poison: 200 } },
+};
+
+
+
+const dullahanMoves = {
+  lp: mv('lp', 'Gume Negro', 14, [hit(4, 6, [0.25, 1.1, 1.2, 1.65], 26, 'high', { hs: 14, bs: 10, slash: true })],
+    { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'katana' }),
+  lp2: mv('lp2', 'Gume Negro (2)', 16, [hit(4, 6, [0.25, 1.1, 1.2, 1.65], 26, 'high', { hs: 14, bs: 10, slash: true })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
+  hp: mv('hp', 'Corte Espectral', 28, [hit(9, 12, [0.25, 0.85, 1.55, 1.8], 58, 'mid', { hs: 18, bs: 13, push: 0.1, slash: true, heavy: true })],
+    { cancel: ['hk', ...STD_CANCEL], anim: 'katana' }),
+  lk: mv('lk', 'Chute da Estrada', 18, [hit(5, 8, [0.25, 0.4, 1.3, 0.95], 34, 'mid', { hs: 15, bs: 10 })],
+    { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
+  lk2: mv('lk2', 'Chute da Estrada (2)', 18, [hit(5, 7, [0.25, 0.9, 1.3, 1.55], 34, 'high', { hs: 16, bs: 10 })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'kickHigh', chainOnly: true }),
+  hk: mv('hk', 'Chute do Cavaleiro', 32, [hit(10, 13, [0.25, 0.9, 1.55, 1.8], 68, 'high', { hs: 20, bs: 14, push: 0.11, heavy: true })],
+    { cancel: STD_CANCEL, anim: 'kickHigh' }),
+  clp: mv('clp', 'Gume Baixo', 14, [hit(4, 6, [0.25, 0.5, 1.1, 0.95], 22, 'mid', { hs: 13, bs: 9, slash: true })],
+    { crouch: true, cancel: ['clp', 'chp', ...STD_CANCEL], anim: 'cjab' }),
+  chp: mv('chp', 'Corte Ascendente', 32, [hit(8, 11, [0.1, 0.8, 1.05, 2.4], 78, 'mid', { launch: 0.24, kd: true, hs: 30, bs: 13, heavy: true, slash: true, push: 0.03 })],
+    { crouch: true, cancel: ['special'], anim: 'slashUp' }),
+  clk: mv('clk', 'Rasteira do Cavaleiro', 18, [hit(5, 7, [0.25, 0, 1.3, 0.35], 26, 'low', { hs: 13, bs: 9 })],
+    { crouch: true, cancel: ['clk', 'special'], anim: 'clow' }),
+  chk: mv('chk', 'Rasteira', 32, [hit(9, 12, [0.25, 0, 1.6, 0.35], 58, 'low', { kd: true, launch: 0.07, hs: 30, bs: 12, heavy: true })],
+    { crouch: true, anim: 'sweep' }),
+  jlp: mv('jlp', 'Gume Aéreo', 40, [hit(3, 16, [0.05, 0.6, 0.95, 1.25], 28, 'overhead', { hs: 15, bs: 9, slash: true })], { air: true, anim: 'jpunch' }),
+  jhp: mv('jhp', 'Corte Aéreo', 40, [hit(6, 16, [0.05, 0.1, 1.2, 1.35], 62, 'overhead', { hs: 19, bs: 12, slash: true, heavy: true })], { air: true, anim: 'jaxe' }),
+  jlk: mv('jlk', 'Joelhada Aérea', 40, [hit(3, 16, [0.05, 0.3, 0.9, 0.95], 32, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jknee' }),
+  jhk: mv('jhk', 'Chute Voador', 40, [hit(6, 15, [0.15, 0.35, 1.25, 1.0], 66, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jkick' }),
+  grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
+  chama_negra: mv('chama_negra', 'Chama Negra', 38, [], { kind: 'special', anim: 'cast', spawn: [{ f: 12, proj: 'darkfire' }] }),
+  investida_cavalo: mv('investida_cavalo', 'Investida Fantasma', 42, [hit(9, 22, [0.15, 0.3, 1.5, 1.85], 76, 'mid', { hs: 22, bs: 13, push: 0.14, heavy: true })],
+    { kind: 'special', anim: 'charge', vel: [{ f0: 6, f1: 22, vx: 0.26 }], armor: [4, 20] }),
+  gume_espectral: mv('gume_espectral', 'Gume Espectral', 36, [], { kind: 'special', anim: 'katana', spawn: [{ f: 10, proj: 'gsplit' }] }),
+  arremesso_cabeca: mv('arremesso_cabeca', 'Arremesso da Cabeça', 42, [], { kind: 'special', anim: 'throwAxe', spawn: [{ f: 14, proj: 'head' }] }),
+  cavalgada: mv('cavalgada', 'Cavalgada Espectral', 52, [
+    hit(8, 10, [0.1, 0.4, 1.4, 1.8], 18, 'mid', { hs: 14, bs: 8, push: 0.02 }),
+    hit(16, 18, [0.1, 0.4, 1.45, 1.8], 18, 'mid', { hs: 14, bs: 8, push: 0.02 }),
+    hit(24, 26, [0.1, 0.4, 1.5, 1.85], 18, 'mid', { hs: 14, bs: 8, push: 0.02 }),
+    hit(34, 38, [0.1, 0.3, 1.6, 1.95], 36, 'mid', { hs: 24, bs: 12, push: 0.14, kd: true, launch: 0.1, heavy: true }),
+  ], { kind: 'special', anim: 'charge', vel: [{ f0: 6, f1: 34, vx: 0.18 }], multi: true, armor: [6, 30] }),
+  pisoteio_fantasma: mv('pisoteio_fantasma', 'Pisoteio Fantasma', 52, [hit(28, 36, [-0.5, 0, 1.6, 1.5], 88, 'overhead', { kd: true, launch: 0.1, hs: 30, bs: 16, push: 0.1, heavy: true })],
+    { kind: 'special', anim: 'leap', leap: { f0: 6, f1: 28, h: 1.5 }, vel: [{ f0: 6, f1: 26, vx: 0.14 }] }),
+  chamada_cavalaria: mv('chamada_cavalaria', 'Chamado da Cavalaria', 46, [hit(16, 24, [-1.6, 0, 1.8, 0.55], 80, 'low', { kd: true, launch: 0.1, hs: 30, bs: 14, push: 0.1, heavy: true })],
+    { kind: 'special', anim: 'groundSlam' }),
+  passo_umbral: mv('passo_umbral', 'Passo Umbral', 34, [], { kind: 'special', anim: 'vanish', invuln: [3, 22], script: 'teleport', hideFrames: [5, 18], exMove: 'passo_umbral_ex' }),
+  passo_umbral_ex: mv('passo_umbral_ex', 'Passo Umbral (pot.)', 28, [hit(3, 9, [0.0, 0.4, 1.3, 1.9], 70, 'mid', { hs: 22, bs: 14, push: 0.1, slash: true })],
+    { kind: 'special', anim: 'katana', invuln: [0, 4] }),
+  hoste_sem_cabeca: mv('hoste_sem_cabeca', 'Hoste Sem Cabeça', 50, [hit(9, 15, [0.2, 0.3, 2.2, 2.1], 0, 'mid', { effect: 'cinematic', bs: 12, push: 0.1 })],
+    { kind: 'super', anim: 'charge', invuln: [0, 10],
+      seq: { dur: 155, hits: [{ f: 28, dmg: 50 }, { f: 52, dmg: 50 }, { f: 76, dmg: 50 }, { f: 128, dmg: 150 }] } }),
+  ceifador_estrada: mv('ceifador_estrada', 'Ceifador da Estrada', 54, [hit(12, 18, [0.2, 0.2, 2.4, 2.3], 0, 'mid', { effect: 'cinematic', bs: 14, push: 0.08 })],
+    { kind: 'super', anim: 'overhead', invuln: [0, 12],
+      seq: { dur: 165, hits: [{ f: 40, dmg: 70 }, { f: 80, dmg: 70 }, { f: 140, dmg: 190 }] } }),
+};
+dullahanMoves.lp.chainName = 'Gumes Negros';
+
+const dullahanProj = {
+  darkfire: { vx: 0.18, y: 1.2, box: [-0.3, -0.3, 0.3, 0.35], life: 55, clash: true, fx: 'darkfire',
+    hit: hit(0, 0, null, 58, 'mid', { hs: 20, bs: 12, push: 0.08, heavy: true }), ex: { vx: 0.24, dmg: 82 } },
+  gsplit: { vx: 0.22, y: 1.25, box: [-0.35, -0.35, 0.5, 0.45], life: 48, clash: true, fx: 'gsplit',
+    hit: hit(0, 0, null, 54, 'mid', { hs: 18, bs: 11, push: 0.08, slash: true }), ex: { vx: 0.28, dmg: 76 } },
+  head: { vx: 0.16, y: 1.35, box: [-0.28, -0.28, 0.28, 0.28], life: 70, clash: true, fx: 'head', home: 0.012,
+    hit: hit(0, 0, null, 70, 'mid', { hs: 22, bs: 13, push: 0.08, kd: true, launch: 0.08, heavy: true }),
+    ex: { vx: 0.2, dmg: 95, home: 0.02 } },
 };
 
 
@@ -949,7 +1014,7 @@ export const CHARACTERS = {
   azrael: {
     id: 'azrael', name: 'Azrael', title: 'o Anjo Caído', proposalNames: true,
     bio: 'Guerreiro celestial exilado: cortes de asas, raios que caem do céu, mergulhos aéreos e o juízo da luz invertida.',
-    height: 1.95, walkF: 0.056, walkB: 0.048, jumpVX: 0.082,
+    height: 1.95, walkF: 0.052, walkB: 0.046, jumpVX: 0.078,
     moves: azraelMoves, projectiles: azraelProj,
     specials: [
       { move: 'corte_alado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -985,7 +1050,7 @@ export const CHARACTERS = {
   seraphis: {
     id: 'seraphis', name: 'Seraphis', title: 'a Imperatriz das Serpentes', proposalNames: true,
     bio: 'Rainha ancestral ressuscitada: serpentes venenosas, tempestades de areia, maldições que paralisam e um ninho que espera no chão.',
-    height: 1.82, walkF: 0.054, walkB: 0.046, jumpVX: 0.07,
+    height: 1.82, walkF: 0.052, walkB: 0.045, jumpVX: 0.068,
     moves: seraphisMoves, projectiles: seraphisProj,
     specials: [
       { move: 'serpente', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1018,7 +1083,44 @@ export const CHARACTERS = {
       close: ['danca_serpente', 'constricao', 'deslize_areia', 'picada_ceu'], long: ['serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras'], antiAir: 'picada_ceu' },
   },
 
+  dullahan: {
+    id: 'dullahan', name: 'Dullahan', title: 'o Cavaleiro Sem Cabeça', proposalNames: true,
+    bio: 'Entidade espiritual da estrada: chamas negras, espada espectral, a cabeça arremessada e a cavalgada fantasma que não perdoa.',
+    height: 1.98, walkF: 0.05, walkB: 0.042, jumpVX: 0.068,
+    moves: dullahanMoves, projectiles: dullahanProj,
+    specials: [
+      { move: 'chama_negra', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
+      { move: 'investida_cavalo', cmd: SPECIAL_CMDS.qcfK, simple: 'f' },
+      { move: 'gume_espectral', cmd: SPECIAL_CMDS.qcbP },
+      { move: 'arremesso_cabeca', cmd: SPECIAL_CMDS.qcbK, simple: 'd' },
+      { move: 'cavalgada', cmd: SPECIAL_CMDS.bfP },
+      { move: 'pisoteio_fantasma', cmd: SPECIAL_CMDS.bfK },
+      { move: 'chamada_cavalaria', cmd: SPECIAL_CMDS.ddP, simple: 'b' },
+      { move: 'passo_umbral', cmd: SPECIAL_CMDS.ddK },
+    ],
+    superMove: 'hoste_sem_cabeca', superMove2: 'ceifador_estrada',
+    throwName: 'Decapitação', throwDmg: 105,
+    transform: 'Cavalaria Infernal',
+    winPose: 'winDullahan', aura: 0x8060ff, superRange: 2.2, clonePose: 'katana_s',
+    combos: [
+      { name: 'Gumes Negros', seq: ['lp', 'lp2', 'hp'], input: 'J, J, K' },
+      { name: 'Chute e Corte', seq: ['lk', 'lk2', 'hp'], input: 'U, U, K' },
+      { name: 'Ascensão e Chama', seq: ['chp', 'chama_negra'], input: '↓ + K, ↓ → + Soco' },
+      { name: 'Gumes e Gume', seq: ['lp', 'lp2', 'hp', 'gume_espectral'], input: 'J, J, K, ↓ ← + Soco' },
+      { name: 'Investida e Pisoteio', seq: ['investida_cavalo', 'pisoteio_fantasma'], input: '↓ → + Chute, ← → + Chute' },
+    ],
+    fatalities: [
+      { id: 'colecionador_cabecas', name: 'Colecionador de Cabeças', motion: [2, 6, 2], btn: 'hp', range: [0, 2.4], label: '↓ → ↓ + K (perto)', simple: 'n' },
+      { id: 'cavalgada_final', name: 'Cavalgada Final', motion: [4, 6, 4], btn: 'hk', range: [0, 2.2], label: '← → ← + I (perto)', simple: 'd' },
+      { id: 'fogueira_negra', name: 'Fogueira Negra', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
+      { id: 'corte_limiar', name: 'Corte do Limiar', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
+    ],
+    ai: { preferred: 1.8, zoning: 0.4, aggression: 0.64, specials: ['chama_negra', 'investida_cavalo', 'gume_espectral', 'arremesso_cabeca', 'cavalgada', 'pisoteio_fantasma', 'chamada_cavalaria', 'passo_umbral'],
+      close: ['cavalgada', 'investida_cavalo', 'chamada_cavalaria', 'pisoteio_fantasma'], long: ['chama_negra', 'gume_espectral', 'arremesso_cabeca', 'passo_umbral'], antiAir: 'pisoteio_fantasma' },
+  },
+
 };
+
 
 
 
@@ -1095,7 +1197,12 @@ export const FAT_META = {
   maldicao_areia: { dur: 320, dist: 2.0 },
   coroa_vipera: { dur: 320, dist: 3.2 },
   enterro_areia: { dur: 310, dist: 1.1 },
+  colecionador_cabecas: { dur: 330, dist: 1.5 },
+  cavalgada_final: { dur: 320, dist: 2.0 },
+  fogueira_negra: { dur: 320, dist: 3.2 },
+  corte_limiar: { dur: 310, dist: 1.1 },
 };
+
 
 
 for (const ch of Object.values(CHARACTERS)) for (const f of ch.fatalities) Object.assign(f, FAT_META[f.id]);

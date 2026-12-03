@@ -391,6 +391,12 @@ export class GameView {
       if (id === 'tempestade_areia' && mf >= 8 && mf <= 20) { for (let i = 0; i < 3; i++) this.blood.aura(f.x + (Math.random() - 0.5) * 1.6, 0.3 + Math.random() * 1.4, 0, 1, 0xc8a060, 0.35, 0.02); }
       if (id === 'maldicao' && mf >= 8 && mf <= 16) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y, h.z, 2, 0xa0e040, 0.25, 0.02); }
       if (id === 'constricao' && mf >= 6 && mf <= 16) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y, h.z, 2, 0x3a6a30, 0.2, 0); }
+      // Dullahan (v0.6)
+      if ((id === 'investida_cavalo' || id === 'cavalgada' || id === 'gume_espectral') && f.move.hits && f.move.hits.some((h) => mf >= h.f0 - 1 && mf <= h.f1 + 1) && mf % 2 === 0) { const tp = tip(); this.blood.aura(tp.x, tp.y, tp.z, 2, 0x8060ff, 0.16, 0); }
+      if (id === 'pisoteio_fantasma' && mf === 28) { this.cam.shake(0.35); this.blood.spark(f.x + f.facing * 0.5, 0.1, 0.2, 22, 0x8060ff, 1.3); this.audio.play('land', { heavy: true }); }
+      if (id === 'chamada_cavalaria' && mf === 16) { this.cam.shake(0.4); this.blood.spark(f.x + f.facing * 0.6, 0.1, 0.2, 26, 0x8060ff, 1.5); this.audio.play('land', { heavy: true }); }
+      if ((id === 'passo_umbral' || id === 'passo_umbral_ex') && mf < 18 && mf % 2 === 0) this.blood.aura(f.x - f.facing * 0.3, 1.1, 0, 2, 0x8060ff, 0.5, 0);
+      if (id === 'chama_negra' && mf >= 8 && mf <= 16) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y, h.z, 2, 0x8060ff, 0.25, 0.02); }
     }
     if (f.move && (f.move.id === 'julgamento' || f.move.id === 'ruptura') && f.mf === (f.move.id === 'julgamento' ? 21 : 18)) { this.cam.shake(0.25); this.blood.spark(f.x + f.facing * 1.4, 0.1, 0.2, 20, 0xff9040, 1.5); this.audio.play('land', { heavy: true }); }
   }
@@ -585,6 +591,28 @@ export class GameView {
         const s = new THREE.Sprite(glowMat('#c8e060')); s.position.y = 0.1; s.scale.set(0.8, 0.5, 1); g.add(s);
         break;
       }
+
+      case 'darkfire': {
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(p.ex ? 0.32 : 0.24, 1), em(0x8060ff, 2.2)); g.add(core);
+        const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(p.ex ? 0.46 : 0.36, 1), new THREE.MeshBasicMaterial({ color: 0x4020a0, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+        g.add(shell); g.userData.shell = shell;
+        const s = new THREE.Sprite(glowMat('#8060ff')); s.scale.set(1.6, 1.6, 1); g.add(s);
+        break;
+      }
+      case 'gsplit': {
+        const mat = new THREE.MeshBasicMaterial({ color: 0xa090ff, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.045, 4, 22, Math.PI), mat); arc.rotation.z = -Math.PI / 2 * p.facing; arc.scale.set(1, p.ex ? 1.4 : 1.05, 0.35); g.add(arc);
+        const s = new THREE.Sprite(glowMat('#a090ff')); s.scale.set(1.15, 1.3, 1); g.add(s);
+        break;
+      }
+      case 'head': {
+        const bone = new THREE.MeshStandardMaterial({ color: 0xc8b898, roughness: 0.55, emissive: 0x201018, emissiveIntensity: 0.4 });
+        const skull = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), bone); g.add(skull);
+        const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.1), bone); jaw.position.set(0, -0.08, 0.02); g.add(jaw);
+        for (const sgn of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 4), em(0xc090ff, 2.0)); e.position.set(sgn * 0.05, 0.04, 0.12); g.add(e); }
+        const s = new THREE.Sprite(glowMat('#a080ff')); s.scale.set(0.7, 0.7, 1); g.add(s);
+        break;
+      }
       case 'clone': {
         const ghost = buildFighter(match.fighters[p.owner].charId, false);
         const och = match.fighters[p.owner].ch;
@@ -638,10 +666,13 @@ export class GameView {
       if (p.fx === 'sand') { o.position.y = 0; const life0 = p.life0 || (p.life0 = p.life); const k = Math.min(1, (life0 - p.life) / 12) * Math.min(1, p.life / 20); if (p.delay > 0) o.scale.setScalar(0.3); else o.scale.setScalar(0.7 + k * 0.4); if (o.userData.cloudMat) o.userData.cloudMat.opacity = 0.45 * (p.delay > 0 ? 0.3 : k); o.children.forEach((c) => { c.position.y += Math.sin(this.time * 2 + (c.userData.ph || 0)) * 0.002; }); }
       if (p.fx === 'curse') { if (o.userData.shell) o.userData.shell.rotation.y = this.time * 4; if (Math.random() < 0.6) this.blood.aura(p.x, p.y, 0, 1, 0xa0e040, 0.12, 0); }
       if (p.fx === 'ninho') { o.position.y = 0; const k = p.delay > 0 ? 0.2 : 1; o.scale.setScalar(k); }
+      if (p.fx === 'darkfire') { if (o.userData.shell) o.userData.shell.rotation.y = this.time * 5; if (Math.random() < 0.7) this.blood.aura(p.x - p.facing * 0.2, p.y, 0, 1, 0x8060ff, 0.14, 0.01); }
+      if (p.fx === 'gsplit') { if (Math.random() < 0.6) this.blood.aura(p.x - p.facing * 0.2, p.y, 0, 1, 0xa090ff, 0.12, 0); }
+      if (p.fx === 'head') { o.rotation.z = this.time * 8 * (p.facing || 1); if (Math.random() < 0.5) this.blood.aura(p.x, p.y, 0, 1, 0xc090ff, 0.12, 0); }
     }
     for (const [id, v] of this.proj) {
       if (!seen.has(id)) {
-        if (v.fx === 'spear' || v.fx === 'axe' || v.fx === 'chains' || v.fx === 'fireball' || v.fx === 'slash' || v.fx === 'missile' || v.fx === 'laser' || v.fx === 'howl' || v.fx === 'feather' || v.fx === 'bolt' || v.fx === 'snake' || v.fx === 'sand' || v.fx === 'curse' || v.fx === 'ninho') this.blood.spark(v.obj.position.x, v.obj.position.y, 0.2, 10, v.fx === 'howl' ? 0xd8d0ff : v.fx === 'feather' || v.fx === 'bolt' || v.fx === 'snake' || v.fx === 'sand' || v.fx === 'curse' || v.fx === 'ninho' ? 0xffe080 : v.fx === 'missile' || v.fx === 'laser' ? 0x40c8ff : 0xff4020, 1);
+        if (v.fx === 'spear' || v.fx === 'axe' || v.fx === 'chains' || v.fx === 'fireball' || v.fx === 'slash' || v.fx === 'missile' || v.fx === 'laser' || v.fx === 'howl' || v.fx === 'feather' || v.fx === 'bolt' || v.fx === 'snake' || v.fx === 'sand' || v.fx === 'curse' || v.fx === 'ninho' || v.fx === 'darkfire' || v.fx === 'gsplit' || v.fx === 'head') this.blood.spark(v.obj.position.x, v.obj.position.y, 0.2, 10, v.fx === 'howl' ? 0xd8d0ff : v.fx === 'feather' || v.fx === 'bolt' || v.fx === 'snake' || v.fx === 'sand' || v.fx === 'curse' || v.fx === 'ninho' || v.fx === 'darkfire' || v.fx === 'gsplit' || v.fx === 'head' ? 0xffe080 : v.fx === 'missile' || v.fx === 'laser' ? 0x40c8ff : 0xff4020, 1);
         if (v.obj.userData.ring) { this.scene.remove(v.obj.userData.ring); dispose(v.obj.userData.ring); }
         this.scene.remove(v.obj); dispose(v.obj); this.proj.delete(id);
       }
