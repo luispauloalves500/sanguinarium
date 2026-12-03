@@ -200,7 +200,7 @@ kazuroMoves.lp.chainName = 'Lâminas Gêmeas';
 
 const kazuroProj = {
   slash: { vx: 0.24, y: 1.1, box: [-0.3, -0.45, 0.3, 0.45], life: 40, clash: true, fx: 'slash',
-    hit: hit(0, 0, null, 55, 'mid', { hs: 20, bs: 12, push: 0.08, slash: true }), ex: { vx: 0.3, dmg: 85 } },
+    hit: hit(0, 0, null, 60, 'mid', { hs: 20, bs: 12, push: 0.08, slash: true }), ex: { vx: 0.3, dmg: 85 } },
   clone: { vx: 0.2, y: 0, box: [-0.35, 0.4, 0.5, 1.7], life: 36, clash: true, fx: 'clone',
     hit: hit(0, 0, null, 58, 'mid', { hs: 22, bs: 14, push: 0.1, slash: true }), ex: { dmg: 85, vx: 0.25 } },
 };
@@ -384,13 +384,13 @@ pestilusMoves.lp.chainName = 'Receita Dupla';
 
 const pestilusProj = {
   bomb: { vx: 0.075, vy: 0.17, grav: 0.0085, y: 1.6, box: [-0.25, -0.25, 0.25, 0.25], life: 90, clash: true, fx: 'bomb', burst: 'bombcloud',
-    hit: hit(0, 0, null, 42, 'mid', { hs: 20, bs: 12, push: 0.06, poison: 100 }), ex: { vx: 0.09, dmg: 60 } },
+    hit: hit(0, 0, null, 42, 'mid', { hs: 20, bs: 12, push: 0.06, poison: 80 }), ex: { vx: 0.09, dmg: 60 } },
   bombcloud: { vx: 0, y: 0, box: [-0.8, 0, 0.8, 1.9], life: 100, clash: false, fx: 'cloud', linger: true, tick: 30,
     hit: hit(0, 0, null, 10, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 110 }), ex: { dmg: 14, poison: 240, wide: 0.8 } },
-  cloud: { vx: 0, y: 0, delay: 6, box: [-0.85, 0, 0.85, 2.0], life: 150, clash: false, fx: 'cloud', linger: true, tick: 32,
-    hit: hit(0, 0, null, 12, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 130 }), ex: { dmg: 16, poison: 300, wide: 1.0 } },
+  cloud: { vx: 0, y: 0, delay: 6, box: [-0.85, 0, 0.85, 2.0], life: 130, clash: false, fx: 'cloud', linger: true, tick: 32,
+    hit: hit(0, 0, null, 12, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 110 }), ex: { dmg: 16, poison: 300, wide: 1.0 } },
   rats: { vx: 0.13, y: 0.0, box: [-0.5, 0, 0.5, 0.35], life: 70, clash: false, fx: 'rats', ground: true,
-    hit: hit(0, 0, null, 58, 'low', { kd: true, launch: 0.1, hs: 30, bs: 14, push: 0.06, heavy: true, poison: 60 }), ex: { vx: 0.17, dmg: 85 } },
+    hit: hit(0, 0, null, 52, 'low', { kd: true, launch: 0.1, hs: 30, bs: 14, push: 0.06, heavy: true, poison: 60 }), ex: { vx: 0.17, dmg: 85 } },
   syringe: { vx: 0.3, y: 1.3, box: [-0.25, -0.08, 0.25, 0.08], life: 40, clash: true, fx: 'syringe',
     hit: hit(0, 0, null, 30, 'mid', { hs: 18, bs: 10, push: 0.05, poison: 150 }), ex: { vx: 0.36, dmg: 45, poison: 360 } },
   crows: { vx: 0, y: 4.0, vy: -0.15, delay: 16, box: [-0.4, -0.5, 0.4, 0.5], life: 40, clash: false, fx: 'crows',
@@ -567,7 +567,7 @@ const azraelMoves = {
     { kind: 'special', anim: 'lunge', vel: [{ f0: 5, f1: 18, vx: 0.26 }], invuln: [4, 12] }),
   asa_ascendente: mv('asa_ascendente', 'Asa Ascendente', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.7], 74, 'mid', { launch: 0.28, kd: true, hs: 30, bs: 16, heavy: true, slash: true, push: 0.02 })],
     { kind: 'special', anim: 'katana' }),
-  juizo_raio: mv('juizo_raio', 'Juízo do Raio', 44, [hit(12, 20, [-1.6, 0, 1.6, 2.3], 60, 'mid', { hs: 24, bs: 14, push: 0.08, effect: 'freeze', shock: true, freeze: 20 })],
+  juizo_raio: mv('juizo_raio', 'Juízo do Raio', 44, [hit(12, 20, [-1.45, 0, 1.45, 2.3], 48, 'mid', { hs: 24, bs: 14, push: 0.08, effect: 'freeze', shock: true, freeze: 12 })],
     { kind: 'special', anim: 'castUp' }),
   ascensao: mv('ascensao', 'Ascensão', 34, [], { kind: 'special', anim: 'vanish', invuln: [3, 22], script: 'teleport', hideFrames: [5, 18], exMove: 'ascensao_ex' }),
   ascensao_ex: mv('ascensao_ex', 'Ascensão (pot.)', 28, [hit(3, 9, [0.0, 0.4, 1.3, 1.9], 68, 'mid', { hs: 22, bs: 14, push: 0.1, slash: true })],
@@ -584,10 +584,10 @@ azraelMoves.lp.chainName = 'Cortes Alados';
 
 const azraelProj = {
   feather: { vx: 0.21, y: 1.25, box: [-0.35, -0.35, 0.55, 0.45], life: 50, clash: true, fx: 'feather',
-    hit: hit(0, 0, null, 46, 'mid', { hs: 18, bs: 11, push: 0.08, slash: true }), ex: { vx: 0.26, dmg: 66 } },
+    hit: hit(0, 0, null, 42, 'mid', { hs: 18, bs: 11, push: 0.08, slash: true }), ex: { vx: 0.25, dmg: 60 } },
   bolt: { vx: 0, y: 4.4, vy: -0.18, delay: 14, box: [-0.35, -0.7, 0.35, 0.7], life: 40, clash: false, fx: 'bolt',
-    hit: hit(0, 0, null, 62, 'overhead', { hs: 24, bs: 14, push: 0.06, effect: 'freeze', shock: true, freeze: 18, kd: true, launch: 0.08 }),
-    ex: { dmg: 86, effect: 'shock', freeze: 28 } },
+    hit: hit(0, 0, null, 50, 'overhead', { hs: 24, bs: 14, push: 0.06, effect: 'freeze', shock: true, freeze: 12, kd: true, launch: 0.08 }),
+    ex: { dmg: 70, effect: 'shock', freeze: 20 } },
 };
 
 
@@ -623,12 +623,12 @@ const seraphisMoves = {
     hit(8, 10, [0.1, 0.5, 1.4, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
     hit(14, 16, [0.1, 0.5, 1.4, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
     hit(20, 22, [0.1, 0.5, 1.45, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
-    hit(28, 32, [0.1, 0.4, 1.55, 1.9], 28, 'mid', { hs: 24, bs: 12, push: 0.12, kd: true, launch: 0.08, poison: 80 }),
+    hit(28, 32, [0.1, 0.4, 1.5, 1.85], 22, 'mid', { hs: 24, bs: 12, push: 0.12, kd: true, launch: 0.08, poison: 40 }),
   ], { kind: 'special', anim: 'flurry', vel: [{ f0: 6, f1: 30, vx: 0.07 }], multi: true }),
   tempestade_areia: mv('tempestade_areia', 'Tempestade de Areia', 44, [], { kind: 'special', anim: 'castUp', spawn: [{ f: 12, proj: 'sand', atTarget: true }] }),
   maldicao: mv('maldicao', 'Maldição Ancestral', 42, [], { kind: 'special', anim: 'cast', spawn: [{ f: 12, proj: 'curse' }] }),
   ninho_viboras: mv('ninho_viboras', 'Ninho de Víboras', 40, [], { kind: 'special', anim: 'castLow', spawn: [{ f: 14, proj: 'ninho' }] }),
-  constricao: mv('constricao', 'Constrição', 42, [], { kind: 'special', anim: 'grab', cmdGrab: { f0: 8, f1: 11, range: 1.4, dmg: 110, slam: true } }),
+  constricao: mv('constricao', 'Constrição', 42, [], { kind: 'special', anim: 'grab', cmdGrab: { f0: 8, f1: 11, range: 1.35, dmg: 95, slam: true } }),
   picada_ceu: mv('picada_ceu', 'Picada do Céu', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.65], 72, 'mid', { launch: 0.26, kd: true, hs: 30, bs: 16, heavy: true, push: 0.02, poison: 70 })],
     { kind: 'special', anim: 'slashUp' }),
   deslize_areia: mv('deslize_areia', 'Deslize de Areia', 36, [hit(8, 20, [0.1, 0, 1.5, 0.45], 62, 'low', { kd: true, launch: 0.06, hs: 24, bs: 12, push: 0.1 })],
@@ -643,16 +643,16 @@ const seraphisMoves = {
 seraphisMoves.lp.chainName = 'Picadas Gêmeas';
 
 const seraphisProj = {
-  snake: { vx: 0.14, y: 0.0, box: [-0.5, 0, 0.55, 0.4], life: 70, clash: false, fx: 'snake', ground: true,
-    hit: hit(0, 0, null, 48, 'low', { kd: true, launch: 0.08, hs: 28, bs: 13, push: 0.06, poison: 100 }), ex: { vx: 0.17, dmg: 68, poison: 150 } },
-  sand: { vx: 0, y: 0, delay: 8, box: [-0.9, 0, 0.9, 2.0], life: 130, clash: false, fx: 'sand', linger: true, tick: 30, ground: true,
-    hit: hit(0, 0, null, 12, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 90 }), ex: { dmg: 16, poison: 160, wide: 0.9 } },
-  curse: { vx: 0.16, y: 1.2, box: [-0.35, -0.3, 0.35, 0.4], life: 55, clash: true, fx: 'curse',
-    hit: hit(0, 0, null, 42, 'mid', { hs: 20, bs: 12, push: 0.05, effect: 'freeze', freeze: 24, poison: 80 }),
-    ex: { vx: 0.19, dmg: 58, freeze: 36, poison: 120 } },
-  ninho: { vx: 0, y: 0, delay: 20, box: [-0.45, 0, 0.45, 0.35], life: 240, clash: false, fx: 'ninho', ground: true, maxActive: 1,
-    hit: hit(0, 0, null, 70, 'low', { hs: 24, bs: 8, push: 0.04, poison: 140, kd: true, launch: 0.08 }),
-    ex: { dmg: 95, poison: 200 } },
+  snake: { vx: 0.13, y: 0.0, box: [-0.5, 0, 0.52, 0.4], life: 62, clash: false, fx: 'snake', ground: true,
+    hit: hit(0, 0, null, 42, 'low', { kd: true, launch: 0.08, hs: 28, bs: 13, push: 0.06, poison: 80 }), ex: { vx: 0.165, dmg: 58, poison: 120 } },
+  sand: { vx: 0, y: 0, delay: 9, box: [-0.85, 0, 0.85, 1.95], life: 110, clash: false, fx: 'sand', linger: true, tick: 34, ground: true,
+    hit: hit(0, 0, null, 10, 'mid', { hs: 12, bs: 6, push: 0.02, poison: 70 }), ex: { dmg: 14, poison: 110, wide: 0.8 } },
+  curse: { vx: 0.14, y: 1.2, box: [-0.3, -0.28, 0.3, 0.35], life: 42, clash: true, fx: 'curse',
+    hit: hit(0, 0, null, 38, 'mid', { hs: 20, bs: 12, push: 0.05, effect: 'freeze', freeze: 18, poison: 60 }),
+    ex: { vx: 0.185, dmg: 52, freeze: 28, poison: 100 } },
+  ninho: { vx: 0, y: 0, delay: 22, box: [-0.42, 0, 0.42, 0.33], life: 190, clash: false, fx: 'ninho', ground: true, maxActive: 1,
+    hit: hit(0, 0, null, 60, 'low', { hs: 24, bs: 8, push: 0.04, poison: 100, kd: true, launch: 0.07 }),
+    ex: { dmg: 80, poison: 140 } },
 };
 
 
@@ -727,7 +727,7 @@ const magnusMoves = {
     { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'jab' }),
   lp2: mv('lp2', 'Jab do Carrasco (2)', 15, [hit(4, 6, [0.25, 1.05, 1.2, 1.6], 28, 'high', { hs: 14, bs: 10 })],
     { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
-  hp: mv('hp', 'Gancho Cruzado', 26, [hit(8, 11, [0.25, 0.8, 1.45, 1.75], 62, 'mid', { hs: 18, bs: 13, push: 0.1, heavy: true })],
+  hp: mv('hp', 'Gancho Cruzado', 25, [hit(7, 10, [0.25, 0.8, 1.48, 1.75], 64, 'mid', { hs: 18, bs: 13, push: 0.1, heavy: true })],
     { cancel: ['hk', ...STD_CANCEL], anim: 'smash' }),
   lk: mv('lk', 'Chute Baixo', 16, [hit(5, 7, [0.25, 0.35, 1.25, 0.95], 34, 'mid', { hs: 15, bs: 10 })],
     { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
@@ -748,11 +748,11 @@ const magnusMoves = {
   jlk: mv('jlk', 'Joelhada Aérea', 40, [hit(3, 16, [0.05, 0.3, 0.9, 0.95], 32, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jknee' }),
   jhk: mv('jhk', 'Chute Voador', 40, [hit(6, 15, [0.15, 0.35, 1.2, 1.0], 66, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jkick' }),
   grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
-  soco_cruzado: mv('soco_cruzado', 'Soco em Cruz', 38, [hit(8, 16, [0.15, 0.5, 1.45, 1.8], 78, 'mid', { hs: 22, bs: 13, push: 0.12, heavy: true })],
-    { kind: 'special', anim: 'smash', vel: [{ f0: 5, f1: 16, vx: 0.2 }] }),
-  investida_ombro: mv('investida_ombro', 'Investida de Ombro', 42, [hit(9, 20, [0.15, 0.3, 1.45, 1.85], 80, 'mid', { hs: 22, bs: 13, push: 0.14, heavy: true })],
-    { kind: 'special', anim: 'charge', vel: [{ f0: 6, f1: 20, vx: 0.24 }], armor: [4, 20] }),
-  quebra_ossos: mv('quebra_ossos', 'Quebra-Ossos', 42, [], { kind: 'special', anim: 'grab', cmdGrab: { f0: 8, f1: 11, range: 1.4, dmg: 120, slam: true } }),
+  soco_cruzado: mv('soco_cruzado', 'Soco em Cruz', 36, [hit(7, 15, [0.15, 0.5, 1.5, 1.82], 74, 'mid', { hs: 22, bs: 13, push: 0.12, heavy: true })],
+    { kind: 'special', anim: 'smash', vel: [{ f0: 4, f1: 15, vx: 0.24 }] }),
+  investida_ombro: mv('investida_ombro', 'Investida de Ombro', 40, [hit(8, 20, [0.15, 0.3, 1.5, 1.85], 74, 'mid', { hs: 22, bs: 13, push: 0.14, heavy: true })],
+    { kind: 'special', anim: 'charge', vel: [{ f0: 5, f1: 20, vx: 0.29 }], armor: [3, 20] }),
+  quebra_ossos: mv('quebra_ossos', 'Quebra-Ossos', 42, [], { kind: 'special', anim: 'grab', cmdGrab: { f0: 7, f1: 11, range: 1.48, dmg: 120, slam: true } }),
   contra_punho: mv('contra_punho', 'Contra-Punho', 42, [], { kind: 'special', anim: 'guard', counterStance: [4, 22], counterMove: 'contra_punho_contra' }),
   contra_punho_contra: mv('contra_punho_contra', 'Contra-Punho (contra)', 30, [hit(4, 8, [0.0, 0.5, 1.55, 1.9], 100, 'unblockable', { kd: true, launch: 0.12, hs: 30, push: 0.1, heavy: true, hitstop: 12 })],
     { kind: 'special', anim: 'smash', internal: true }),
@@ -767,7 +767,7 @@ const magnusMoves = {
     { kind: 'special', anim: 'overhead', armor: [4, 18] }),
   gancho_devastador: mv('gancho_devastador', 'Gancho Devastador', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.7], 78, 'mid', { launch: 0.28, kd: true, hs: 30, bs: 16, heavy: true, push: 0.02 })],
     { kind: 'special', anim: 'uppercut' }),
-  pisao_carrasco: mv('pisao_carrasco', 'Pisão do Carrasco', 44, [hit(14, 22, [-1.3, 0, 1.5, 0.5], 76, 'low', { kd: true, launch: 0.08, hs: 28, bs: 14, push: 0.1, heavy: true })],
+  pisao_carrasco: mv('pisao_carrasco', 'Pisão do Carrasco', 42, [hit(12, 20, [-1.4, 0, 1.65, 0.5], 82, 'low', { kd: true, launch: 0.08, hs: 28, bs: 14, push: 0.1, heavy: true })],
     { kind: 'special', anim: 'groundSlam', armor: [6, 20] }),
   tempestade_punhos: mv('tempestade_punhos', 'Tempestade de Punhos', 50, [hit(9, 15, [0.2, 0.3, 2.2, 2.0], 0, 'mid', { effect: 'cinematic', bs: 12, push: 0.1 })],
     { kind: 'super', anim: 'flurry', invuln: [0, 10],
@@ -794,7 +794,7 @@ export const CHARACTERS = {
   varkhan: {
     id: 'varkhan', name: 'Varkhan', title: 'o Carrasco',
     bio: 'Morto-vivo com machado. Controle de média distância, força sobrenatural.',
-    height: 1.95, walkF: 0.053, walkB: 0.044, jumpVX: 0.065,
+    height: 1.95, walkF: 0.055, walkB: 0.046, jumpVX: 0.066,
     moves: varkhanMoves, projectiles: varkhanProj,
     specials: [
       { move: 'machado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -862,7 +862,7 @@ export const CHARACTERS = {
   kazuro: {
     id: 'kazuro', name: 'Kazuro', title: 'o Samurai Amaldiçoado', proposalNames: true,
     bio: 'Espadachim veloz possuído por uma entidade demoníaca. Cortes espectrais, contra-ataques, investidas e duplicatas.',
-    height: 1.85, walkF: 0.059, walkB: 0.05, jumpVX: 0.074,
+    height: 1.85, walkF: 0.063, walkB: 0.051, jumpVX: 0.078,
     moves: kazuroMoves, projectiles: kazuroProj,
     specials: [
       { move: 'corte_espectral', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -891,13 +891,13 @@ export const CHARACTERS = {
       { id: 'corte_fantasma', name: 'Corte Fantasma', motion: [2, 4, 2], btn: 'lp', range: [0, 2.5], label: '↓ ← ↓ + J (perto)', simple: 'f', proposal: true },
       { id: 'possessao_oni', name: 'Possessão Oni', motion: [6, 2, 6], btn: 'lk', range: [2.5, 99], label: '→ ↓ → + U (longe)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.0, zoning: 0.35, aggression: 0.7, specials: ['investida', 'corte_espectral', 'iaijutsu', 'mil_laminas', 'lamina_ascendente', 'duplicata', 'passo_sombras', 'reflexo'],
+    ai: { preferred: 2.0, zoning: 0.35, aggression: 0.74, specials: ['investida', 'corte_espectral', 'iaijutsu', 'mil_laminas', 'lamina_ascendente', 'duplicata', 'passo_sombras', 'reflexo'],
       close: ['mil_laminas', 'iaijutsu', 'lamina_ascendente', 'investida'], long: ['corte_espectral', 'investida', 'duplicata', 'passo_sombras', 'corte_espectral'], counter: 'reflexo', antiAir: 'lamina_ascendente' },
   },
   brakkor: {
     id: 'brakkor', name: 'Brakkor', title: 'o Devorador', proposalNames: true,
     bio: 'Demônio gigante e lento que esmaga com agarrões, fogo infernal, terremotos e investidas que não se detêm.',
-    height: 2.35, width: 1.2, walkF: 0.047, walkB: 0.034, jumpVX: 0.055,
+    height: 2.35, width: 1.2, walkF: 0.049, walkB: 0.036, jumpVX: 0.058,
     moves: brakkorMoves, projectiles: brakkorProj,
     specials: [
       { move: 'bola_fogo', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -966,7 +966,7 @@ export const CHARACTERS = {
   pestilus: {
     id: 'pestilus', name: 'Pestilus', title: 'o Médico da Peste', proposalNames: true,
     bio: 'Alquimista corrompido que domina a área: bombas tóxicas, nuvens corrosivas, veneno que consome aos poucos e enxames de ratos e corvos.',
-    height: 1.9, walkF: 0.046, walkB: 0.042, jumpVX: 0.064,
+    height: 1.9, walkF: 0.044, walkB: 0.040, jumpVX: 0.064,
     moves: pestilusMoves, projectiles: pestilusProj,
     specials: [
       { move: 'bomba_toxica', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -995,13 +995,13 @@ export const CHARACTERS = {
       { id: 'enxame_faminto', name: 'Enxame Faminto', motion: [4, 4, 6], btn: 'lp', range: [2.2, 99], label: '← ← → + J (longe)', simple: 'f', proposal: true },
       { id: 'dissecacao', name: 'Dissecação', motion: [2, 2, 4], btn: 'lk', range: [0, 2.0], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 3.0, zoning: 0.6, aggression: 0.5, specials: ['bomba_toxica', 'nuvem', 'seringa', 'ratos', 'corvos', 'bisturi', 'frasco', 'miasma'],
+    ai: { preferred: 3.0, zoning: 0.54, aggression: 0.5, specials: ['bomba_toxica', 'nuvem', 'seringa', 'ratos', 'corvos', 'bisturi', 'frasco', 'miasma'],
       close: ['frasco', 'miasma', 'bisturi', 'nuvem'], long: ['seringa', 'bomba_toxica', 'ratos', 'corvos', 'nuvem'], antiAir: 'miasma' },
   },
   rx99: {
     id: 'rx99', name: 'RX-99', title: 'a Máquina de Extermínio', proposalNames: true,
     bio: 'Experimento militar consciente: mísseis teleguiados, laser de corte, punhos hidráulicos com superarmadura e sobrecarga elétrica que paralisa.',
-    height: 2.12, walkF: 0.044, walkB: 0.038, jumpVX: 0.058, width: 1.05,
+    height: 2.12, walkF: 0.047, walkB: 0.04, jumpVX: 0.06, width: 1.05,
     moves: rx99Moves, projectiles: rx99Proj,
     specials: [
       { move: 'missil', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1072,7 +1072,7 @@ export const CHARACTERS = {
   azrael: {
     id: 'azrael', name: 'Azrael', title: 'o Anjo Caído', proposalNames: true,
     bio: 'Guerreiro celestial exilado: cortes de asas, raios que caem do céu, mergulhos aéreos e o juízo da luz invertida.',
-    height: 1.95, walkF: 0.052, walkB: 0.046, jumpVX: 0.078,
+    height: 1.95, walkF: 0.05, walkB: 0.044, jumpVX: 0.076,
     moves: azraelMoves, projectiles: azraelProj,
     specials: [
       { move: 'corte_alado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1108,7 +1108,7 @@ export const CHARACTERS = {
   seraphis: {
     id: 'seraphis', name: 'Seraphis', title: 'a Imperatriz das Serpentes', proposalNames: true,
     bio: 'Rainha ancestral ressuscitada: serpentes venenosas, tempestades de areia, maldições que paralisam e um ninho que espera no chão.',
-    height: 1.82, walkF: 0.052, walkB: 0.045, jumpVX: 0.068,
+    height: 1.82, walkF: 0.051, walkB: 0.044, jumpVX: 0.067,
     moves: seraphisMoves, projectiles: seraphisProj,
     specials: [
       { move: 'serpente', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1137,14 +1137,14 @@ export const CHARACTERS = {
       { id: 'coroa_vipera', name: 'Coroa de Víboras', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'enterro_areia', name: 'Enterro de Areia', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.2, zoning: 0.55, aggression: 0.52, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
+    ai: { preferred: 2.2, zoning: 0.48, aggression: 0.52, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
       close: ['danca_serpente', 'constricao', 'deslize_areia', 'picada_ceu'], long: ['serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras'], antiAir: 'picada_ceu' },
   },
 
   dullahan: {
     id: 'dullahan', name: 'Dullahan', title: 'o Cavaleiro Sem Cabeça', proposalNames: true,
     bio: 'Entidade espiritual da estrada: chamas negras, espada espectral, a cabeça arremessada e a cavalgada fantasma que não perdoa.',
-    height: 1.98, walkF: 0.05, walkB: 0.042, jumpVX: 0.068,
+    height: 1.98, walkF: 0.053, walkB: 0.044, jumpVX: 0.07,
     moves: dullahanMoves, projectiles: dullahanProj,
     specials: [
       { move: 'chama_negra', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1180,7 +1180,7 @@ export const CHARACTERS = {
   magnus: {
     id: 'magnus', name: 'Magnus', title: 'o Quebra-Ossos', proposalNames: true,
     bio: 'Humano especialista em combate corporal: socos com superarmadura, contra-ataques, agarrões que quebram o corpo e a fúria do carrasco.',
-    height: 1.9, walkF: 0.048, walkB: 0.04, jumpVX: 0.062,
+    height: 1.9, walkF: 0.056, walkB: 0.044, jumpVX: 0.080,
     moves: magnusMoves, projectiles: {},
     specials: [
       { move: 'soco_cruzado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },

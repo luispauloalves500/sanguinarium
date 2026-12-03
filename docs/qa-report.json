@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-03T12:03:32.439Z",
+  "started": "2026-12-03T13:20:38.842Z",
   "checks": [
     {
       "name": "título -> menu principal",
@@ -26,27 +26,27 @@
       "name": "partida real chegou ao fim (finish/matchEnd)",
       "ok": true,
       "phase": "finish",
-      "rounds": 3,
+      "rounds": 2,
       "fighters": [
         {
           "char": "varkhan",
-          "hp": 0,
-          "wins": 1,
+          "hp": 109,
+          "wins": 2,
           "meter": 300,
-          "state": "dizzy",
-          "x": -4.66,
-          "combo": 3,
+          "state": "idle",
+          "x": -5.72,
+          "combo": 4,
           "hits": 29
         },
         {
           "char": "lilith",
-          "hp": 479,
-          "wins": 2,
-          "meter": 54,
-          "state": "idle",
-          "x": -1.88,
-          "combo": 3,
-          "hits": 43
+          "hp": 0,
+          "wins": 0,
+          "meter": 275,
+          "state": "dizzy",
+          "x": -7.2,
+          "combo": 2,
+          "hits": 15
         }
       ]
     },
@@ -54,17 +54,17 @@
       "name": "partida real: golpes conectaram e sangue no chão",
       "ok": true,
       "p1hits": 29,
-      "p2hits": 43,
-      "decals": 1053
+      "p2hits": 15,
+      "decals": 330
     },
     {
       "name": "resultado exibido após a partida real",
       "ok": true,
       "result": {
-        "winner": 1,
-        "fatality": "explosao_carmesim",
-        "fatalityName": "Explosão Carmesim",
-        "rounds": 3
+        "winner": 0,
+        "fatality": "execucao_real",
+        "fatalityName": "Execução Real",
+        "rounds": 2
       }
     },
     {
@@ -82,9 +82,9 @@
         "hit",
         "hit",
         "hit",
-        "land",
+        "hit",
         "heavyWhoosh",
-        "proj"
+        "land"
       ]
     },
     {
@@ -218,7 +218,8 @@
     },
     {
       "name": "Arcade: menu abre a seleção com a escada",
-      "ok": true
+      "ok": true,
+      "ladN": 12
     },
     {
       "name": "Arcade: luta 1 começa contra Lilith no Coliseu",
@@ -237,7 +238,7 @@
       ]
     },
     {
-      "name": "Arcade: luta 2 é contra Kazuro na Catedral (v0.5: 7 rivais + espelho)",
+      "name": "Arcade: luta 2 é contra Kazuro na Catedral (v0.6: 11 rivais + espelho)",
       "ok": true,
       "f": [
         "varkhan",
@@ -245,7 +246,7 @@
       ]
     },
     {
-      "name": "Arcade: luta 8 é o Reflexo Sombrio (espelho)",
+      "name": "Arcade: última luta é o Reflexo Sombrio (espelho)",
       "ok": true
     },
     {
@@ -286,12 +287,12 @@
       "hint": "↑ + G · Corrente do Muro"
     },
     {
-      "name": "v0.5: seleção com 8 lutadores (RX-99 e Fenrakk)",
+      "name": "v0.6: seleção com 12 lutadores (Azrael, Seraphis, Dullahan, Magnus)",
       "ok": true,
-      "cards": 8
+      "cards": 12
     },
     {
-      "name": "v0.5: lista de golpes com abas dos 8 lutadores",
+      "name": "v0.6: lista de golpes com abas dos 12 lutadores",
       "ok": true,
       "tabs": [
         "varkhan",
@@ -302,6 +303,10 @@
         "pestilus",
         "rx99",
         "fenrakk",
+        "azrael",
+        "seraphis",
+        "dullahan",
+        "magnus",
         "controls"
       ]
     },
@@ -361,7 +366,7 @@
       }
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro na finalização devorador_almas",
+      "name": "v0.6: cabeça de brakkor dentro do quadro na finalização devorador_almas",
       "ok": true,
       "x": 0.04,
       "y": 0.03
@@ -377,10 +382,10 @@
       }
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro na finalização fornalha_infernal",
+      "name": "v0.6: cabeça de brakkor dentro do quadro na finalização fornalha_infernal",
       "ok": true,
-      "x": -0.26,
-      "y": 0.48
+      "x": -0.25,
+      "y": 0.47
     },
     {
       "name": "v0.3: Sentença de Sangue por teclado: fornalha_infernal",
@@ -393,7 +398,7 @@
       }
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro na finalização esmagamento_sismico",
+      "name": "v0.6: cabeça de brakkor dentro do quadro na finalização esmagamento_sismico",
       "ok": true,
       "x": -0.17,
       "y": 0.39
@@ -409,10 +414,10 @@
       }
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro na finalização rasgo_duplo",
+      "name": "v0.6: cabeça de brakkor dentro do quadro na finalização rasgo_duplo",
       "ok": true,
       "x": -0.34,
-      "y": 0.24
+      "y": 0.23
     },
     {
       "name": "v0.3: Sentença de Sangue por teclado: rasgo_duplo",
@@ -505,10 +510,10 @@
       }
     },
     {
-      "name": "v0.5: cabeça de rx99 dentro do quadro na finalização desmontagem_total",
+      "name": "v0.6: cabeça de rx99 dentro do quadro na finalização desmontagem_total",
       "ok": true,
-      "x": -0.5,
-      "y": 0.24
+      "x": -0.48,
+      "y": 0.23
     },
     {
       "name": "v0.5: Sentença de Sangue por teclado: desmontagem_total",
@@ -521,10 +526,10 @@
       }
     },
     {
-      "name": "v0.5: cabeça de rx99 dentro do quadro na finalização incineracao",
+      "name": "v0.6: cabeça de rx99 dentro do quadro na finalização incineracao",
       "ok": true,
       "x": -0.45,
-      "y": 0.38
+      "y": 0.37
     },
     {
       "name": "v0.5: Sentença de Sangue por teclado: incineracao",
@@ -537,10 +542,10 @@
       }
     },
     {
-      "name": "v0.5: cabeça de rx99 dentro do quadro na finalização sucata_humana",
+      "name": "v0.6: cabeça de rx99 dentro do quadro na finalização sucata_humana",
       "ok": true,
       "x": -0.26,
-      "y": 0.85
+      "y": 0.86
     },
     {
       "name": "v0.5: Sentença de Sangue por teclado: sucata_humana",
@@ -553,10 +558,10 @@
       }
     },
     {
-      "name": "v0.5: cabeça de rx99 dentro do quadro na finalização eletrocucao",
+      "name": "v0.6: cabeça de rx99 dentro do quadro na finalização eletrocucao",
       "ok": true,
-      "x": -0.58,
-      "y": 0.4
+      "x": -0.55,
+      "y": 0.39
     },
     {
       "name": "v0.5: Sentença de Sangue por teclado: eletrocucao",
@@ -609,6 +614,214 @@
       }
     },
     {
+      "name": "v0.6: cabeça de azrael dentro do quadro na finalização julgamento_divino",
+      "ok": true,
+      "x": -0.62,
+      "y": 0.39
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: julgamento_divino",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "julgamento_divino",
+        "fatalityName": "Julgamento Divino",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de azrael dentro do quadro na finalização asas_da_morte",
+      "ok": true,
+      "x": -0.34,
+      "y": 0.44
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: asas_da_morte",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "asas_da_morte",
+        "fatalityName": "Asas da Morte",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de azrael dentro do quadro na finalização queda_do_ceu",
+      "ok": true,
+      "x": -0.67,
+      "y": 0.39
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: queda_do_ceu",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "queda_do_ceu",
+        "fatalityName": "Queda do Céu",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de azrael dentro do quadro na finalização crucifixao_luz",
+      "ok": true,
+      "x": -0.44,
+      "y": 0.49
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: crucifixao_luz",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "crucifixao_luz",
+        "fatalityName": "Crucifixão de Luz",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: ninho_mortal",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "ninho_mortal",
+        "fatalityName": "Ninho Mortal",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: maldicao_areia",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "maldicao_areia",
+        "fatalityName": "Maldição da Areia",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: coroa_vipera",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "coroa_vipera",
+        "fatalityName": "Coroa de Víboras",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: enterro_areia",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "enterro_areia",
+        "fatalityName": "Enterro de Areia",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: colecionador_cabecas",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "colecionador_cabecas",
+        "fatalityName": "Colecionador de Cabeças",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: cavalgada_final",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "cavalgada_final",
+        "fatalityName": "Cavalgada Final",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: fogueira_negra",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "fogueira_negra",
+        "fatalityName": "Fogueira Negra",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: corte_limiar",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "corte_limiar",
+        "fatalityName": "Corte do Limiar",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de magnus dentro do quadro na finalização fragmentacao",
+      "ok": true,
+      "x": -0.25,
+      "y": 0.38
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: fragmentacao",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "fragmentacao",
+        "fatalityName": "Fragmentação",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de magnus dentro do quadro na finalização punho_carrasco",
+      "ok": true,
+      "x": -0.32,
+      "y": 0.43
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: punho_carrasco",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "punho_carrasco",
+        "fatalityName": "Punho do Carrasco",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de magnus dentro do quadro na finalização jaula_costelas",
+      "ok": true,
+      "x": -1.07,
+      "y": 0.43
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: jaula_costelas",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "jaula_costelas",
+        "fatalityName": "Jaula de Costelas",
+        "rounds": 1
+      }
+    },
+    {
+      "name": "v0.6: cabeça de magnus dentro do quadro na finalização esmagamento_cranio",
+      "ok": true,
+      "x": -0.17,
+      "y": 0.78
+    },
+    {
+      "name": "v0.6: Sentença de Sangue por teclado: esmagamento_cranio",
+      "ok": true,
+      "result": {
+        "winner": 0,
+        "fatality": "esmagamento_cranio",
+        "fatalityName": "Esmagamento de Crânio",
+        "rounds": 1
+      }
+    },
+    {
       "name": "v0.3: supergolpe 1 (U+I) por teclado: tempestade",
       "ok": true,
       "got": "tempestade"
@@ -619,7 +832,7 @@
       "got": "despertar"
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro no supergolpe apocalipse",
+      "name": "v0.6: cabeça de brakkor dentro do quadro no supergolpe apocalipse",
       "ok": true,
       "x": -0.13,
       "y": 0.16
@@ -630,7 +843,7 @@
       "got": "apocalipse"
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro no supergolpe banquete",
+      "name": "v0.6: cabeça de brakkor dentro do quadro no supergolpe banquete",
       "ok": true,
       "x": -0.01,
       "y": 0.08
@@ -641,10 +854,10 @@
       "got": "banquete"
     },
     {
-      "name": "v0.5: cabeça de brakkor dentro do quadro no supergolpe inverno_eterno",
+      "name": "v0.6: cabeça de brakkor dentro do quadro no supergolpe inverno_eterno",
       "ok": true,
       "x": 0.03,
-      "y": 0.59
+      "y": 0.58
     },
     {
       "name": "v0.4: supergolpe 1 (U+I) por teclado: inverno_eterno",
@@ -667,10 +880,10 @@
       "got": "praga_negra"
     },
     {
-      "name": "v0.5: cabeça de rx99 dentro do quadro no supergolpe protocolo_omega",
+      "name": "v0.6: cabeça de rx99 dentro do quadro no supergolpe protocolo_omega",
       "ok": true,
-      "x": 0.33,
-      "y": 0.63
+      "x": 0.36,
+      "y": 0.62
     },
     {
       "name": "v0.5: supergolpe 1 (U+I) por teclado: protocolo_omega",
@@ -678,10 +891,10 @@
       "got": "protocolo_omega"
     },
     {
-      "name": "v0.5: cabeça de rx99 dentro do quadro no supergolpe nucleo_critico",
+      "name": "v0.6: cabeça de rx99 dentro do quadro no supergolpe nucleo_critico",
       "ok": true,
-      "x": -0.18,
-      "y": 0.35
+      "x": -0.2,
+      "y": 0.37
     },
     {
       "name": "v0.5: supergolpe 2 (S+U+I) por teclado: nucleo_critico",
@@ -699,12 +912,76 @@
       "got": "lua_de_sangue"
     },
     {
+      "name": "v0.6: cabeça de azrael dentro do quadro no supergolpe queda_eden",
+      "ok": true,
+      "x": -0.26,
+      "y": 0.56
+    },
+    {
+      "name": "v0.6: supergolpe 1 (U+I) por teclado: queda_eden",
+      "ok": true,
+      "got": "queda_eden"
+    },
+    {
+      "name": "v0.6: cabeça de azrael dentro do quadro no supergolpe evangelho_negro",
+      "ok": true,
+      "x": -0.27,
+      "y": 0.23
+    },
+    {
+      "name": "v0.6: supergolpe 2 (S+U+I) por teclado: evangelho_negro",
+      "ok": true,
+      "got": "evangelho_negro"
+    },
+    {
+      "name": "v0.6: supergolpe 1 (U+I) por teclado: imperio_serpente",
+      "ok": true,
+      "got": "imperio_serpente"
+    },
+    {
+      "name": "v0.6: supergolpe 2 (S+U+I) por teclado: sarcofago_areia",
+      "ok": true,
+      "got": "sarcofago_areia"
+    },
+    {
+      "name": "v0.6: supergolpe 1 (U+I) por teclado: hoste_sem_cabeca",
+      "ok": true,
+      "got": "hoste_sem_cabeca"
+    },
+    {
+      "name": "v0.6: supergolpe 2 (S+U+I) por teclado: ceifador_estrada",
+      "ok": true,
+      "got": "ceifador_estrada"
+    },
+    {
+      "name": "v0.6: cabeça de magnus dentro do quadro no supergolpe tempestade_punhos",
+      "ok": true,
+      "x": -0.23,
+      "y": 0.43
+    },
+    {
+      "name": "v0.6: supergolpe 1 (U+I) por teclado: tempestade_punhos",
+      "ok": true,
+      "got": "tempestade_punhos"
+    },
+    {
+      "name": "v0.6: cabeça de magnus dentro do quadro no supergolpe quebra_coluna",
+      "ok": true,
+      "x": -0.12,
+      "y": 0.25
+    },
+    {
+      "name": "v0.6: supergolpe 2 (S+U+I) por teclado: quebra_coluna",
+      "ok": true,
+      "got": "quebra_coluna"
+    },
+    {
       "name": "v0.3: CPU x CPU Brakkor x Kazuro completa",
       "ok": true,
       "result": {
         "winner": 1,
-        "fatality": "corte_fantasma",
-        "fatalityName": "Corte Fantasma",
+        "fatality": "ultimo_suspiro",
+        "fatalityName": "Último Suspiro",
         "rounds": 2
       }
     },
@@ -732,8 +1009,7 @@
         "bomb",
         "burst",
         "bomba_toxica",
-        "bomb",
-        "burst"
+        "bomb"
       ]
     },
     {
@@ -745,7 +1021,7 @@
         "syringe",
         "poison"
       ],
-      "poison": 143
+      "poison": 88
     },
     {
       "name": "v0.5: RX-99 — Míssil Teleguiado (↓→+J) por teclado",
@@ -778,6 +1054,63 @@
         "heal"
       ],
       "heal": true
+    },
+    {
+      "name": "v0.6: Azrael — Corte Alado (↓→+J) por teclado",
+      "ok": true,
+      "mv": [
+        "corte_alado",
+        "feather"
+      ]
+    },
+    {
+      "name": "v0.6: Azrael — Raio Celeste (↓←+J) por teclado",
+      "ok": true,
+      "mv": [
+        "raio_celeste",
+        "bolt"
+      ]
+    },
+    {
+      "name": "v0.6: Seraphis — Serpente Venenosa (↓→+J) por teclado",
+      "ok": true,
+      "mv": [
+        "serpente",
+        "snake"
+      ]
+    },
+    {
+      "name": "v0.6: Seraphis — Maldição Ancestral (↓←+I) por teclado",
+      "ok": true,
+      "mv": [
+        "maldicao",
+        "curse"
+      ]
+    },
+    {
+      "name": "v0.6: Dullahan — Chama Negra (↓→+J) por teclado",
+      "ok": true,
+      "mv": [
+        "chama_negra",
+        "darkfire"
+      ]
+    },
+    {
+      "name": "v0.6: Dullahan — Arremesso da Cabeça (↓←+I) por teclado",
+      "ok": false,
+      "mv": []
+    },
+    {
+      "name": "v0.6: Magnus — Soco em Cruz (↓→+J) por teclado",
+      "ok": true,
+      "mv": [
+        "soco_cruzado"
+      ]
+    },
+    {
+      "name": "v0.6: Magnus — Quebra-Ossos (↓←+J) por teclado",
+      "ok": false,
+      "mv": []
     },
     {
       "name": "v0.4: remapeamento do J2 (Soco rápido -> Num7) salvo",
@@ -857,8 +1190,8 @@
         1.7
       ],
       "x1": [
-        -1.4880000000000002,
-        1.4880000000000002
+        -1.2230000000000005,
+        1.2050000000000005
       ]
     },
     {
@@ -876,67 +1209,67 @@
       "name": "CPU x CPU completa em coliseu (lilith x varkhan)",
       "ok": true,
       "result": {
-        "winner": 0,
-        "fatality": "chuva_final",
-        "fatalityName": "Chuva de Lanças Final",
-        "rounds": 3
+        "winner": 1,
+        "fatality": "correntes_suplicio",
+        "fatalityName": "Correntes do Suplício",
+        "rounds": 2
       },
-      "frames": 6805
+      "frames": 4964
     },
     {
       "name": "CPU x CPU completa em catedral (lilith x varkhan)",
       "ok": true,
       "result": {
-        "winner": 1,
-        "fatality": "correntes_suplicio",
-        "fatalityName": "Correntes do Suplício",
-        "rounds": 3
+        "winner": 0,
+        "fatality": "chuva_final",
+        "fatalityName": "Chuva de Lanças Final",
+        "rounds": 2
       },
-      "frames": 6359
+      "frames": 5556
     },
     {
       "name": "CPU x CPU completa em templo (nymera x kazuro)",
       "ok": true,
       "result": {
-        "winner": 0,
-        "fatality": "frio_absoluto",
-        "fatalityName": "Frio Absoluto",
+        "winner": 1,
+        "fatality": "ultimo_suspiro",
+        "fatalityName": "Último Suspiro",
         "rounds": 2
       },
-      "frames": 5623
+      "frames": 5676
     },
     {
       "name": "CPU x CPU completa em forja (pestilus x brakkor)",
       "ok": true,
       "result": {
         "winner": 0,
-        "fatality": "decomposicao",
-        "fatalityName": "Decomposição",
+        "fatality": "dissecacao",
+        "fatalityName": "Dissecação",
         "rounds": 2
       },
-      "frames": 5887
+      "frames": 6028
     },
     {
       "name": "CPU x CPU completa em templo (pestilus x nymera)",
       "ok": true,
       "result": {
-        "winner": 0,
-        "fatality": "ultimo_experimento",
-        "fatalityName": "Último Experimento",
+        "winner": 1,
+        "fatality": "prisao_cristalina",
+        "fatalityName": "Prisão Cristalina",
         "rounds": 3
       },
-      "frames": 8898
+      "frames": 7725
     },
     {
       "name": "CPU x CPU completa em forja (rx99 x fenrakk)",
       "ok": true,
       "result": {
-        "winner": 0,
-        "fatality": "eletrocucao",
-        "fatalityName": "Eletrocussão Total",
-        "rounds": 2
+        "winner": 1,
+        "fatality": "despedacamento",
+        "fatalityName": "Despedaçamento",
+        "rounds": 3
       },
-      "frames": 4679
+      "frames": 6990
     },
     {
       "name": "celular: toque no título abre menu",
@@ -964,40 +1297,40 @@
   "realMatch": {
     "phase": "finish",
     "pf": 3,
-    "round": 3,
-    "timer": 84,
-    "frame": 4967,
+    "round": 2,
+    "timer": 81,
+    "frame": 3150,
     "result": null,
     "fighters": [
       {
         "char": "varkhan",
-        "hp": 0,
-        "wins": 1,
+        "hp": 109,
+        "wins": 2,
         "meter": 300,
-        "state": "dizzy",
-        "x": -4.66,
-        "combo": 3,
+        "state": "idle",
+        "x": -5.72,
+        "combo": 4,
         "hits": 29
       },
       {
         "char": "lilith",
-        "hp": 479,
-        "wins": 2,
-        "meter": 54,
-        "state": "idle",
-        "x": -1.88,
-        "combo": 3,
-        "hits": 43
+        "hp": 0,
+        "wins": 0,
+        "meter": 275,
+        "state": "dizzy",
+        "x": -7.2,
+        "combo": 2,
+        "hits": 15
       }
     ]
   },
   "realMatchResult": {
-    "winner": 1,
-    "fatality": "explosao_carmesim",
-    "fatalityName": "Explosão Carmesim",
-    "rounds": 3
+    "winner": 0,
+    "fatality": "execucao_real",
+    "fatalityName": "Execução Real",
+    "rounds": 2
   },
-  "finished": "2026-12-03T12:40:27.116Z",
+  "finished": "2026-12-03T14:05:09.668Z",
   "consoleErrors": [],
-  "allPassed": true
+  "allPassed": false
 }

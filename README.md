@@ -1,18 +1,28 @@
-# SANGUINARIUM — Pacto de Sangue (v0.5.0)
+# SANGUINARIUM — Pacto de Sangue (v0.6.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
-**Nymera, a Rainha Glacial**, **Pestilus, o Médico da Peste**, **RX-99, a Máquina de Extermínio** e **Fenrakk, a Besta Lunar**;
+**Nymera, a Rainha Glacial**, **Pestilus, o Médico da Peste**, **RX-99, a Máquina de Extermínio**, **Fenrakk, a Besta Lunar**,
+**Azrael, o Anjo Caído**, **Seraphis, a Imperatriz das Serpentes**, **Dullahan, o Cavaleiro Sem Cabeça** e **Magnus, o Quebra-Ossos**;
 arenas **Coliseu Carmesim**, **Catedral Profana**, **Templo dos Samurais Mortos** e **Forja Infernal**, cada uma com
 elementos interativos e uma transição para um segundo cenário (**Fosso do Coliseu** / **Cripta Profana** /
 **Cemitério dos Ronins** / **Coração da Forja**);
-Modo Arcade (escada de 8 lutas com final por personagem), 1 jogador vs CPU (5 dificuldades), 2 jogadores locais,
+Modo Arcade (escada de 12 lutas com final por personagem), 1 jogador vs CPU (5 dificuldades), 2 jogadores locais,
 treinamento, controles de toque e gamepad, remapeamento de teclado (J1 e J2) e de gamepad, sangue com poças
-persistentes, ferimentos progressivos, **32 Sentenças de Sangue** (4 por personagem) e **2 supergolpes por personagem**.
+persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por personagem) e **2 supergolpes por personagem**.
 
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
 > Os lutadores continuam sendo **placeholders** montados com primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.6.0
+- **Azrael, o Anjo Caído** — cortes alados, **raios celestes** que paralisam, mergulho aéreo, asas cortantes, investida, antiaéreo e teletransporte (Ascensão).
+- **Seraphis, a Imperatriz das Serpentes** — **serpentes venenosas**, tempestade de areia, maldição que prende, ninho-armadilha, constrição (agarrão de comando), deslize baixo e picada antiaérea.
+- **Dullahan, o Cavaleiro Sem Cabeça** — chama negra, investida fantasma com **superarmadura**, gume espectral, **arremesso da própria cabeça** (teleguiado), cavalgada, pisoteio, chamado da cavalaria e passo umbral.
+- **Magnus, o Quebra-Ossos** — lutador corpo a corpo, sem projéteis: soco em cruz e investida de ombro com **superarmadura**, **Quebra-Ossos** (agarrão de comando), contra-punho, rajada de punhos, martelo, gancho antiaéreo e pisão baixo.
+- Cada um com 8 especiais + EX, 2 supergolpes, transformação, 4 Sentenças com câmera cinematográfica, IA, final de Arcade, lista de golpes e seleção. Arcade com 12 lutas.
+- **Seleção** com 12 cartões: grade com rolagem no desktop e no celular.
+- **Balanceamento** com 12 lutadores: a maioria entre 45% e 55% (CPU×CPU, dif. 2–4); Magnus e Nymera ainda saem um pouco da faixa nos extremos (ver `CHECKPOINTS.md`).
 
 ## Novidades da v0.5.0
 - **RX-99, a Máquina de Extermínio** — experimento militar: **mísseis teleguiados** (EX dispara rajada), **laser de corte**,
@@ -112,6 +122,10 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 | Pestilus | **Pandemia** (nuvem pestilenta) | **Praga Negra** (revoada de corvos) |
 | RX-99 | **Protocolo Ômega** (barragem de mísseis e laser) | **Núcleo Crítico** (sobrecarga do reator) |
 | Fenrakk | **Caçada Noturna** (saltos e garras) | **Lua de Sangue** (uivo e lua vermelha) |
+| Azrael | **Queda do Éden** (mergulho e raios) | **Evangelho Negro** (julgamento de luz negra) |
+| Seraphis | **Império das Serpentes** (ninho e veneno) | **Sarcófago de Areia** (sepulta o oponente) |
+| Dullahan | **Hoste Sem Cabeça** (cavalaria espectral) | **Ceifador da Estrada** (corte final da espada) |
+| Magnus | **Tempestade de Punhos** (rajada e gancho) | **Quebra-Coluna** (agarrão que parte a espinha) |
 
 ### Especiais dos novos lutadores
 | Comando | Kazuro | Brakkor |
@@ -146,6 +160,28 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 | `←→` + Chute | Barragem de Mísseis | Investida Bestial |
 | `↓↓` + Soco (ESP + ←) | Canhão de Plasma (antiaéreo) | Garra do Céu (antiaéreo) |
 | `↓↓` + Chute | Propulsão de Combate (teletransporte) | Salto das Sombras (teletransporte) |
+
+| Comando | Azrael | Seraphis |
+|---|---|---|
+| `↓→` + Soco (ESP) | Corte Alado (projétil) | Serpente Venenosa (baixo, envenena) |
+| `↓→` + Chute (ESP + →) | Mergulho Celeste (por cima) | Dança da Serpente |
+| `↓←` + Soco | Raio Celeste (paralisia) | Tempestade de Areia (nuvem) |
+| `↓←` + Chute | Asas Cortantes | Maldição Ancestral (prende) |
+| `←→` + Soco | Investida Serafim | Ninho de Víboras (armadilha, ESP + ↓) |
+| `←→` + Chute | Asa Ascendente (antiaéreo, ESP + ↓) | Constrição (agarrão de comando) |
+| `↓↓` + Soco | Juízo do Raio (área, paralisia) | Picada do Céu (antiaéreo, ESP + ←) |
+| `↓↓` + Chute | Ascensão (teletransporte) | Deslize de Areia (baixo) |
+
+| Comando | Dullahan | Magnus |
+|---|---|---|
+| `↓→` + Soco (ESP) | Chama Negra | Soco em Cruz |
+| `↓→` + Chute (ESP + →) | Investida Fantasma (superarmadura) | Investida de Ombro (superarmadura) |
+| `↓←` + Soco | Gume Espectral | Quebra-Ossos (agarrão de comando, ESP + ←) |
+| `↓←` + Chute (ESP + ↓) | Arremesso da Cabeça (teleguiado) | Contra-Punho |
+| `←→` + Soco | Cavalgada Espectral (superarmadura) | Rajada de Punhos (5 golpes) |
+| `←→` + Chute | Pisoteio Fantasma (por cima) | Martelo Brutal (por cima, superarmadura) |
+| `↓↓` + Soco (ESP + ←) | Chamado da Cavalaria (baixo) | Gancho Devastador (antiaéreo, ESP + ↓) |
+| `↓↓` + Chute | Passo Umbral (teletransporte) | Pisão do Carrasco (baixo, superarmadura) |
 
 ### Sentenças de Sangue (após “FINALIZE-O!” no último round)
 | Personagem | Sentença | Comando | Distância | Toque |
@@ -182,6 +218,22 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 | Fenrakk | Fúria Selvagem | `← → ← + I` | perto | ESP + ↓ |
 | Fenrakk | **Lua Vermelha** | `→ → ← + J` | longe | ESP + → |
 | Fenrakk | **Despedaçamento** | `↓ ↓ ← + U` | perto | ESP + ← |
+| Azrael | Julgamento Divino | `↓ → ↓ + K` | perto | ESP |
+| Azrael | Asas da Morte | `← → ← + I` | perto | ESP + ↓ |
+| Azrael | **Queda do Céu** | `→ → ← + J` | longe | ESP + → |
+| Azrael | **Crucifixão de Luz** | `↓ ↓ ← + U` | perto | ESP + ← |
+| Seraphis | Ninho Mortal | `↓ → ↓ + K` | perto | ESP |
+| Seraphis | Maldição da Areia | `← → ← + I` | perto | ESP + ↓ |
+| Seraphis | **Coroa de Víboras** | `→ → ← + J` | longe | ESP + → |
+| Seraphis | **Enterro de Areia** | `↓ ↓ ← + U` | perto | ESP + ← |
+| Dullahan | Colecionador de Cabeças | `↓ → ↓ + K` | perto | ESP |
+| Dullahan | Cavalgada Final | `← → ← + I` | perto | ESP + ↓ |
+| Dullahan | **Fogueira Negra** | `→ → ← + J` | longe | ESP + → |
+| Dullahan | **Corte do Limiar** | `↓ ↓ ← + U` | perto | ESP + ← |
+| Magnus | Fragmentação | `↓ → ↓ + K` | perto | ESP |
+| Magnus | Punho do Carrasco | `← → ← + I` | perto | ESP + ↓ |
+| Magnus | **Jaula de Costelas** | `→ → ← + J` | longe | ESP + → |
+| Magnus | **Esmagamento de Crânio** | `↓ ↓ ← + U` | perto | ESP + ← |
 
 ### Arenas interativas (desligáveis em Opções → “Perigos e transições de arena”)
 - **Corrente do Muro** (Coliseu/Fosso): `↑ + O` de costas para a borda — salta por cima do oponente.
@@ -198,14 +250,14 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
   vez por luta). A luta continua no novo cenário.
 
 ### Modo Arcade
-Escolha o lutador e enfrente 8 lutas (os outros 7 lutadores nas 4 arenas → Reflexo Sombrio, com dificuldade crescente). Derrota
+Escolha o lutador e enfrente 12 lutas (os outros 11 lutadores nas arenas → Reflexo Sombrio, com dificuldade crescente). Derrota
 permite continuar a mesma luta; vencer a última mostra o final do personagem.
 
 ## Desenvolvimento
 
 ```bash
 npm test                 # testes automatizados da simulação (node --test)
-node tools/balance.mjs   # balanceamento CPU×CPU entre os 8 lutadores
+node tools/balance.mjs   # balanceamento CPU×CPU entre os 12 lutadores
 node tools/qa.mjs        # QA no Chromium headless (precisa de servidor em http://127.0.0.1:8090)
 node tools/live.mjs      # verifica o site publicado (GitHub Pages) sem erros de console
 python3 tools/build.py   # gera /workspace/sanguinarium-build.zip
@@ -223,7 +275,11 @@ procedural), `src/input`, `src/ui`, `src/modes` (Arcade).
 
 Veja `docs/screenshots/` e `docs/qa-report.json`.
 
-![Seleção com 8 lutadores](docs/screenshots/30-selecao-8-lutadores.png)
+![Seleção com 12 lutadores](docs/screenshots/30-selecao-12-lutadores.png)
+![Azrael: Julgamento Divino](docs/screenshots/64-fatalidade-julgamento_divino.png)
+![Seraphis: Ninho Mortal](docs/screenshots/68-fatalidade-ninho_mortal.png)
+![Dullahan: Colecionador de Cabeças](docs/screenshots/72-fatalidade-colecionador_cabecas.png)
+![Magnus: Fragmentação](docs/screenshots/76-fatalidade-fragmentacao.png)
 ![RX-99: Incineração na Forja](docs/screenshots/57-fatalidade-incineracao.png)
 ![Fenrakk: Banquete Lunar](docs/screenshots/60-fatalidade-banquete_lunar.png)
 ![Nymera: Estilhaços Humanos](docs/screenshots/48-fatalidade-estilhacos_humanos.png)

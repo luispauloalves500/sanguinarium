@@ -284,7 +284,8 @@ try {
     await tap(page, 'Enter'); await sleep(600); // Modo Arcade (1º item)
     let s = await st(page);
     await shot(page, '27-arcade-selecao');
-    check('Arcade: menu abre a seleção com a escada', s.screen === 'select' && (await page.evaluate(() => document.querySelectorAll('.ladder li').length)) === 8);
+    const ladN = await page.evaluate(() => document.querySelectorAll('.ladder li').length);
+    check('Arcade: menu abre a seleção com a escada', s.screen === 'select' && ladN === 12, { ladN });
     await tap(page, 'KeyJ'); await sleep(1200);
     s = await st(page);
     check('Arcade: luta 1 começa contra Lilith no Coliseu', s.app === 'fight' && s.match.fighters[1].char === 'lilith', { f: s.match && s.match.fighters.map((f) => f.char) });
@@ -300,12 +301,12 @@ try {
     check('Arcade: vitória oferece "Próxima luta"', btns[0] === 'next', { btns });
     await page.click('#resultMenu button[data-act="next"]'); await sleep(800);
     s = await st(page);
-    check('Arcade: luta 2 é contra Kazuro na Catedral (v0.5: 7 rivais + espelho)', s.match.fighters[1].char === 'kazuro', { f: s.match.fighters.map((f) => f.char) });
-    await page.evaluate(() => { SANG.app.arcade.stage = 6; });
+    check('Arcade: luta 2 é contra Kazuro na Catedral (v0.6: 11 rivais + espelho)', s.match.fighters[1].char === 'kazuro', { f: s.match.fighters.map((f) => f.char) });
+    await page.evaluate(() => { SANG.app.arcade.stage = 10; });
     await winNow();
     await page.click('#resultMenu button[data-act="next"]'); await sleep(800);
     s = await st(page);
-    check('Arcade: luta 8 é o Reflexo Sombrio (espelho)', s.match.fighters[1].char === 'varkhan' && (await page.evaluate(() => SANG.app.arcade.stage)) === 7 && (await page.evaluate(() => SANG.app.arcade.ladder.length)) === 8, {});
+    check('Arcade: última luta é o Reflexo Sombrio (espelho)', s.match.fighters[1].char === 'varkhan' && (await page.evaluate(() => SANG.app.arcade.stage)) === 11 && (await page.evaluate(() => SANG.app.arcade.ladder.length)) === 12, {});
     await winNow();
     btns = await page.evaluate(() => [...document.querySelectorAll('#resultMenu button')].map((b) => b.dataset.act));
     check('Arcade: última vitória oferece "Ver o final"', btns[0] === 'ending', { btns });
@@ -357,10 +358,10 @@ try {
     const cards = await page.evaluate(() => document.querySelectorAll('#scr-select .pick')[0].querySelectorAll('.card').length);
     await page.evaluate(() => { document.querySelectorAll('#scr-select .card[data-p="0"]')[2].click(); document.querySelectorAll('#scr-select .card[data-p="1"]')[3] && document.querySelectorAll('#scr-select .card[data-p="1"]')[3].click(); });
     await sleep(300);
-    await shot(page, '30-selecao-8-lutadores');
-    check('v0.5: seleção com 8 lutadores (RX-99 e Fenrakk)', cards === 8, { cards });
+    await shot(page, '30-selecao-12-lutadores');
+    check('v0.6: seleção com 12 lutadores (Azrael, Seraphis, Dullahan, Magnus)', cards === 12, { cards });
     const tabs = await page.evaluate(() => [...document.querySelectorAll('#moveTabs button')].map((b) => b.dataset.ch));
-    check('v0.5: lista de golpes com abas dos 8 lutadores', tabs.join() === 'varkhan,lilith,kazuro,brakkor,nymera,pestilus,rx99,fenrakk,controls', { tabs });
+    check('v0.6: lista de golpes com abas dos 12 lutadores', tabs.join() === 'varkhan,lilith,kazuro,brakkor,nymera,pestilus,rx99,fenrakk,azrael,seraphis,dullahan,magnus,controls', { tabs });
     // Kazuro: Corte Espectral (↓↘→ + J) e Brakkor: Esmagamento (↓↙← + J, agarrão de comando)
     await page.evaluate(() => { SANG.start({ p1: 'kazuro', p2: 'brakkor', arena: 'catedral', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
     await waitFor(page, () => SANG.match.phase === 'fight');
@@ -408,6 +409,22 @@ try {
     ['fenrakk', 'lilith', 'coliseu', 'furia_selvagem', 1.2, [4, 6, 4], 'KeyI', 160],
     ['fenrakk', 'nymera', 'templo', 'lua_vermelha', 3.2, [6, 6, 4], 'KeyJ', 110],
     ['fenrakk', 'pestilus', 'catedral', 'despedacamento', 1.1, [2, 2, 4], 'KeyU', 170],
+    ['azrael', 'varkhan', 'catedral', 'julgamento_divino', 1.6, [2, 6, 2], 'KeyK', 150],
+    ['azrael', 'lilith', 'coliseu', 'asas_da_morte', 1.2, [4, 6, 4], 'KeyI', 120],
+    ['azrael', 'brakkor', 'templo', 'queda_do_ceu', 3.2, [6, 6, 4], 'KeyJ', 160],
+    ['azrael', 'nymera', 'forja', 'crucifixao_luz', 1.0, [2, 2, 4], 'KeyU', 160],
+    ['seraphis', 'varkhan', 'templo', 'ninho_mortal', 1.6, [2, 6, 2], 'KeyK', 150],
+    ['seraphis', 'lilith', 'coliseu', 'maldicao_areia', 2.0, [4, 6, 4], 'KeyI', 150],
+    ['seraphis', 'kazuro', 'forja', 'coroa_vipera', 3.2, [6, 6, 4], 'KeyJ', 140],
+    ['seraphis', 'pestilus', 'catedral', 'enterro_areia', 1.1, [2, 2, 4], 'KeyU', 160],
+    ['dullahan', 'varkhan', 'catedral', 'colecionador_cabecas', 1.5, [2, 6, 2], 'KeyK', 150],
+    ['dullahan', 'lilith', 'coliseu', 'cavalgada_final', 2.0, [4, 6, 4], 'KeyI', 140],
+    ['dullahan', 'brakkor', 'templo', 'fogueira_negra', 3.2, [6, 6, 4], 'KeyJ', 150],
+    ['dullahan', 'kazuro', 'forja', 'corte_limiar', 1.1, [2, 2, 4], 'KeyU', 130],
+    ['magnus', 'varkhan', 'coliseu', 'fragmentacao', 1.4, [2, 6, 2], 'KeyK', 140],
+    ['magnus', 'lilith', 'catedral', 'punho_carrasco', 1.2, [4, 6, 4], 'KeyI', 130],
+    ['magnus', 'nymera', 'templo', 'jaula_costelas', 3.0, [6, 6, 4], 'KeyJ', 140],
+    ['magnus', 'fenrakk', 'forja', 'esmagamento_cranio', 1.0, [2, 2, 4], 'KeyU', 150],
   ];
   // v0.4: a cabeça de um lutador alto não sai pelo topo do quadro nas cinemáticas (Brakkor)
   const headTop = (page, i) => page.evaluate((i) => { const v = SANG.app.view, h = v.vf[i].model.rig.head; const p = new h.position.constructor(); h.getWorldPosition(p); p.y += 0.15; p.project(v.cam.camera); return { x: +p.x.toFixed(2), y: +p.y.toFixed(2) }; }, i);
@@ -427,18 +444,18 @@ try {
     if (ok) {
       await waitFor(page, (fr) => SANG.match.phase !== 'fatality' || SANG.match.fatal.f >= fr, frame);
       await shot(page, `${idx3}-fatalidade-${id}`);
-      if (p1 === 'brakkor' || p1 === 'rx99') { const h = await headTop(page, 0); check(`v0.5: cabeça de ${p1} dentro do quadro na finalização ${id}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
+      if (p1 === 'brakkor' || p1 === 'rx99' || p1 === 'azrael' || p1 === 'magnus') { const h = await headTop(page, 0); check(`v0.6: cabeça de ${p1} dentro do quadro na finalização ${id}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
       await waitFor(page, () => SANG.match.phase === 'matchEnd', null, 60000);
     }
     const s = await st(page);
-    check(`${['rx99', 'fenrakk'].includes(p1) ? 'v0.5' : ['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: Sentença de Sangue por teclado: ${id}`, ok && s.match.result && s.match.result.fatality === id, { result: s.match.result });
+    check(`${['azrael', 'seraphis', 'dullahan', 'magnus'].includes(p1) ? 'v0.6' : ['rx99', 'fenrakk'].includes(p1) ? 'v0.5' : ['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: Sentença de Sangue por teclado: ${id}`, ok && s.match.result && s.match.result.fatality === id, { result: s.match.result });
     report.errors.push(...logs, ...s.errors);
     idx3++;
     await page.close();
   }
-  for (const [p1, p2, sid, alt, n] of [['kazuro', 'varkhan', 'tempestade', false, 50], ['kazuro', 'lilith', 'despertar', true, 51], ['brakkor', 'lilith', 'apocalipse', false, 52], ['brakkor', 'kazuro', 'banquete', true, 53], ['nymera', 'brakkor', 'inverno_eterno', false, 54], ['nymera', 'varkhan', 'tumulo_gelo', true, 55], ['pestilus', 'lilith', 'pandemia', false, 56], ['pestilus', 'kazuro', 'praga_negra', true, 57], ['rx99', 'varkhan', 'protocolo_omega', false, 70], ['rx99', 'lilith', 'nucleo_critico', true, 71], ['fenrakk', 'nymera', 'cacada_noturna', false, 72], ['fenrakk', 'kazuro', 'lua_de_sangue', true, 73]]) {
+  for (const [p1, p2, sid, alt, n] of [['kazuro', 'varkhan', 'tempestade', false, 50], ['kazuro', 'lilith', 'despertar', true, 51], ['brakkor', 'lilith', 'apocalipse', false, 52], ['brakkor', 'kazuro', 'banquete', true, 53], ['nymera', 'brakkor', 'inverno_eterno', false, 54], ['nymera', 'varkhan', 'tumulo_gelo', true, 55], ['pestilus', 'lilith', 'pandemia', false, 56], ['pestilus', 'kazuro', 'praga_negra', true, 57], ['rx99', 'varkhan', 'protocolo_omega', false, 70], ['rx99', 'lilith', 'nucleo_critico', true, 71], ['fenrakk', 'nymera', 'cacada_noturna', false, 72], ['fenrakk', 'kazuro', 'lua_de_sangue', true, 73], ['azrael', 'varkhan', 'queda_eden', false, 90], ['azrael', 'lilith', 'evangelho_negro', true, 91], ['seraphis', 'kazuro', 'imperio_serpente', false, 92], ['seraphis', 'varkhan', 'sarcofago_areia', true, 93], ['dullahan', 'lilith', 'hoste_sem_cabeca', false, 94], ['dullahan', 'kazuro', 'ceifador_estrada', true, 95], ['magnus', 'varkhan', 'tempestade_punhos', false, 96], ['magnus', 'lilith', 'quebra_coluna', true, 97]]) {
     const { page, logs } = await open(browser);
-    await page.evaluate(([p1, p2]) => { SANG.start({ p1, p2, arena: { kazuro: 'catedral', brakkor: 'coliseu', nymera: 'templo', pestilus: 'forja', rx99: 'forja', fenrakk: 'templo' }[p1], mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; }, [p1, p2]);
+    await page.evaluate(([p1, p2]) => { SANG.start({ p1, p2, arena: { kazuro: 'catedral', brakkor: 'coliseu', nymera: 'templo', pestilus: 'forja', rx99: 'forja', fenrakk: 'templo', azrael: 'catedral', seraphis: 'templo', dullahan: 'catedral', magnus: 'coliseu' }[p1], mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; }, [p1, p2]);
     await waitFor(page, () => SANG.match.phase === 'fight');
     let got = null;
     for (let tries = 0; tries < 4 && !got; tries++) {
@@ -448,8 +465,8 @@ try {
       got = await waitFor(page, () => SANG.match.cine && SANG.match.cine.f > 100, null, 8000).then(() => page.evaluate(() => SANG.match.cine.id)).catch(() => null);
     }
     await shot(page, `${n}-supergolpe-${sid}`);
-    if (p1 === 'brakkor' || p2 === 'brakkor' || p1 === 'rx99' || p2 === 'rx99') { const who = (p1 === 'brakkor' || p1 === 'rx99') ? 0 : 1; const h = await headTop(page, who); check(`v0.5: cabeça de ${who ? p2 : p1} dentro do quadro no supergolpe ${sid}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
-    check(`${['rx99', 'fenrakk'].includes(p1) ? 'v0.5' : ['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: supergolpe ${alt ? '2 (S+U+I)' : '1 (U+I)'} por teclado: ${sid}`, got === sid, { got });
+    if (p1 === 'brakkor' || p2 === 'brakkor' || p1 === 'rx99' || p2 === 'rx99' || p1 === 'azrael' || p2 === 'azrael' || p1 === 'magnus' || p2 === 'magnus') { const who = (p1 === 'brakkor' || p1 === 'rx99' || p1 === 'azrael' || p1 === 'magnus') ? 0 : 1; const h = await headTop(page, who); check(`v0.6: cabeça de ${who ? p2 : p1} dentro do quadro no supergolpe ${sid}`, !(Math.abs(h.x) < 1 && h.y > 1), h); }
+    check(`${['azrael', 'seraphis', 'dullahan', 'magnus'].includes(p1) ? 'v0.6' : ['rx99', 'fenrakk'].includes(p1) ? 'v0.5' : ['nymera', 'pestilus'].includes(p1) ? 'v0.4' : 'v0.3'}: supergolpe ${alt ? '2 (S+U+I)' : '1 (U+I)'} por teclado: ${sid}`, got === sid, { got });
     await waitFor(page, () => !SANG.match.cine, null, 20000).catch(() => {});
     const s = await st(page);
     report.errors.push(...logs, ...s.errors);
@@ -540,6 +557,81 @@ try {
     const bite = await page.evaluate(() => ({ mv: window._mv.slice(-8), heal: window._mv.includes('heal') }));
     await shot(page, '83-fenrakk-mordida');
     check('v0.5: Fenrakk — Mordida da Besta (↓←+J) por teclado', bite.mv.includes('mordida'), bite);
+    report.errors.push(...logs, ...(await st(page)).errors);
+    await page.close();
+  }
+
+  // ---------------------------------------------------------------- v0.6: Azrael, Seraphis, Dullahan e Magnus por teclado
+  {
+    const { page, logs } = await open(browser);
+    const hook = () => page.evaluate(() => { window._mv = []; const m = SANG.match; const orig = m.emit.bind(m); m.emit = (e) => { if (e.type === 'move' || e.type === 'proj' || e.type === 'freeze' || e.type === 'teleport') window._mv.push(e.type === 'move' ? e.id : e.type === 'proj' ? e.kind : e.type); orig(e); }; const [f, o] = m.fighters; f.x = -2.5; o.x = 1.5; });
+    await page.evaluate(() => { SANG.start({ p1: 'azrael', p2: 'varkhan', arena: 'catedral', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
+    await waitFor(page, () => SANG.match.phase === 'fight');
+    await hook(); await sleep(300);
+    let got = false;
+    for (let t = 0; t < 3 && !got; t++) { await keys(page, [['KeyS'], ['KeyS', 'KeyD'], ['KeyD', 'KeyJ'], []], 60); await sleep(700); got = await page.evaluate(() => window._mv.includes('feather') || window._mv.includes('corte_alado')); }
+    await shot(page, '90-azrael-corte-alado');
+    check('v0.6: Azrael — Corte Alado (↓→+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { const [f, o] = SANG.match.fighters; f.x = -2.0; o.x = 1.0; window._mv.length = 0; });
+    await sleep(400);
+    await keys(page, [['KeyS'], ['KeyS', 'KeyA'], ['KeyA', 'KeyJ'], []], 60);
+    await sleep(900);
+    got = await page.evaluate(() => window._mv.includes('bolt') || window._mv.includes('raio_celeste'));
+    await shot(page, '91-azrael-raio-celeste');
+    check('v0.6: Azrael — Raio Celeste (↓←+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+
+    await page.evaluate(() => { SANG.start({ p1: 'seraphis', p2: 'lilith', arena: 'templo', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
+    await waitFor(page, () => SANG.match.phase === 'fight');
+    await hook(); await sleep(300);
+    got = false;
+    for (let t = 0; t < 3 && !got; t++) { await keys(page, [['KeyS'], ['KeyS', 'KeyD'], ['KeyD', 'KeyJ'], []], 60); await sleep(700); got = await page.evaluate(() => window._mv.includes('snake') || window._mv.includes('serpente')); }
+    await shot(page, '92-seraphis-serpente');
+    check('v0.6: Seraphis — Serpente Venenosa (↓→+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { const [f, o] = SANG.match.fighters; f.x = -2.0; o.x = 1.0; window._mv.length = 0; });
+    await sleep(400);
+    await keys(page, [['KeyS'], ['KeyS', 'KeyA'], ['KeyA', 'KeyI'], []], 60);
+    await sleep(800);
+    got = await page.evaluate(() => window._mv.includes('curse') || window._mv.includes('maldicao'));
+    await shot(page, '93-seraphis-maldicao');
+    check('v0.6: Seraphis — Maldição Ancestral (↓←+I) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+
+    await page.evaluate(() => { SANG.start({ p1: 'dullahan', p2: 'kazuro', arena: 'catedral', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
+    await waitFor(page, () => SANG.match.phase === 'fight');
+    await hook(); await sleep(300);
+    got = false;
+    for (let t = 0; t < 3 && !got; t++) { await keys(page, [['KeyS'], ['KeyS', 'KeyD'], ['KeyD', 'KeyJ'], []], 60); await sleep(700); got = await page.evaluate(() => window._mv.includes('darkfire') || window._mv.includes('chama_negra')); }
+    await shot(page, '94-dullahan-chama-negra');
+    check('v0.6: Dullahan — Chama Negra (↓→+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { const [f, o] = SANG.match.fighters; f.x = -2.2; o.x = 1.2; window._mv.length = 0; });
+    await sleep(900);
+    got = false;
+    for (let t = 0; t < 4 && !got; t++) {
+      await waitFor(page, () => ['idle', 'walk', 'crouch'].includes(SANG.match.fighters[0].state), null, 4000).catch(() => {});
+      await keys(page, [['KeyS'], ['KeyS', 'KeyA'], ['KeyA', 'KeyI'], []], 60);
+      await sleep(900);
+      got = await page.evaluate(() => window._mv.includes('head') || window._mv.includes('arremesso_cabeca'));
+    }
+    await shot(page, '95-dullahan-cabeca');
+    check('v0.6: Dullahan — Arremesso da Cabeça (↓←+I) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+
+    await page.evaluate(() => { SANG.start({ p1: 'magnus', p2: 'brakkor', arena: 'coliseu', mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; });
+    await waitFor(page, () => SANG.match.phase === 'fight');
+    await hook(); await sleep(300);
+    got = false;
+    for (let t = 0; t < 3 && !got; t++) { await keys(page, [['KeyS'], ['KeyS', 'KeyD'], ['KeyD', 'KeyJ'], []], 60); await sleep(600); got = await page.evaluate(() => window._mv.includes('soco_cruzado')); }
+    await shot(page, '96-magnus-soco-cruzado');
+    check('v0.6: Magnus — Soco em Cruz (↓→+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
+    await page.evaluate(() => { const [f, o] = SANG.match.fighters; f.x = -0.7; o.x = 0.6; window._mv.length = 0; });
+    await sleep(900);
+    got = false;
+    for (let t = 0; t < 4 && !got; t++) {
+      await waitFor(page, () => ['idle', 'walk', 'crouch'].includes(SANG.match.fighters[0].state), null, 4000).catch(() => {});
+      await keys(page, [['KeyS'], ['KeyS', 'KeyA'], ['KeyA', 'KeyJ'], []], 60);
+      await sleep(900);
+      got = await page.evaluate(() => window._mv.includes('quebra_ossos') || window._mv.includes('throw'));
+    }
+    await shot(page, '97-magnus-quebra-ossos');
+    check('v0.6: Magnus — Quebra-Ossos (↓←+J) por teclado', got, { mv: await page.evaluate(() => window._mv.slice(-8)) });
     report.errors.push(...logs, ...(await st(page)).errors);
     await page.close();
   }
