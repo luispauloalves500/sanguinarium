@@ -48,6 +48,7 @@ export class GameView {
     this.scene.add(this.embers);
     // luz de clarão reutilizável (evita criar luzes em tempo real, que recompilam todos os shaders)
     this.flashLight = new THREE.PointLight(0xff2020, 0, 14); this.flashLight.position.set(0, 1.5, 1); this.scene.add(this.flashLight);
+    this.cineFill = new THREE.PointLight(0xffd0b0, 0, 16); this.cineFill.position.set(0, 2.4, 3.2); this.scene.add(this.cineFill);
     this.flashT = 0; this.flashDur = 1; this.flashPeak = 0;
     this._v = new THREE.Vector3();
     this.resize();
@@ -560,8 +561,14 @@ export class GameView {
     for (let i = 0; i < pos.count; i++) { let y = pos.getY(i) + dt * 0.6; if (y > 10) y = 0; pos.setY(i, y); pos.setX(i, pos.getX(i) + Math.sin(this.time + i) * dt * 0.1); }
     pos.needsUpdate = true;
     if (this.dark > 0) this.dark -= dt;
-    const targetExp = this.dark > 0 ? 0.45 : 1.05;
+    // v0.5: a Forja já é escura — o escurecimento cinematográfico padrão deixava as sentenças ilegíveis
+    const forge = this.arena && this.arena.id === 'forja';
+    const targetExp = this.dark > 0 ? (forge ? 0.95 : 0.45) : (forge ? 1.18 : 1.05);
     this.renderer.toneMappingExposure += (targetExp - this.renderer.toneMappingExposure) * (1 - Math.exp(-dt * 4));
+    if (this.cineFill) {
+      if (this.dark > 0 && forge) { this.cineFill.intensity = 10; this.cineFill.position.set(this.cam.camera.position.x * 0.2, 2.2, 3.0); }
+      else this.cineFill.intensity = 0;
+    }
     this.cam.update(fighters, dt, mode, this.time);
     this.renderer.render(this.scene, this.cam.camera);
   }

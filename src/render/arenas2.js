@@ -292,8 +292,8 @@ function hangingChains(g, updaters, iron, xs, z, y0 = 9) {
 // ------------------------------------------------------------------ Forja Infernal
 export function forja(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x0c0402);
-  scene.fog = new THREE.Fog(0x220804, 13, 40);
+  scene.background = new THREE.Color(0x1a0a06);
+  scene.fog = new THREE.Fog(0x3a1408, 16, 50);
   const updaters = [];
   add(g, new THREE.PlaneGeometry(40, 18), std(0xa8a09a, { map: ironTexture(), roughness: 0.75, metalness: 0.2 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
   const iron = std(0x2e2a28, { metalness: 0.85, roughness: 0.4 });
@@ -327,8 +327,8 @@ export function forja(scene, quality) {
   const postMat = std(0x2a2422, { metalness: 0.7, roughness: 0.45 });
   const edges = edgeChains(g, updaters, postMat);
   const vents = edgeVents(g, updaters, 'lava');
-  g.add(new THREE.HemisphereLight(0xffa080, 0x100402, 0.75));
-  const key = new THREE.DirectionalLight(0xffc8a8, 2.1); key.position.set(4, 10, 7); key.castShadow = quality !== 'baixa';
+  g.add(new THREE.HemisphereLight(0xffc8b0, 0x180604, 1.15));
+  const key = new THREE.DirectionalLight(0xffe0c8, 2.6); key.position.set(4, 10, 7); key.castShadow = quality !== 'baixa';
   setupShadow(key); g.add(key); g.add(key.target);
   const rim = new THREE.DirectionalLight(0xff3010, 1.6); rim.position.set(-4, 4, -9); g.add(rim);
   return { group: g, id: 'forja', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0xff7a20, bloodTint: 1,
@@ -338,8 +338,8 @@ export function forja(scene, quality) {
 // ------------------------------------------------------------------ Coração da Forja (após a transição)
 export function coracao(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x140302);
-  scene.fog = new THREE.Fog(0x2a0603, 11, 34);
+  scene.background = new THREE.Color(0x1e0a05);
+  scene.fog = new THREE.Fog(0x3a1006, 14, 42);
   const updaters = [];
   add(g, new THREE.PlaneGeometry(40, 9), std(0xffffff, { map: ironTexture(), roughness: 0.5, metalness: 0.5 }), [0, 0, 0.5], [-Math.PI / 2, 0, 0]).name = 'floor';
   const iron = std(0x2a2524, { metalness: 0.85, roughness: 0.4 });
@@ -367,8 +367,8 @@ export function coracao(scene, quality) {
   const postMat = std(0x2a2422, { metalness: 0.7, roughness: 0.45 });
   const edges = edgeChains(g, updaters, postMat);
   const vents = edgeVents(g, updaters, 'lava');
-  g.add(new THREE.HemisphereLight(0xff8060, 0x2a0402, 0.9));
-  const key = new THREE.DirectionalLight(0xffa070, 1.6); key.position.set(3, 10, 7); key.castShadow = quality !== 'baixa';
+  g.add(new THREE.HemisphereLight(0xffb090, 0x2a0602, 1.2));
+  const key = new THREE.DirectionalLight(0xffc8a0, 2.35); key.position.set(3, 10, 7); key.castShadow = quality !== 'baixa';
   setupShadow(key); g.add(key); g.add(key.target);
   const under = new THREE.PointLight(0xff4010, 22, 16, 1.3); under.position.set(0, 1, -6); g.add(under);
   updaters.push((dt, t) => { under.intensity = 20 + Math.sin(t * 3.1) * 4; });
