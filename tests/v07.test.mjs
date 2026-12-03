@@ -61,3 +61,11 @@ test('Lilith tem o conjunto completo de golpes para o retarget (idle a fatalidad
     assert.ok(typeof anim === 'string' && anim.length);
   }
 });
+
+test('dirFromHang composto: jab_s estende o braço para frente, stance mantém o cotovelo dobrado', async () => {
+  const { POSES } = await import('../src/animation/poses.js');
+  const punch = dirFromHang(POSES.jab_s.aAx + POSES.jab_s.eA, POSES.jab_s.aAz);
+  const guard = dirFromHang(STANCE.aAx + STANCE.eA, STANCE.aAz);
+  assert.ok(punch.z > guard.z, `soco z=${punch.z.toFixed(3)} deve passar a guarda z=${guard.z.toFixed(3)}`);
+  assert.ok(punch.z > 0.85, 'antebraço do jab aponta quase todo para +Z');
+});

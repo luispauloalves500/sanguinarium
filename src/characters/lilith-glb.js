@@ -18,10 +18,12 @@ export const LILITH_BONES = {
   upperChest: 'Bone_004',
   neck: 'Bone_026',
   head: 'Bone_025',
-  shA: 'Bone_040',
+  clavA: 'Bone_040',
+  shA: 'Bone_039',
   elA: 'Bone_038',
   handA: 'Bone_036',
-  shB: 'Bone_035',
+  clavB: 'Bone_035',
+  shB: 'Bone_034',
   elB: 'Bone_033',
   handB: 'Bone_031',
   hipA: 'Bone_016',
@@ -88,7 +90,15 @@ function bindBone(bone) {
     pos: bone.position.clone(),
     parent: bone.parent,
     axis: new THREE.Vector3(0, 1, 0).applyQuaternion(bone.quaternion).normalize(),
+    downLocal: new THREE.Vector3(0, -1, 0),
   };
+  if (bone.parent) {
+    bone.parent.updateWorldMatrix(true, false);
+    const pq = new THREE.Quaternion();
+    bone.parent.getWorldQuaternion(pq).invert();
+    const downParent = new THREE.Vector3(0, -1, 0).applyQuaternion(pq);
+    rest.downLocal.copy(downParent).applyQuaternion(rest.quat.clone().invert()).normalize();
+  }
   bone.userData.restQuat = rest.quat;
   bone.userData.homeParent = bone.parent;
   return rest;
@@ -108,6 +118,9 @@ function aimBone(rest, targetDir) {
 
 const _parentQ = new THREE.Quaternion();
 const _tmpP = new THREE.Vector3();
+const _v3 = new THREE.Vector3();
+const _v4 = new THREE.Vector3();
+const _q3 = new THREE.Quaternion();
 
 /** Aponta o eixo +Y do osso para targetDir, em espaço do avatar (já com os pais atualizados). */
 function aimInSpace(rest, targetDir, space) {
@@ -124,6 +137,20 @@ function aimInSpace(rest, targetDir, space) {
   _v.applyQuaternion(_parentQ).normalize();
   _q.setFromUnitVectors(_v2.set(0, 1, 0), _v);
   bone.quaternion.copy(_q);
+  // preserva a palma/lado de baixo do bind: gira em torno do osso para o vetor
+  // que apontava para -Y no T-pose continuar o mais próximo possível de -Y
+  if (rest.downLocal && rest.downLocal.lengthSq() > 1e-8) {
+    _v3.set(0, -1, 0).transformDirection(space.matrixWorld);
+    bone.parent.getWorldQuaternion(_parentQ).invert();
+    _v3.applyQuaternion(_parentQ);
+    _v3.addScaledVector(_v, -_v3.dot(_v));
+    _v4.copy(rest.downLocal).applyQuaternion(bone.quaternion);
+    _v4.addScaledVector(_v, -_v4.dot(_v));
+    if (_v3.lengthSq() > 1e-8 && _v4.lengthSq() > 1e-8) {
+      _q3.setFromUnitVectors(_v4.normalize(), _v3.normalize());
+      bone.quaternion.premultiply(_q3);
+    }
+  }
 }
 
 function deltaEuler(rest, x, y, z) {
@@ -375,15 +402,17 @@ export function applyGlbPose(fm, p, extra = {}) {
 
   const space = r.stand || r.avatar || r.body;
   const dA = new THREE.Vector3(), dB = new THREE.Vector3();
-  // tronco primeiro, depois ombros, cotovelos, quadris, joelhos (pais já rotacionados)
+  // braço/perna no jogo: rotação do cotovelo/joelho é local ao membro (bind em -Y).
+  // a direção em espaço do personagem é o composto ombro+cotovelo / quadril+joelho.
+  // os ombros reais são Bone_039/034 (braço); as clavículas ficam no bind.
   aimInSpace(rest.shA, dirFromHang(p.aAx, p.aAz, dA), space);
   aimInSpace(rest.shB, dirFromHang(p.aBx, p.aBz, dB), space);
-  aimInSpace(rest.elA, dirFromHang(p.eA, 0, dA), space);
-  aimInSpace(rest.elB, dirFromHang(p.eB, 0, dB), space);
+  aimInSpace(rest.elA, dirFromHang(p.aAx + p.eA, p.aAz, dA), space);
+  aimInSpace(rest.elB, dirFromHang(p.aBx + p.eB, p.aBz, dB), space);
   aimInSpace(rest.hipA, dirFromHang(lAx, p.lAz, dA), space);
   aimInSpace(rest.hipB, dirFromHang(lBx, p.lBz, dB), space);
-  aimInSpace(rest.knA, dirFromHang(kA, 0, dA), space);
-  aimInSpace(rest.knB, dirFromHang(kB, 0, dB), space);
+  aimInSpace(rest.knA, dirFromHang(lAx + kA, p.lAz, dA), space);
+  aimInSpace(rest.knB, dirFromHang(lBx + kB, p.lBz, dB), space);
 
   const ankA = -(lAx + kA) * (plantA ? 1 : 0.35);
   const ankB = -(lBx + kB) * (plantB ? 1 : 0.35);
