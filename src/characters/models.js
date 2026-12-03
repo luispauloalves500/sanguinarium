@@ -50,6 +50,8 @@ const PALETTES = {
   seraphisAlt: { skin: 0xe8d0c0, scale: 0x1a2030, gold: 0xe8d080, cloth: 0xf0e8d8, hair: 0xd8c8a0, snake: 0x80a0c8, eye: 0x80e0ff, sand: 0xe8d8b0 },
   dullahan: { plate: 0x1a1618, dark: 0x0a080c, rust: 0x4a3020, cloth: 0x120c14, flame: 0x8060ff, bone: 0xc8b898, eye: 0xc090ff, blade: 0xa090ff },
   dullahanAlt: { plate: 0x3a2a1a, dark: 0x1a1008, rust: 0x8a5a20, cloth: 0x2a180c, flame: 0xff6030, bone: 0xe8d0b0, eye: 0xff8040, blade: 0xffa060 },
+  magnus: { skin: 0xc4a07a, wrap: 0x3a2a1c, cloth: 0x2a1c14, hair: 0x1a1210, scar: 0x8a4030, eye: 0xe8c060, belt: 0x4a3020 },
+  magnusAlt: { skin: 0x8a6a50, wrap: 0xd8d0c0, cloth: 0x1a1018, hair: 0xd8c8b0, scar: 0x6a2030, eye: 0x80c8ff, belt: 0x2a2030 },
 };
 
 
@@ -60,7 +62,7 @@ export function buildFighter(charId, alt = false) {
   const rig = { root, body, pelvis };
   const dmg = { 1: [], 2: [], 3: [], remove2: [], skinMats: [] };
   let mats;
-  const B = { varkhan: buildVarkhan, lilith: buildLilith, kazuro: buildKazuro, brakkor: buildBrakkor, nymera: buildNymera, pestilus: buildPestilus, rx99: buildRx99, fenrakk: buildFenrakk, azrael: buildAzrael, seraphis: buildSeraphis, dullahan: buildDullahan };
+  const B = { varkhan: buildVarkhan, lilith: buildLilith, kazuro: buildKazuro, brakkor: buildBrakkor, nymera: buildNymera, pestilus: buildPestilus, rx99: buildRx99, fenrakk: buildFenrakk, azrael: buildAzrael, seraphis: buildSeraphis, dullahan: buildDullahan, magnus: buildMagnus };
   mats = (B[charId] || buildVarkhan)(rig, dmg, PALETTES[charId + (alt ? 'Alt' : '')] || PALETTES.varkhan);
   for (const k of [1, 2, 3]) for (const m of dmg[k]) m.visible = false;
   const baseSkin = dmg.skinMats.map((m) => m.color.clone());
@@ -1133,6 +1135,57 @@ function buildDullahan(rig, dmg, c) {
   dmg[3].push(mk(hipB, G.sph(0.07, 8, 6), blood, [0, -0.16, 0.1], [0, 0, 0], [1, 1.5, 0.4]));
   dmg.remove2.push(cape);
   return { furyEmissive: [eye, flame, blade], furyColor: 0x8060ff, blood, eye, skin: plate };
+}
+
+
+function buildMagnus(rig, dmg, c) {
+  const skin = std(c.skin, { roughness: 0.65 }), wrap = std(c.wrap, { roughness: 0.9 });
+  const cloth = std(c.cloth, { roughness: 0.92 }), hairM = std(c.hair, { roughness: 0.85 });
+  const scar = std(c.scar, { roughness: 0.5, emissive: c.scar, emissiveIntensity: 0.15 });
+  const eye = std(c.eye, { emissive: c.eye, emissiveIntensity: 1.2, roughness: 0.25 });
+  const belt = std(c.belt, { roughness: 0.7, metalness: 0.15 });
+  const blood = std(0x6a0808), bruise = std(0x3a1020);
+  const d = { hip: 1.06, thigh: 0.52, shin: 0.5, foot: 0.06, torso: 0.66, shoulder: 0.36, uarm: 0.35, farm: 0.32, armR: 0.11, legR: 0.12, hipW: 0.16 };
+  skeleton(rig, d, { upperArm: skin, foreArm: wrap, hand: wrap, thigh: skin, shin: cloth, foot: wrap });
+  dmg.skinMats.push(skin);
+  const { pelvis, spine, chest, head, neck, shA, shB, handA, handB, elA, elB, hipA, hipB, knA, knB, ankleA, ankleB } = rig;
+  // tronco musculoso, sem camisa
+  mk(spine, G.cyl(0.24, 0.2, d.torso, 12), skin, [0, d.torso * 0.5, 0.03], [0.1, 0, 0], [1.15, 1, 0.95]);
+  mk(spine, G.sph(0.16, 10, 8), skin, [0, d.torso * 0.55, 0.14], [0, 0, 0], [1.3, 0.7, 0.8]);
+  // cicatrizes
+  mk(spine, G.box(0.18, 0.02, 0.01), scar, [0.06, d.torso * 0.5, 0.2], [0, 0, 0.4]);
+  mk(spine, G.box(0.12, 0.015, 0.01), scar, [-0.08, d.torso * 0.4, 0.18], [0, 0, -0.3]);
+  // calça e cinto
+  mk(pelvis, G.cyl(0.2, 0.22, 0.28, 10), cloth, [0, -0.08, 0.02]);
+  mk(pelvis, G.tor(0.2, 0.03), belt, [0, 0.06, 0.02], [Math.PI / 2, 0, 0]);
+  for (const kn of [knA, knB]) mk(kn, G.cyl(0.09, 0.08, 0.12, 8), wrap, [0, -0.14, 0.01]);
+  // ombros largos
+  for (const [sh, sgn] of [[shA, 1], [shB, -1]]) mk(sh, G.sph(0.1, 8, 6), skin, [sgn * 0.02, 0.02, 0], [0, 0, 0], [1.2, 0.8, 1]);
+  // ataduras nas mãos já vêm do material; reforço
+  for (const h of [handA, handB]) mk(h, G.box(0.13, 0.08, 0.12), wrap, [0, -0.04, 0]);
+  const weaponTip = new THREE.Object3D(); weaponTip.position.set(0, -0.16, 0.04); handA.add(weaponTip);
+  // cabeça: cabelo curto, maxilar, olhar duro
+  mk(neck, G.cyl(0.09, 0.1, 0.14, 8), skin, [0, 0.03, 0]);
+  mk(head, G.sph(0.135, 12, 10), skin, [0, 0.05, 0.01], [0, 0, 0], [1, 1.05, 1.05]);
+  const hair = new THREE.Group(); head.add(hair); hair.position.set(0, 0.1, -0.02);
+  mk(hair, G.sph(0.13, 8, 6), hairM, [0, 0.02, -0.02], [0, 0, 0], [1.05, 0.55, 1.05]);
+  rig.hairMesh = hair;
+  for (const sgn of [-1, 1]) mk(head, G.sph(0.02, 8, 6), eye, [sgn * 0.045, 0.07, 0.11]);
+  mk(head, G.box(0.08, 0.015, 0.01), scar, [0.05, 0.04, 0.12], [0, 0, 0.3]);
+  const orbs = new THREE.Group(); chest.add(orbs); orbs.position.y = 0.1;
+  const og = new THREE.SpriteMaterial({ map: glowSprite('#e8c060'), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.65 });
+  for (let i = 0; i < 4; i++) { const o = mk(orbs, G.sph(0.03, 6, 4), wrap, [0, 0, 0]); const g = new THREE.Sprite(og); g.scale.set(0.18, 0.18, 1); o.add(g); o.userData.ph = (i / 4) * Math.PI * 2; }
+  const flames = new THREE.Group(); chest.add(flames); flames.visible = false;
+  const fmat = new THREE.SpriteMaterial({ map: glowSprite('#ffc040'), blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 7; i++) { const sp = new THREE.Sprite(fmat); const a = (i / 6 - 0.5) * 2.4; sp.position.set(Math.sin(a) * 0.4, d.torso * 0.35 + Math.cos(a) * 0.12, 0.05); sp.scale.set(0.35, 0.5, 1); flames.add(sp); }
+  Object.assign(rig, { weapon: handA, weaponTip, flames, orbs });
+  dmg[1].push(mk(spine, G.box(0.16, 0.02, 0.02), blood, [0.08, 0.4, 0.2], [0, 0, 0.4]));
+  dmg[1].push(mk(head, G.box(0.02, 0.04, 0.05), blood, [0.06, 0.02, 0.1]));
+  dmg[2].push(mk(spine, G.sph(0.08, 8, 6), bruise, [-0.12, 0.3, 0.14], [0, 0, 0], [1, 1, 0.3]));
+  dmg[2].push(mk(shB, G.box(0.02, 0.16, 0.02), blood, [-0.05, -0.14, 0.04]));
+  dmg[3].push(mk(spine, G.sph(0.12, 8, 6), blood, [0.05, 0.32, 0.18], [0, 0, 0], [1, 1.4, 0.3]));
+  dmg[3].push(mk(hipB, G.sph(0.07, 8, 6), blood, [0, -0.16, 0.1], [0, 0, 0], [1, 1.5, 0.4]));
+  return { furyEmissive: [eye, scar], furyColor: 0xffc040, blood, eye, skin };
 }
 
 

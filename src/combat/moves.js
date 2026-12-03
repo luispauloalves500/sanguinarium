@@ -721,6 +721,64 @@ const dullahanProj = {
 };
 
 
+
+const magnusMoves = {
+  lp: mv('lp', 'Jab do Carrasco', 13, [hit(3, 5, [0.25, 1.05, 1.15, 1.6], 28, 'high', { hs: 13, bs: 10 })],
+    { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'jab' }),
+  lp2: mv('lp2', 'Jab do Carrasco (2)', 15, [hit(4, 6, [0.25, 1.05, 1.2, 1.6], 28, 'high', { hs: 14, bs: 10 })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
+  hp: mv('hp', 'Gancho Cruzado', 26, [hit(8, 11, [0.25, 0.8, 1.45, 1.75], 62, 'mid', { hs: 18, bs: 13, push: 0.1, heavy: true })],
+    { cancel: ['hk', ...STD_CANCEL], anim: 'smash' }),
+  lk: mv('lk', 'Chute Baixo', 16, [hit(5, 7, [0.25, 0.35, 1.25, 0.95], 34, 'mid', { hs: 15, bs: 10 })],
+    { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
+  lk2: mv('lk2', 'Chute Baixo (2)', 17, [hit(5, 7, [0.25, 0.85, 1.3, 1.5], 34, 'high', { hs: 16, bs: 10 })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'kickHigh', chainOnly: true }),
+  hk: mv('hk', 'Chute Pesado', 30, [hit(10, 13, [0.25, 0.85, 1.5, 1.75], 70, 'high', { hs: 20, bs: 14, push: 0.12, heavy: true })],
+    { cancel: STD_CANCEL, anim: 'kickHigh' }),
+  clp: mv('clp', 'Jab Baixo', 13, [hit(4, 6, [0.25, 0.5, 1.1, 0.95], 24, 'mid', { hs: 13, bs: 9 })],
+    { crouch: true, cancel: ['clp', 'chp', ...STD_CANCEL], anim: 'cjab' }),
+  chp: mv('chp', 'Uppercut do Carrasco', 30, [hit(7, 10, [0.1, 0.8, 1.05, 2.4], 80, 'mid', { launch: 0.24, kd: true, hs: 30, bs: 13, heavy: true, push: 0.03 })],
+    { crouch: true, cancel: ['special'], anim: 'uppercut' }),
+  clk: mv('clk', 'Rasteira Curta', 16, [hit(5, 7, [0.25, 0, 1.25, 0.35], 26, 'low', { hs: 13, bs: 9 })],
+    { crouch: true, cancel: ['clk', 'special'], anim: 'clow' }),
+  chk: mv('chk', 'Rasteira', 32, [hit(9, 12, [0.25, 0, 1.55, 0.35], 60, 'low', { kd: true, launch: 0.07, hs: 30, bs: 12, heavy: true })],
+    { crouch: true, anim: 'sweep' }),
+  jlp: mv('jlp', 'Soco Aéreo', 40, [hit(3, 16, [0.05, 0.55, 0.9, 1.2], 28, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jpunch' }),
+  jhp: mv('jhp', 'Martelo Aéreo', 40, [hit(6, 16, [0.05, 0.1, 1.15, 1.3], 64, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jaxe' }),
+  jlk: mv('jlk', 'Joelhada Aérea', 40, [hit(3, 16, [0.05, 0.3, 0.9, 0.95], 32, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jknee' }),
+  jhk: mv('jhk', 'Chute Voador', 40, [hit(6, 15, [0.15, 0.35, 1.2, 1.0], 66, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jkick' }),
+  grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
+  soco_cruzado: mv('soco_cruzado', 'Soco em Cruz', 38, [hit(8, 16, [0.15, 0.5, 1.45, 1.8], 78, 'mid', { hs: 22, bs: 13, push: 0.12, heavy: true })],
+    { kind: 'special', anim: 'smash', vel: [{ f0: 5, f1: 16, vx: 0.2 }] }),
+  investida_ombro: mv('investida_ombro', 'Investida de Ombro', 42, [hit(9, 20, [0.15, 0.3, 1.45, 1.85], 80, 'mid', { hs: 22, bs: 13, push: 0.14, heavy: true })],
+    { kind: 'special', anim: 'charge', vel: [{ f0: 6, f1: 20, vx: 0.24 }], armor: [4, 20] }),
+  quebra_ossos: mv('quebra_ossos', 'Quebra-Ossos', 42, [], { kind: 'special', anim: 'grab', cmdGrab: { f0: 8, f1: 11, range: 1.4, dmg: 120, slam: true } }),
+  contra_punho: mv('contra_punho', 'Contra-Punho', 42, [], { kind: 'special', anim: 'guard', counterStance: [4, 22], counterMove: 'contra_punho_contra' }),
+  contra_punho_contra: mv('contra_punho_contra', 'Contra-Punho (contra)', 30, [hit(4, 8, [0.0, 0.5, 1.55, 1.9], 100, 'unblockable', { kd: true, launch: 0.12, hs: 30, push: 0.1, heavy: true, hitstop: 12 })],
+    { kind: 'special', anim: 'smash', internal: true }),
+  rajada_punhos: mv('rajada_punhos', 'Rajada de Punhos', 52, [
+    hit(8, 10, [0.1, 0.6, 1.35, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(14, 16, [0.1, 0.6, 1.35, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(20, 22, [0.1, 0.6, 1.4, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(26, 28, [0.1, 0.6, 1.4, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01 }),
+    hit(34, 38, [0.1, 0.5, 1.5, 1.9], 32, 'mid', { hs: 24, bs: 12, push: 0.12, kd: true, launch: 0.08, heavy: true }),
+  ], { kind: 'special', anim: 'flurry', vel: [{ f0: 6, f1: 34, vx: 0.08 }], multi: true }),
+  martelo_brutal: mv('martelo_brutal', 'Martelo Brutal', 46, [hit(16, 22, [0.1, 0, 1.5, 1.2], 90, 'overhead', { kd: true, launch: 0.1, hs: 30, bs: 16, push: 0.1, heavy: true })],
+    { kind: 'special', anim: 'overhead', armor: [4, 18] }),
+  gancho_devastador: mv('gancho_devastador', 'Gancho Devastador', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.7], 78, 'mid', { launch: 0.28, kd: true, hs: 30, bs: 16, heavy: true, push: 0.02 })],
+    { kind: 'special', anim: 'uppercut' }),
+  pisao_carrasco: mv('pisao_carrasco', 'Pisão do Carrasco', 44, [hit(14, 22, [-1.3, 0, 1.5, 0.5], 76, 'low', { kd: true, launch: 0.08, hs: 28, bs: 14, push: 0.1, heavy: true })],
+    { kind: 'special', anim: 'groundSlam', armor: [6, 20] }),
+  tempestade_punhos: mv('tempestade_punhos', 'Tempestade de Punhos', 50, [hit(9, 15, [0.2, 0.3, 2.2, 2.0], 0, 'mid', { effect: 'cinematic', bs: 12, push: 0.1 })],
+    { kind: 'super', anim: 'flurry', invuln: [0, 10],
+      seq: { dur: 155, hits: [{ f: 28, dmg: 50 }, { f: 48, dmg: 50 }, { f: 68, dmg: 50 }, { f: 88, dmg: 40 }, { f: 128, dmg: 140 }] } }),
+  quebra_coluna: mv('quebra_coluna', 'Quebra-Coluna', 54, [hit(12, 18, [0.2, 0.2, 2.2, 2.2], 0, 'mid', { effect: 'cinematic', bs: 14, push: 0.08 })],
+    { kind: 'super', anim: 'grab', invuln: [0, 12],
+      seq: { dur: 165, hits: [{ f: 40, dmg: 70 }, { f: 80, dmg: 70 }, { f: 140, dmg: 190 }] } }),
+};
+magnusMoves.lp.chainName = 'Jabs do Carrasco';
+
+
 const SPECIAL_CMDS = {
   qcfP: { motion: [2, 6], btn: 'P', label: '↓ → + Soco' },
   qcfK: { motion: [2, 6], btn: 'K', label: '↓ → + Chute' },
@@ -1119,7 +1177,44 @@ export const CHARACTERS = {
       close: ['cavalgada', 'investida_cavalo', 'chamada_cavalaria', 'pisoteio_fantasma'], long: ['chama_negra', 'gume_espectral', 'arremesso_cabeca', 'passo_umbral'], antiAir: 'pisoteio_fantasma' },
   },
 
+  magnus: {
+    id: 'magnus', name: 'Magnus', title: 'o Quebra-Ossos', proposalNames: true,
+    bio: 'Humano especialista em combate corporal: socos com superarmadura, contra-ataques, agarrões que quebram o corpo e a fúria do carrasco.',
+    height: 1.9, walkF: 0.048, walkB: 0.04, jumpVX: 0.062,
+    moves: magnusMoves, projectiles: {},
+    specials: [
+      { move: 'soco_cruzado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
+      { move: 'investida_ombro', cmd: SPECIAL_CMDS.qcfK, simple: 'f' },
+      { move: 'quebra_ossos', cmd: SPECIAL_CMDS.qcbP, simple: 'b' },
+      { move: 'contra_punho', cmd: SPECIAL_CMDS.qcbK },
+      { move: 'rajada_punhos', cmd: SPECIAL_CMDS.bfP },
+      { move: 'martelo_brutal', cmd: SPECIAL_CMDS.bfK },
+      { move: 'gancho_devastador', cmd: SPECIAL_CMDS.ddP, simple: 'd' },
+      { move: 'pisao_carrasco', cmd: SPECIAL_CMDS.ddK },
+    ],
+    superMove: 'tempestade_punhos', superMove2: 'quebra_coluna',
+    throwName: 'Suplex do Carrasco', throwDmg: 110,
+    transform: 'Fúria do Carrasco',
+    winPose: 'winMagnus', aura: 0xe8c060, superRange: 2.0, clonePose: 'smash_s',
+    combos: [
+      { name: 'Jabs do Carrasco', seq: ['lp', 'lp2', 'hp'], input: 'J, J, K' },
+      { name: 'Chute e Gancho', seq: ['lk', 'lk2', 'hp'], input: 'U, U, K' },
+      { name: 'Upper e Pisão', seq: ['chp', 'pisao_carrasco'], input: '↓ + K, ↓ ↓ + Chute' },
+      { name: 'Jabs e Cruzado', seq: ['lp', 'lp2', 'hp', 'soco_cruzado'], input: 'J, J, K, ↓ → + Soco' },
+      { name: 'Investida e Quebra', seq: ['investida_ombro', 'quebra_ossos'], input: '↓ → + Chute, ↓ ← + Soco' },
+    ],
+    fatalities: [
+      { id: 'fragmentacao', name: 'Fragmentação', motion: [2, 6, 2], btn: 'hp', range: [0, 2.2], label: '↓ → ↓ + K (perto)', simple: 'n' },
+      { id: 'punho_carrasco', name: 'Punho do Carrasco', motion: [4, 6, 4], btn: 'hk', range: [0, 2.0], label: '← → ← + I (perto)', simple: 'd' },
+      { id: 'jaula_costelas', name: 'Jaula de Costelas', motion: [6, 6, 4], btn: 'lp', range: [2.0, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
+      { id: 'esmagamento_cranio', name: 'Esmagamento de Crânio', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
+    ],
+    ai: { preferred: 1.4, zoning: 0.15, aggression: 0.78, specials: ['soco_cruzado', 'investida_ombro', 'quebra_ossos', 'contra_punho', 'rajada_punhos', 'martelo_brutal', 'gancho_devastador', 'pisao_carrasco'],
+      close: ['quebra_ossos', 'rajada_punhos', 'soco_cruzado', 'contra_punho'], long: ['investida_ombro', 'martelo_brutal', 'pisao_carrasco', 'soco_cruzado'], antiAir: 'gancho_devastador' },
+  },
+
 };
+
 
 
 
@@ -1201,7 +1296,12 @@ export const FAT_META = {
   cavalgada_final: { dur: 320, dist: 2.0 },
   fogueira_negra: { dur: 320, dist: 3.2 },
   corte_limiar: { dur: 310, dist: 1.1 },
+  fragmentacao: { dur: 320, dist: 1.4 },
+  punho_carrasco: { dur: 310, dist: 1.2 },
+  jaula_costelas: { dur: 320, dist: 3.0 },
+  esmagamento_cranio: { dur: 300, dist: 1.0 },
 };
+
 
 
 

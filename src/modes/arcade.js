@@ -72,6 +72,13 @@ export const ENDINGS = {
       'Ele não senta no trono: deita-se sobre ele, como quem guarda uma toca. Enquanto a lua permanecer no céu do Abismo, nenhuma presa escapa da caçada eterna.',
     ],
   },
+  magnus: {
+    title: 'O TRONO É DE CARNE',
+    text: [
+      'Magnus sobe os degraus com os punhos ainda vermelhos e senta-se no trono como quem acaba de ganhar uma briga de rua. Não há magia no seu reinado: só osso, fúria e a certeza de que qualquer deus cai com o gancho certo.',
+      'O Abismo, que já teve anjos, bestas e máquinas, aprende agora o medo mais antigo. Um homem que não precisa de nada além das próprias mãos.',
+    ],
+  },
   dullahan: {
     title: 'A ESTRADA SEM FIM',
     text: [

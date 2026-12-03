@@ -1842,3 +1842,98 @@ Object.assign(SUPERS, {
     cam.setCine(V(mid - Math.sin(f * 0.018) * 3.2 * dir, 1.7 + f * 0.003, 3.9), V(dx, 1.3, 0), 3);
   },
 });
+
+Object.assign(FATALITIES, {
+  // ---------------- MAGNUS: Fragmentação — quebra o corpo peça por peça
+  fragmentacao(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xe8c060;
+    pose(att, f < 30 ? 'smash_w' : f < 230 ? 'smash_s' : 'winMagnus', { speed: 10 });
+    const hits = [40, 70, 100, 140];
+    pose(def, f < 210 ? (hits.some((h) => f >= h && f < h + 8) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 210 ? 0.25 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      blood.burst(dx, 1.1 + (i % 2) * 0.3, 0, i % 2 ? dir : -dir, 36, 1.0);
+      audio.play('hit', { heavy: true }); cam.shake(0.22);
+      if (i === 3 && def.model.rig.shA) vfx.detach(def.model.rig.shA, V(0.04, 0.05, 0.03), V(0.12, 0.08, 0.1));
+    }));
+    ctx.once('boom', 210, () => { blood.spark(dx, 1.2, 0, 130, GOLD, 2.0); blood.burst(dx, 1.2, 0, dir, 110, 1.6); audio.play('gore'); cam.shake(0.6); ctx.hud.flash(); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid + Math.sin(f * 0.03) * 2.6 * dir, 1.3, 3.2), V(dx, 1.15, 0), 3.2);
+  },
+  // ---------------- MAGNUS: Punho do Carrasco — um único soco atravessa o peito
+  punho_carrasco(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xe8c060;
+    pose(att, f < 80 ? 'smash_w' : f < 200 ? 'smash_s' : 'winMagnus', { speed: f < 80 ? 4 : 36 });
+    pose(def, f < 110 ? 'dizzy' : f < 200 ? 'hitHigh' : 'tumble', { speed: 16, lift: f >= 200 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    ctx.once('blow', 100, () => {
+      blood.burst(dx, 1.2, 0, dir, 100, 1.6); blood.spark(dx, 1.2, 0, 90, GOLD, 1.8);
+      audio.play('gore'); audio.play('hit', { heavy: true }); cam.shake(0.6); ctx.hud.flash();
+    });
+    ctx.once('pool', 200, () => { blood.pool(dx, 0.2, 1.2); audio.play('land', { heavy: true }); });
+    cam.setCine(f < 90 ? V(ax - dir * 1.3, 1.4, 2.8) : V(mid, 1.3, 3.3), V(dx, 1.2, 0), 3);
+  },
+  // ---------------- MAGNUS: Jaula de Costelas (proposta) — as costelas viram grade
+  jaula_costelas(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xe8c060;
+    pose(att, f < 30 ? 'grab_s' : f < 230 ? 'smash_s' : 'winMagnus', { speed: 8 });
+    pose(def, f < 80 ? 'dizzy' : f < 230 ? 'writhe' : 'tumble', { speed: 14, lift: f >= 230 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.8); });
+    ctx.once('grab', 40, () => { audio.play('hit', { heavy: true }); cam.shake(0.2); });
+    ctx.once('ribs', 110, () => { blood.burst(dx, 1.3, 0, dir, 70, 1.2); audio.play('gore'); cam.shake(0.4); ctx.hud.flash(); });
+    ctx.once('boom', 230, () => { blood.spark(dx, 1.2, 0, 140, GOLD, 2.1); blood.burst(dx, 1.2, 0, dir, 110, 1.6); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); blood.pool(dx, 0.2, 1.25); });
+    cam.setCine(V(mid + Math.sin(f * 0.02) * 2.8 * dir, 1.4, 3.4), V(dx, 1.2, 0), 3);
+  },
+  // ---------------- MAGNUS: Esmagamento de Crânio (proposta)
+  esmagamento_cranio(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xe8c060;
+    pose(att, f < 40 ? 'grab_s' : f < 120 ? 'overhead_w' : f < 200 ? 'overhead_s' : 'winMagnus', { speed: 8 });
+    pose(def, f < 50 ? 'dizzy' : f < 200 ? 'kneel' : 'tumble', { speed: 14 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    ctx.once('grab', 36, () => { audio.play('hit', { heavy: true }); cam.shake(0.2); });
+    ctx.once('crush', 130, () => {
+      blood.burst(dx, 1.5, 0, dir, 100, 1.5); blood.spark(dx, 1.5, 0, 90, GOLD, 1.8);
+      if (def.model.rig.head) vfx.detach(def.model.rig.head, V(0, -0.04, 0.02), V(0.05, 0.02, 0.08));
+      audio.play('gore'); cam.shake(0.6); ctx.hud.flash();
+    });
+    ctx.once('pool', 200, () => { blood.pool(dx, 0.2, 1.3); audio.play('land', { heavy: true }); });
+    cam.setCine(f < 110 ? V(mid + dir * 0.5, 1.2, 2.8) : V(dx + dir * 1.2, 0.8, 2.4), V(dx, f < 130 ? 1.2 : 0.7, 0), 3);
+  },
+});
+Object.assign(SUPERS, {
+  // ---------------- MAGNUS: Tempestade de Punhos (proposta)
+  tempestade_punhos(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xe8c060;
+    const hits = [28, 48, 68, 88];
+    pose(att, f < 20 ? 'flurry_w' : f < 120 ? 'flurry_s' : 'smash_s', { speed: 16 });
+    pose(def, f < 128 ? (hits.some((h) => f >= h && f < h + 6) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 128 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.4); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      blood.burst(dx, 1.15, 0, i % 2 ? dir : -dir, 26, 0.9); audio.play('hit', { heavy: true }); cam.shake(0.16);
+    }));
+    ctx.once('boom', 128, () => { blood.burst(dx, 1.2, 0, dir, 110, 1.6); blood.spark(dx, 1.2, 0, 80, GOLD, 1.6); audio.play('gore'); cam.shake(0.55); ctx.hud.flash(); blood.pool(dx, 0.2, 1.0); });
+    cam.setCine(V(mid + Math.sin(f * 0.07) * 2.6 * dir, 1.3, 3.1), V(dx, 1.15, 0), 3.5);
+  },
+  // ---------------- MAGNUS: Quebra-Coluna (proposta)
+  quebra_coluna(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xe8c060;
+    pose(att, f < 30 ? 'grab_s' : f < 140 ? 'overhead_s' : 'winMagnus', { speed: 8 });
+    const hits = [40, 80];
+    pose(def, f < 140 ? (hits.some((h) => f >= h && f < h + 10) ? 'hitHigh' : 'thrown') : 'tumble', { speed: 16, lift: f >= 40 && f < 140 ? 0.5 : (f >= 140 ? 0.3 : 0) });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.6); });
+    hits.forEach((h, i) => ctx.once('w' + i, h, () => { blood.spark(dx, 1.2, 0, 50, GOLD, 1.3); blood.burst(dx, 1.2, 0, dir, 40, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.3); }));
+    ctx.once('boom', 140, () => { blood.spark(dx, 1.0, 0, 140, GOLD, 2.1); blood.burst(dx, 0.8, 0, dir, 120, 1.7); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.02) * 2.8 * dir, 1.5, 3.5), V(dx, 1.2, 0), 3);
+  },
+});

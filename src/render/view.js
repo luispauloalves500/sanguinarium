@@ -397,6 +397,11 @@ export class GameView {
       if (id === 'chamada_cavalaria' && mf === 16) { this.cam.shake(0.4); this.blood.spark(f.x + f.facing * 0.6, 0.1, 0.2, 26, 0x8060ff, 1.5); this.audio.play('land', { heavy: true }); }
       if ((id === 'passo_umbral' || id === 'passo_umbral_ex') && mf < 18 && mf % 2 === 0) this.blood.aura(f.x - f.facing * 0.3, 1.1, 0, 2, 0x8060ff, 0.5, 0);
       if (id === 'chama_negra' && mf >= 8 && mf <= 16) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y, h.z, 2, 0x8060ff, 0.25, 0.02); }
+      // Magnus (v0.6)
+      if ((id === 'soco_cruzado' || id === 'rajada_punhos' || id === 'gancho_devastador' || id === 'investida_ombro') && f.move.hits && f.move.hits.some((h) => mf >= h.f0 - 1 && mf <= h.f1 + 1) && mf % 2 === 0) { const tp = tip(); this.blood.aura(tp.x, tp.y, tp.z, 2, 0xe8c060, 0.14, 0); }
+      if ((id === 'martelo_brutal' || id === 'pisao_carrasco') && f.move.hits && f.move.hits.some((h) => mf === h.f0)) { this.cam.shake(0.3); this.blood.spark(f.x + f.facing * 0.5, 0.1, 0.2, 18, 0xe8c060, 1.2); this.audio.play('land', { heavy: true }); }
+      if (id === 'quebra_ossos' && mf >= 6 && mf <= 16) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y, h.z, 2, 0xe8c060, 0.2, 0); }
+      if (id === 'contra_punho' && mf >= 4 && mf <= 22 && mf % 3 === 0) this.blood.aura(f.x, 1.2, 0, 1, 0xffc040, 0.7, 0);
     }
     if (f.move && (f.move.id === 'julgamento' || f.move.id === 'ruptura') && f.mf === (f.move.id === 'julgamento' ? 21 : 18)) { this.cam.shake(0.25); this.blood.spark(f.x + f.facing * 1.4, 0.1, 0.2, 20, 0xff9040, 1.5); this.audio.play('land', { heavy: true }); }
   }

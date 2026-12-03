@@ -9,7 +9,7 @@ const QCF = (b) => [D, D | R, R | b], QCB = (b) => [D, D | L, L | b], DD = (b) =
 function ready(p1, p2) { const m = new Match({ p1, p2 }); while (m.phase !== 'fight') m.step([0, 0]); return m; }
 function input(m, list, n, p2 = () => 0) { for (let i = 0; i < n; i++) m.step([list[i] ?? 0, p2(i)]); }
 
-const NEW = ['azrael', 'seraphis', 'dullahan'];
+const NEW = ['azrael', 'seraphis', 'dullahan', 'magnus'];
 
 test('v0.6: novos lutadores com 8 especiais, EX, 2 supers, transformação, 4 fatalidades, IA e final do arcade', async () => {
   const { ENDINGS, buildLadder } = await import('../src/modes/arcade.js');
@@ -193,4 +193,54 @@ test('Dullahan: Investida tem superarmadura; Cavalgada é multi-golpe; Chamado �
   const x0 = m4.fighters[0].x;
   input(m4, DD(BTN.lk), 30);
   assert.ok(Math.abs(m4.fighters[0].x - x0) > 0.8, `passo deveria teleportar (x0=${x0} x=${m4.fighters[0].x})`);
+});
+
+
+test('Magnus: Soco em Cruz e Investida de Ombro acertam; Quebra-Ossos é agarrão; Rajada é multi-golpe', () => {
+  const m = ready('magnus', 'varkhan'); place(m, -1.3, 1.0);
+  input(m, QCF(BTN.lp), 40);
+  assert.ok(m.fighters[1].hp < 1000, `cruzado deveria acertar hp=${m.fighters[1].hp}`);
+
+  const m2 = ready('magnus', 'varkhan'); place(m2, -1.4, 1.0);
+  let used = false;
+  for (let i = 0; i < 50; i++) {
+    m2.step([QCF(BTN.lk)[i] ?? 0, 0]);
+    if (m2.fighters[0].move && m2.fighters[0].move.id === 'investida_ombro') used = true;
+  }
+  assert.ok(used && CHARACTERS.magnus.moves.investida_ombro.armor, 'investida com superarmadura');
+  assert.ok(m2.fighters[1].hp < 1000, 'investida deveria acertar');
+
+  const m3 = ready('magnus', 'varkhan'); place(m3, -0.6, 0.6);
+  let grab = false;
+  for (let i = 0; i < 50; i++) {
+    m3.step([QCB(BTN.lp)[i] ?? 0, 0]);
+    if (m3.fighters[0].move && m3.fighters[0].move.id === 'quebra_ossos') grab = true;
+  }
+  assert.ok(grab, 'quebra-ossos não saiu');
+  assert.ok(m3.fighters[1].hp < 1000, `quebra deveria acertar hp=${m3.fighters[1].hp}`);
+
+  const m4 = ready('magnus', 'varkhan'); place(m4, -1.1, 1.1);
+  input(m4, BF(BTN.lp), 55);
+  const hits = m4.events.filter((e) => e.type === 'hit').length;
+  assert.ok(hits >= 4, `rajada deveria dar vários golpes (hits=${hits})`);
+});
+
+test('Magnus: Contra-Punho contra-ataca; Martelo é por cima; Pisão é baixo; Gancho lança', () => {
+  const cm = CHARACTERS.magnus.moves;
+  assert.ok(cm.contra_punho.counterStance && cm.contra_punho_contra, 'contra-punho deve ter postura e golpe de resposta');
+
+  const m2 = ready('magnus', 'varkhan'); place(m2, -1.0, 0.8);
+  input(m2, BF(BTN.lk), 50);
+  assert.ok(m2.fighters[1].hp < 1000, 'martelo deveria acertar');
+  assert.equal(CHARACTERS.magnus.moves.martelo_brutal.hits[0].level, 'overhead');
+
+  const m3 = ready('magnus', 'varkhan'); place(m3, -0.8, 0.8);
+  input(m3, DD(BTN.lk), 50);
+  assert.ok(m3.fighters[1].hp < 1000, 'pisão deveria acertar');
+  assert.equal(CHARACTERS.magnus.moves.pisao_carrasco.hits[0].level, 'low');
+
+  const m4 = ready('magnus', 'varkhan'); place(m4, -0.5, 0.5);
+  input(m4, DD(BTN.lp), 40);
+  assert.ok(m4.fighters[1].hp < 1000, 'gancho deveria acertar');
+  assert.ok(CHARACTERS.magnus.moves.gancho_devastador.hits[0].launch > 0, 'gancho deveria lançar');
 });

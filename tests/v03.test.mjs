@@ -7,7 +7,7 @@ import { CpuController } from '../src/ai/cpu.js';
 import * as C from '../src/core/constants.js';
 
 const R = BTN.right, L = BTN.left, D = BTN.down;
-const IDS = ['varkhan', 'lilith', 'kazuro', 'brakkor', 'nymera', 'pestilus', 'rx99', 'fenrakk', 'azrael', 'seraphis', 'dullahan'];
+const IDS = ['varkhan', 'lilith', 'kazuro', 'brakkor', 'nymera', 'pestilus', 'rx99', 'fenrakk', 'azrael', 'seraphis', 'dullahan', 'magnus'];
 function ready(p1, p2) { const m = new Match({ p1, p2 }); while (m.phase !== 'fight') m.step([0, 0]); return m; }
 const QCF = (b) => [D, D | R, R | b], QCB = (b) => [D, D | L, L | b], DD = (b) => [D, 0, D | b], BF = (b) => [L, R | b];
 function input(m, who, list, n) { for (let i = 0; i < n; i++) m.step(who === 0 ? [list[i] ?? 0, 0] : [0, list[i] ?? 0]); }
