@@ -29,13 +29,13 @@ export async function waitFor(page, fn, arg, timeout = 120000) {
 }
 // leva a partida direto à janela de finalização (atalho de depuração) com P1 vencedor
 export async function toFinish(page, p1, p2, arena) {
-  await page.evaluate(([p1, p2, arena]) => { SANG.start({ p1, p2, arena, mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; }, [p1, p2, arena]);
-  await waitFor(page, () => SANG.match.phase === 'fight');
+  await page.evaluate(async ([p1, p2, arena]) => { await SANG.start({ p1, p2, arena, mode: 'cpu', difficulty: 0 }); SANG.app.ctrl[1] = null; }, [p1, p2, arena]);
+  await waitFor(page, () => SANG.match && SANG.match.phase === 'fight');
   await page.evaluate(() => {
     const m = SANG.match; m.fighters[0].wins = 1; m.fighters[1].hp = 5; m.fighters[0].x = 0; m.fighters[1].x = 0.95;
     let t0 = m.frame; SANG.app.script[0] = (f) => (f === t0 + 1 ? 32 : 0); // K
   });
-  await waitFor(page, () => SANG.match.phase === 'finish');
+  await waitFor(page, () => SANG.match && SANG.match.phase === 'finish');
   await page.evaluate(() => { delete SANG.app.script[0]; });
 }
 export const B = { up: 1, down: 2, left: 4, right: 8, lp: 16, hp: 32, lk: 64, hk: 128, block: 256, grab: 512, dodge: 1024, special: 2048 };
