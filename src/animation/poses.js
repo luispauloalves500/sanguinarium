@@ -12,8 +12,9 @@ const AIR = { lAx: -1.2, kA: 1.9, lBx: -0.7, kB: 2.0, spx: 0.2 };
 
 export const POSES = {
   stance: P({}),
-  walkA: P({ lAx: -0.7, kA: 0.35, lBx: 0.45, kB: 0.6 }),
-  walkB: P({ lAx: 0.1, kA: 0.7, lBx: -0.25, kB: 0.25 }),
+  walkA: P({ lAx: -0.88, kA: 0.62, lBx: 0.58, kB: 0.72, aAx: -0.65, eA: -1.35, aBx: -1.28, eB: -1.65, spy: 0.14, spx: 0.1, py: 0.035, nx: -0.04 }),
+  walkB: P({ lAx: 0.22, kA: 0.88, lBx: -0.62, kB: 0.38, aAx: -1.32, eA: -1.7, aBx: -0.62, eB: -1.25, spy: -0.14, spx: 0.12, py: 0.0, nx: 0.02 }),
+  walkPass: P({ lAx: -0.2, kA: 0.95, lBx: 0.15, kB: 0.7, aAx: -0.95, eA: -1.5, aBx: -0.95, eB: -1.45, spy: 0, spx: 0.18, py: 0.055, nx: 0 }),
   crouch: P(CROUCH),
   crouchBlock: P({ ...CROUCH, aAx: -1.3, eA: -2.4, aBx: -1.2, eB: -2.4, nx: 0.2 }),
   block: P({ aAx: -1.35, eA: -2.45, aBx: -1.25, eB: -2.45, nx: 0.3, spx: 0.22 }),
@@ -55,6 +56,8 @@ export const POSES = {
   // reações
   hitHigh: P({ spx: -0.5, nx: -0.55, aAx: -0.3, aBx: -0.2, eA: -0.6, eB: -0.5, aAz: 0.4, aBz: -0.4, lAx: -0.2, lBx: 0.5, kB: 0.6 }),
   hitLow: P({ spx: 0.65, nx: 0.35, aAx: -0.6, aBx: -0.7, eA: -1.2, eB: -1.2, lAx: -0.3, kA: 0.8, lBx: 0.4, kB: 0.7 }),
+  hitHeavy: P({ spx: -0.75, nx: -0.7, spy: 0.25, aAx: -0.15, aBx: -0.1, eA: -0.35, eB: -0.3, aAz: 0.7, aBz: -0.7, lAx: -0.15, kA: 0.7, lBx: 0.7, kB: 0.85, py: -0.04 }),
+  hitLaunch: P({ spx: -0.85, nx: -0.8, aAx: -2.6, aBx: -2.4, aAz: 0.7, aBz: -0.7, eA: -0.2, eB: -0.2, lAx: -0.9, kA: 1.3, lBx: 0.15, kB: 0.5, py: 0.08 }),
   tumble: P({ spx: -0.6, nx: -0.4, aAx: -2.4, aBx: -2.2, aAz: 0.6, aBz: -0.6, eA: -0.3, eB: -0.3, lAx: -0.9, kA: 0.9, lBx: -0.2, kB: 0.6 }),
   lying: P({ spx: 0, nx: 0, aAx: -2.9, aBx: -0.2, aAz: 0.5, aBz: -0.6, eA: -0.2, eB: -0.3, lAx: -0.15, kA: 0.25, lBx: 0.1, kB: 0.1 }),
   dizzy: P({ spx: 0.25, nx: 0.55, aAx: -0.12, aBx: -0.15, aAz: 0.12, aBz: -0.12, eA: -0.3, eB: -0.3, lAx: -0.12, kA: 0.3, lBx: 0.1, kB: 0.25 }),
@@ -108,4 +111,20 @@ export function pose(name) {
   const p = POSES[name];
   if (!p) throw new Error('Pose inexistente: ' + name);
   return p;
+}
+
+// Curvas de easing (somente visual). t em [0,1].
+export const clamp01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
+export const easeInCubic = (t) => { t = clamp01(t); return t * t * t; };
+export const easeOutCubic = (t) => { t = clamp01(t); const u = 1 - t; return 1 - u * u * u; };
+export const easeInOutCubic = (t) => { t = clamp01(t); return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2; };
+export const easeInBack = (t, s = 1.15) => { t = clamp01(t); return (s + 1) * t * t * t - s * t * t; };
+export const easeOutBack = (t, s = 1.35) => { t = clamp01(t); const u = t - 1; return 1 + (s + 1) * u * u * u + s * u * u; };
+export const smoother = (t) => { t = clamp01(t); return t * t * t * (t * (t * 6 - 15) + 10); };
+
+// Extrapola a pose de golpe além do ponto de impacto (follow-through / overshoot).
+export function overshootPose(wind, strike, amt = 0.28, out = null) {
+  const o = out || {};
+  for (const k of POSE_KEYS) o[k] = strike[k] + (strike[k] - wind[k]) * amt;
+  return o;
 }
