@@ -23,7 +23,7 @@ export function createFighter(idx, charId) {
     hitstun: 0, blockstun: 0, frozen: 0, kdTimer: 0, invuln: 0, hidden: false,
     crouching: false, blocking: false, airborne: false, airUsed: false, jumpDir: 0,
     juggle: 0, juggleProt: false, comboHits: 0, comboDmg: 0, lastBlockEdge: -99,
-    regenUses: C.REGEN_USES, healAcc: 0, poison: 0, poisonBy: -1, frozenIce: false, used: -1, inp: new InputBuffer(), stats: { hits: 0, maxCombo: 0, dmg: 0, blocks: 0, specials: 0 },
+    regenUses: C.REGEN_USES, healAcc: 0, poison: 0, poisonBy: -1, frozenIce: false, shocked: false, used: -1, inp: new InputBuffer(), stats: { hits: 0, maxCombo: 0, dmg: 0, blocks: 0, specials: 0 },
   };
 }
 
@@ -51,7 +51,7 @@ export class Match {
         y: 0, vx: 0, vy: 0, pushV: 0, hp: C.MAX_HP, fury: 0, furyActive: 0, state: 'idle', sf: 0, move: null, mf: 0,
         hitstun: 0, blockstun: 0, frozen: 0, kdTimer: 0, invuln: 0, hidden: false, crouching: false, blocking: false,
         airborne: false, airUsed: false, juggle: 0, juggleProt: false, comboHits: 0, comboDmg: 0, regenUses: C.REGEN_USES, healAcc: 0,
-        poison: 0, poisonBy: -1, frozenIce: false, swing: null,
+        poison: 0, poisonBy: -1, frozenIce: false, shocked: false, swing: null,
       });
       f.inp.reset(); f.used = -1;
     }
@@ -354,7 +354,7 @@ export class Match {
     const ex = f.ex ? t.ex || {} : {};
     const fury = f.furyActive ? 1.15 : 1;
     const x = s.atTarget ? o.x : s.at != null ? f.x + f.facing * s.at : f.x + f.facing * 0.8;
-    const hitData = { ...t.hit, dmg: Math.round((ex.dmg ?? t.hit.dmg)), freeze: ex.freeze ?? t.hit.freeze, effect: ex.effect ?? t.hit.effect, poison: ex.poison ?? t.hit.poison, ice: ex.ice ?? t.hit.ice };
+    const hitData = { ...t.hit, dmg: Math.round((ex.dmg ?? t.hit.dmg)), freeze: ex.freeze ?? t.hit.freeze, effect: ex.effect ?? t.hit.effect, poison: ex.poison ?? t.hit.poison, ice: ex.ice ?? t.hit.ice, shock: ex.shock ?? t.hit.shock };
     // v0.4: armadilhas com limite de instâncias ativas por dono (a mais antiga some)
     if (t.maxActive) {
       const mine = this.projectiles.filter((q) => q.alive && q.owner === f.idx && q.kind === s.proj);
@@ -366,7 +366,7 @@ export class Match {
       id: (this.projId = (this.projId || 0) + 1), owner: f.idx, kind: s.proj, fx: t.fx, x, y: t.y + (t.ground ? 0 : 0),
       vx: (ex.vx ?? t.vx) * f.facing * fury, vy: t.vy || 0, box, life: t.life, delay: t.delay || 0, facing: f.facing,
       clash: t.clash, hit: hitData, ex: f.ex, alive: true, age: 0,
-      grav: t.grav || 0, burst: t.burst || null, linger: !!t.linger, tick: t.tick || 0, cd: 0,
+      grav: t.grav || 0, burst: t.burst || null, linger: !!t.linger, tick: t.tick || 0, cd: 0, home: !!t.home,
     };
     this.projectiles.push(p);
     this.emit({ type: 'proj', who: f.idx, kind: s.proj, x: p.x, y: p.y, ex: f.ex });
@@ -496,6 +496,12 @@ export class Match {
       if (!p.alive) continue;
       p.age++;
       if (p.delay > 0) { p.delay--; continue; }
+      if (p.home && p.delay <= 0) {
+        const tgt = this.fighters[1 - p.owner];
+        const ty = (tgt.y || 0) + 1.15;
+        p.vy += Math.sign(ty - p.y) * 0.005;
+        p.vy = Math.max(-0.07, Math.min(0.07, p.vy));
+      }
       p.x += p.vx; p.y += p.vy;
       if (p.cd > 0) p.cd--;
       if (p.grav) {
@@ -632,6 +638,7 @@ export class Match {
     def.hp = Math.max(0, def.hp - dmg);
     if (this.opts.training && def.hp <= 0) def.hp = 1;
     if (h.poison) { def.poison = Math.max(def.poison || 0, h.poison); def.poisonBy = att.idx; }
+    if (h.heal) { att.hp = Math.min(C.MAX_HP, att.hp + h.heal); this.emit({ type: 'heal', who: att.idx, amount: h.heal }); }
     def.comboHits++; def.comboDmg += dmg;
     att.stats.hits++; att.stats.dmg += dmg; att.stats.maxCombo = Math.max(att.stats.maxCombo, def.comboHits);
     const wasAir = def.airborne || def.state === 'juggle';
@@ -643,7 +650,7 @@ export class Match {
       def.juggle++;
       if (def.juggle >= C.JUGGLE_MAX) def.juggleProt = true;
     } else if (h.effect === 'freeze') {
-      def.state = 'frozen'; def.frozen = h.freeze || 70; def.sf = 0; def.vx = 0; def.frozenIce = !!h.ice;
+      def.state = 'frozen'; def.frozen = h.freeze || 70; def.sf = 0; def.vx = 0; def.frozenIce = !!h.ice; def.shocked = !!h.shock;
       this.emit({ type: 'freeze', who: def.idx, frames: def.frozen });
     } else {
       def.state = 'hitstun'; def.sf = 0; def.vx = 0;

@@ -1254,3 +1254,280 @@ Object.assign(SUPERS, {
     cam.setCine(V(mid - Math.sin(f * 0.02) * 3.4 * dir, 1.5 + f * 0.004, 3.8), V(dx, 1.3, 0), 3);
   },
 });
+
+// ================= v0.5 — RX-99 (máquina) e FENRAKK (besta lunar)
+const PLASMA = 0x40c8ff, MOON = 0xd8b0ff;
+function laserBeam(vfx, from, to, life = 0.6, color = 0x40e0ff, r = 0.09) {
+  const len = Math.max(0.2, from.distanceTo(to));
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.55, len, 10), mat);
+  m.position.copy(from).lerp(to, 0.5); m.lookAt(to); m.rotateX(Math.PI / 2);
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r * 0.2, len, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
+  core.rotation.copy(m.rotation); core.position.copy(m.position);
+  const g = new THREE.Group(); g.add(m); g.add(core);
+  vfx.add(g, life, (o, age) => { const k = 1 + Math.sin(age * 40) * 0.12; o.scale.set(k, 1, k); if (age > life - 0.15) o.traverse((c) => { if (c.material && c.material.opacity != null) c.material.opacity *= 0.85; }); });
+  return g;
+}
+function missileProp(vfx, from, to, life = 0.45) {
+  const g = new THREE.Group();
+  const st = new THREE.MeshStandardMaterial({ color: 0x4a525a, metalness: 0.85, roughness: 0.3, emissive: 0x103040, emissiveIntensity: 0.8 });
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.4, 8), st); g.add(body);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 8), st); tip.position.y = 0.26; g.add(tip);
+  g.position.copy(from); g.lookAt(to); g.rotateX(Math.PI / 2);
+  vfx.add(g, life, (o, age) => { o.position.lerpVectors(from, to, Math.min(1, age / Math.max(0.12, life - 0.05))); o.lookAt(to); o.rotateX(Math.PI / 2); });
+  return g;
+}
+function arcBolt(vfx, x, y, z, life = 0.25) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xa0e8ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+  const g = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5 + Math.random() * 0.5, 4), mat);
+    c.position.set((Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.6, (Math.random() - 0.5) * 0.3);
+    c.rotation.set(Math.random(), Math.random(), Math.random());
+    g.add(c);
+  }
+  g.position.set(x, y, z);
+  vfx.add(g, life, (o, age) => { o.rotation.y += 0.4; o.scale.setScalar(1 + age * 2); });
+}
+function bloodMoon(vfx, x, y, z, life = 4) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xff3040, fog: false });
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1.7, 20, 16), mat);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowSprite('#ff2030'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0.7 }));
+  s.scale.set(6, 6, 1); m.add(s);
+  m.position.set(x, y, z); m.scale.setScalar(0.2);
+  vfx.add(m, life, (o, age) => { o.scale.setScalar(Math.min(1, age * 2)); o.rotation.y += 0.01; });
+  return m;
+}
+
+Object.assign(FATALITIES, {
+  // ---------------- RX-99: Desmontagem Total (GDD) — desmonta o oponente peça por peça
+  desmontagem_total(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 40 ? 'grab_s' : f < 80 ? 'smash_w' : f < 220 ? 'smash_s' : 'winRx99', { speed: 7 });
+    pose(def, f < 70 ? 'hitHigh' : f < 140 ? 'writhe' : 'kneel', { speed: 10, tilt: f > 70 && f < 220 ? Math.sin(f * 0.4) * 0.08 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.view.darken(2.4); cam.shake(0.15); });
+    ctx.once('grab', 28, () => { audio.play('hit', { heavy: true }); blood.burst(dx, 1.3, 0, dir, 20, 0.6); cam.shake(0.25); });
+    ctx.once('armA', 70, () => { const r = def.model.rig; goreCap(r.chest, [r.dims.shoulder, r.dims.torso * 0.42, 0], 0.07, glowRed()); vfx.detach(r.shA, V(-dir * 0.04, 0.08, 0.04), V(0.12, 0.14, 0.18), { restY: 0.08, bounce: 0.25 }); const p = worldPos(r.shA); blood.burst(p.x, p.y, p.z, -dir, 70, 1.2); audio.play('gore'); audio.play('hit', { heavy: true }); cam.shake(0.35); });
+    ctx.once('armB', 110, () => { const r = def.model.rig; goreCap(r.chest, [-r.dims.shoulder, r.dims.torso * 0.42, 0], 0.07, glowRed()); vfx.detach(r.shB, V(-dir * 0.04, 0.08, -0.04), V(0.16, 0.1, 0.12), { restY: 0.08, bounce: 0.25 }); const p = worldPos(r.shB); blood.burst(p.x, p.y, p.z, dir, 70, 1.2); audio.play('gore'); cam.shake(0.35); });
+    ctx.once('head', 165, () => {
+      const neck = def.model.rig.neck; const wp = worldPos(neck);
+      goreCap(neck, [0, -0.02, 0], 0.085, glowRed()); goreCap(def.model.rig.chest, [0, def.model.rig.dims.torso * 0.55 + 0.01, 0], 0.11, glowRed());
+      ctx.state.head = vfx.detach(neck, V(dir * 0.03, 0.14, 0.01), V(0.18, 0.08, 0.12), { restY: 0.16, bounce: 0.3, trail: (p, age, rest) => { if (!rest && Math.random() < 0.8) blood.drip(p.x, p.y, p.z); } });
+      blood.burst(wp.x, wp.y, wp.z, dir, 120, 1.5); audio.play('gore'); audio.play('hit', { heavy: true, slash: true }); cam.shake(0.5); ctx.hud.flash(0.25);
+    });
+    if (f > 165 && f < 250 && ctx.state.head) { const hp = ctx.state.head.obj.position; if (f < 210) cam.setCine(V(hp.x + dir * 1.2, Math.max(0.7, hp.y + 0.5), 2.0), V(hp.x, Math.max(0.3, hp.y * 0.8), 0), 3.5); }
+    if (f > 70 && f < 250 && f % 3 === 0) { const p = worldPos(def.model.rig.chest); blood.drip(p.x, p.y, p.z); }
+    ctx.once('pool', 230, () => { blood.pool(dx, 0.15, 1.6); audio.play('land', { heavy: true }); });
+    if (f < 70) cam.setCine(V(mid + dir * 0.3, 1.3, 2.6), V(dx, 1.2, 0), 3);
+    else if (f < 165) cam.setCine(V(dx + dir * 1.4, 1.1, 2.2), V(dx, 1.15, 0), 2.8);
+    else if (f >= 230) cam.setCine(V(ax - dir * 0.8, 1.7, 3.4), V(ax, 1.5, 0), 2);
+  },
+  // ---------------- RX-99: Incineração (GDD) — o núcleo dispara um raio devastador
+  incineracao(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio, state } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 50 ? 'castUp_w' : f < 90 ? 'cast_s' : f < 230 ? 'castUp_s' : 'winRx99', { speed: 6 });
+    pose(def, f < 100 ? 'dizzy' : f < 130 ? 'hitHigh' : f < 200 ? 'writhe' : 'tumble', { speed: 12, lift: f >= 200 ? 0.2 : 0, tilt: f > 130 && f < 200 ? Math.sin(f * 0.5) * 0.1 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.2); ctx.view.darken(2.6); });
+    if (f > 20 && f < 90 && f % 2 === 0) { const p = worldPos(att.model.rig.chest); blood.aura(p.x, p.y + 0.1, p.z, 3, PLASMA, 0.4, 0.01); }
+    ctx.once('charge', 40, () => { audio.play('super'); ctx.view.flash(0x40c8ff, 20, 0.8, ax, 1.5, 1); cam.shake(0.2); });
+    ctx.once('beam', 90, () => {
+      const from = worldPos(att.model.rig.chest); from.y += 0.1;
+      const to = V(dx, 1.2, 0);
+      laserBeam(vfx, from, to, 1.6, 0x40e0ff, 0.16);
+      audio.play('explosion'); ctx.hud.flash(0.4); cam.shake(0.55); ctx.view.flash(0x80e8ff, 60, 1.2, mid, 1.3, 1);
+    });
+    ctx.once('hit', 100, () => { blood.spark(dx, 1.2, 0, 80, PLASMA, 1.8); blood.burst(dx, 1.2, 0, dir, 40, 1.0); audio.play('gore'); tintModel(def.model, 0x1a1a22, 0.6, 0x2080c0, 0.8); });
+    if (f > 100 && f < 200 && f % 2 === 0) blood.aura(dx + (Math.random() - 0.5) * 0.6, 0.3 + Math.random() * 1.8, 0, 2, 0xff6010, 0.4, 0.03);
+    ctx.once('drop', 200, () => { blood.burst(dx, 1.1, 0, dir, 90, 1.4); blood.pool(dx, 0.15, 1.4); audio.play('explosion'); cam.shake(0.4); tintModel(def.model, 0x0a0a0c, 0.85, 0x201008, 0.3); });
+    if (f < 90) cam.setCine(V(ax - dir * 1.4, 1.5, 2.8), V(ax, 1.4, 0), 3);
+    else if (f < 200) cam.setCine(V(mid + dir * 0.2, 1.6, 4.2), V(mid, 1.3, 0), 3);
+    else cam.setCine(V(ax - dir * 0.6, 1.7, 3.4), V((ax + dx) / 2, 1.2, 0), 2);
+  },
+  // ---------------- RX-99: Sucata Humana (proposta) — compressão hidráulica até virar um cubo
+  sucata_humana(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio, state } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 40 ? 'grab_s' : f < 180 ? 'smash_s' : 'winRx99', { speed: 7 });
+    const crush = Math.min(1, Math.max(0, (f - 50) / 120));
+    pose(def, f < 50 ? 'hitHigh' : f < 180 ? 'kneel' : 'tumble', { speed: 8, lift: f >= 180 ? 0.15 : 0, tilt: crush * 0.4 });
+    if (f > 50 && f < 180) { def.model.root.scale.set(1 + crush * 0.15, Math.max(0.15, 1 - crush * 0.85), 1 + crush * 0.2); }
+    if (f >= 180 && !state.resetS) { def.model.root.scale.set(1, 1, 1); state.resetS = true; }
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.view.darken(2.2); });
+    ctx.once('grab', 24, () => { audio.play('hit', { heavy: true }); cam.shake(0.2); });
+    [70, 100, 130, 160].forEach((h, i) => ctx.once('c' + i, h, () => { audio.play('hit', { heavy: true }); blood.burst(dx, 0.8 - i * 0.1, 0, dir, 30 + i * 10, 0.8); cam.shake(0.25 + i * 0.05); blood.spark(dx, 0.6, 0, 20, 0xff4030, 0.8); }));
+    ctx.once('flat', 180, () => { blood.burst(dx, 0.4, 0, dir, 80, 1.2); blood.pool(dx, 0.1, 1.3); audio.play('gore'); audio.play('explosion'); cam.shake(0.5); ctx.hud.flash(0.25); });
+    if (f < 180) cam.setCine(V(mid + dir * 0.4, 0.7 + (1 - crush) * 0.6, 2.0), V(dx, 0.5 + (1 - crush) * 0.6, 0), 3);
+    else cam.setCine(V(ax - dir * 0.7, 1.6, 3.2), V(dx, 0.4, 0), 2);
+  },
+  // ---------------- RX-99: Eletrocussão Total (proposta) — gaiola elétrica e surto final
+  eletrocucao(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 40 ? 'roar_w' : f < 200 ? 'castUp_s' : 'winRx99', { speed: 6 });
+    pose(def, f < 50 ? 'dizzy' : f < 200 ? 'writhe' : 'tumble', { speed: 16, lift: f >= 50 && f < 200 ? 0.35 + Math.sin(f * 0.5) * 0.05 : f >= 200 ? 0.15 : 0, tilt: f > 50 && f < 200 ? Math.sin(f * 0.8) * 0.2 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.view.darken(2.5); ctx.hud.flash(0.2); });
+    if (f > 30 && f < 200 && f % 4 === 0) arcBolt(vfx, dx + (Math.random() - 0.5) * 0.4, 0.8 + Math.random() * 1.2, (Math.random() - 0.5) * 0.3, 0.2);
+    if (f > 30 && f < 200 && f % 2 === 0) blood.spark(dx, 0.5 + Math.random() * 1.6, 0, 2, PLASMA, 0.6);
+    ctx.once('lift', 50, () => { audio.play('super'); cam.shake(0.3); blood.spark(dx, 1.2, 0, 40, PLASMA, 1.2); });
+    [80, 110, 140].forEach((h, i) => ctx.once('z' + i, h, () => { audio.play('hit', { heavy: true }); blood.burst(dx, 1.1, 0, i % 2 ? dir : -dir, 25, 0.8); cam.shake(0.2); }));
+    ctx.once('boom', 200, () => { blood.spark(dx, 1.3, 0, 140, PLASMA, 2.2); blood.burst(dx, 1.2, 0, dir, 100, 1.5); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0x80e8ff, 50, 0.7, dx, 1.4, 1); blood.pool(dx, 0.15, 1.2); tintModel(def.model, 0x0c0c10, 0.8, 0x204060, 0.5); });
+    if (f < 200) cam.setCine(V(mid + Math.sin(f * 0.03) * 2.6 * dir, 1.5, 3.2), V(dx, 1.3, 0), 3);
+    else cam.setCine(V(ax - dir * 0.7, 1.7, 3.4), V(dx, 1.0, 0), 2);
+  },
+  // ---------------- FENRAKK: Banquete Lunar (GDD) — pulo, mordida no pescoço e festim
+  banquete_lunar(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio, state } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 30 ? 'leap_w' : f < 80 ? 'lunge_s' : f < 200 ? 'grab_s' : 'winFenrakk', { speed: 8, lift: f < 30 ? Math.sin(f / 30 * Math.PI) * 0.6 : 0 });
+    pose(def, f < 40 ? 'dizzy' : f < 80 ? 'hitHigh' : f < 200 ? 'writhe' : 'kneel', { speed: 12, tilt: f > 80 && f < 200 ? Math.sin(f * 0.3) * 0.06 : 0 });
+    ctx.once('fx', 1, () => { audio.play('whoosh'); ctx.view.darken(2.4); });
+    ctx.once('pounce', 36, () => { audio.play('hit', { heavy: true }); cam.shake(0.3); blood.burst(dx, 1.3, 0, dir, 30, 0.8); });
+    ctx.once('bite', 80, () => {
+      const neck = def.model.rig.neck; const wp = worldPos(neck);
+      blood.burst(wp.x, wp.y, wp.z, dir, 110, 1.5); blood.fountain(wp.x, wp.y, wp.z, dir * 0.2, 1, 4, 1);
+      audio.play('gore'); audio.play('hit', { slash: true, heavy: true }); cam.shake(0.45); ctx.hud.flash(0.2);
+    });
+    if (f > 80 && f < 200 && f % 3 === 0) { const p = worldPos(def.model.rig.neck); blood.fountain(p.x, p.y, p.z, dir * 0.2, 1, 2, 0.7); }
+    [110, 140, 170].forEach((h, i) => ctx.once('feed' + i, h, () => { audio.play('hit', { slash: true }); blood.burst(dx, 1.2, 0, dir, 35, 0.9); cam.shake(0.2); }));
+    ctx.once('howl', 210, () => { audio.play('super'); if (!state.moon) state.moon = bloodMoon(vfx, mid, 7.5, -8, 3.5); blood.pool(dx, 0.15, 1.5); });
+    if (f < 80) cam.setCine(V(mid + dir * 0.2, 1.4, 3.0), V(dx, 1.2, 0), 3);
+    else if (f < 200) cam.setCine(V(dx + dir * 1.2, 1.0, 1.9), V(dx, 1.3, 0), 3);
+    else cam.setCine(V(ax - dir * 0.8, 1.8, 3.6), V(ax, 1.6, 0), 2);
+  },
+  // ---------------- FENRAKK: Fúria Selvagem (GDD) — rajada de garras e rasgo final
+  furia_selvagem(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const slashing = [36, 50, 64, 78, 92, 106].some((h) => f >= h && f < h + 6);
+    pose(att, f < 24 ? 'claw_w' : f < 130 ? (slashing ? 'claw_s' : 'flurry_s') : f < 180 ? 'leap_s' : 'winFenrakk', { speed: 14, lift: f >= 130 && f < 160 ? 0.5 : 0 });
+    pose(def, f < 36 ? 'block' : f < 160 ? (slashing ? 'hitHigh' : 'writhe') : 'tumble', { speed: 18, lift: f >= 160 ? 0.25 : 0 });
+    ctx.once('fx', 1, () => { audio.play('whoosh'); ctx.view.darken(2.2); });
+    [36, 50, 64, 78, 92, 106].forEach((h, i) => ctx.once('s' + i, h, () => {
+      slashArc(vfx, dx, 1.1 + (i % 3) * 0.2, 0, [0, 0, i * 0.7], MOON, 1.0, 0.3);
+      afterimage(vfx, 'fenrakk', MOON, 'claw_s', att.x - dir * 0.3, 0, dx, 0.3, 1, 0.4);
+      blood.burst(dx, 1.0 + (i % 3) * 0.2, 0, i % 2 ? dir : -dir, 25, 0.8);
+      audio.play('hit', { slash: true }); cam.shake(0.15);
+    }));
+    ctx.once('leap', 130, () => { audio.play('whoosh'); });
+    ctx.once('rip', 160, () => {
+      const r = def.model.rig;
+      goreCap(r.chest, [0, r.dims.torso * 0.3, 0.1], 0.12, glowRed());
+      blood.burst(dx, 1.2, 0, dir, 130, 1.7); blood.burst(dx, 1.2, 0, -dir, 80, 1.3);
+      audio.play('gore'); audio.play('hit', { heavy: true, slash: true }); cam.shake(0.55); ctx.hud.flash(0.3); blood.pool(dx, 0.15, 1.4);
+    });
+    if (f < 130) cam.setCine(V(mid + Math.sin(f * 0.08) * 1.6 * dir, 1.3, 2.6), V(dx, 1.2, 0), 4);
+    else if (f < 200) cam.setCine(V(dx + dir * 1.5, 1.4, 2.4), V(dx, 1.2, 0), 3);
+    else cam.setCine(V(ax - dir * 0.7, 1.7, 3.3), V(ax, 1.4, 0), 2);
+  },
+  // ---------------- FENRAKK: Lua Vermelha (proposta) — a lua rasga o oponente à distância
+  lua_vermelha(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio, state } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 50 ? 'roar_w' : f < 220 ? 'roar_s' : 'winFenrakk', { speed: 6 });
+    pose(def, f < 80 ? 'dizzy' : f < 140 ? 'writhe' : f < 200 ? 'hitHigh' : 'tumble', { speed: 14, lift: f >= 80 && f < 200 ? 0.45 + Math.sin(f * 0.1) * 0.08 : f >= 200 ? 0.2 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.view.darken(2.8); });
+    ctx.once('moon', 20, () => { state.moon = bloodMoon(vfx, dx, 8.2, -10, 5); audio.play('super'); ctx.hud.flash(0.2); });
+    if (f > 40 && f < 200 && f % 3 === 0) blood.aura(dx, 0.4 + Math.random() * 2, 0, 3, 0xff3040, 0.5, 0.01);
+    ctx.once('lift', 80, () => { audio.play('whoosh'); cam.shake(0.25); blood.spark(dx, 1.2, 0, 40, 0xff3040, 1.2); });
+    [110, 140].forEach((h, i) => ctx.once('ray' + i, h, () => {
+      laserBeam(vfx, V(dx, 7.2, -8), V(dx, 1.2, 0), 0.5, 0xff2030, 0.12);
+      blood.burst(dx, 1.2, 0, dir, 40, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.3);
+    }));
+    ctx.once('rip', 200, () => {
+      const r = def.model.rig; goreCap(r.chest, [0, r.dims.torso * 0.35, 0], 0.12, glowRed());
+      blood.burst(dx, 1.3, 0, dir, 120, 1.8); blood.burst(dx, 1.3, 0, -dir, 80, 1.4);
+      audio.play('gore'); audio.play('explosion'); cam.shake(0.6); ctx.hud.flash(); blood.pool(dx, 0.2, 1.4);
+    });
+    if (f < 200) cam.setCine(V(mid + Math.sin(f * 0.015) * 2.4 * dir, 2.0 + f * 0.004, 4.4), V(dx, 1.6, 0), 3);
+    else cam.setCine(V(ax - dir * 0.6, 1.8, 3.6), V(dx, 1.1, 0), 2);
+  },
+  // ---------------- FENRAKK: Despedaçamento (proposta) — sacode a presa e a parte ao meio
+  despedacamento(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 30 ? 'lunge_s' : f < 170 ? 'grab_s' : 'winFenrakk', { speed: 10, tilt: f > 40 && f < 170 ? Math.sin(f * 0.55) * 0.25 : 0 });
+    pose(def, f < 30 ? 'hitHigh' : f < 170 ? 'writhe' : 'tumble', { speed: 16, lift: f >= 40 && f < 170 ? 0.55 : f >= 170 ? 0.2 : 0, tilt: f > 40 && f < 170 ? -Math.sin(f * 0.55) * 0.4 : 0 });
+    ctx.once('fx', 1, () => { audio.play('whoosh'); ctx.view.darken(2.2); });
+    ctx.once('grab', 24, () => { audio.play('hit', { heavy: true }); cam.shake(0.25); blood.burst(dx, 1.3, 0, dir, 25, 0.7); });
+    if (f > 40 && f < 170 && f % 6 === 0) { blood.burst(dx, 1.2, 0, Math.sin(f) > 0 ? dir : -dir, 20, 0.7); audio.play('hit'); cam.shake(0.12); }
+    ctx.once('rip', 170, () => {
+      const r = def.model.rig;
+      goreCap(r.chest, [0, r.dims.torso * 0.15, 0], 0.14, glowRed());
+      vfx.detach(r.hipA, V(-dir * 0.05, -0.04, 0.04), V(0.1, -0.15, 0.1), { restY: 0.06, bounce: 0.2 });
+      vfx.detach(r.hipB, V(dir * 0.05, -0.04, -0.04), V(-0.1, -0.12, 0.08), { restY: 0.06, bounce: 0.2 });
+      const p = worldPos(r.pelvis); blood.burst(p.x, p.y, p.z, dir, 130, 1.7); blood.burst(p.x, p.y, p.z, -dir, 90, 1.4);
+      audio.play('gore'); audio.play('hit', { heavy: true, slash: true }); cam.shake(0.6); ctx.hud.flash(0.3); blood.pool(dx, 0.15, 1.6);
+    });
+    if (f < 170) cam.setCine(V(mid + dir * 0.5, 1.2, 2.2), V(dx, 1.3, 0), 3.5);
+    else cam.setCine(V(ax - dir * 0.7, 1.6, 3.3), V(dx, 0.8, 0), 2);
+  },
+});
+
+Object.assign(SUPERS, {
+  // ---------------- RX-99: Protocolo Ômega (proposta) — barragem de mísseis e laser final
+  protocolo_omega(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const hits = [32, 52, 72, 92];
+    pose(att, f < 30 ? 'castUp_w' : f < 120 ? 'cast_s' : 'castUp_s', { speed: 6 });
+    pose(def, f < 130 ? (hits.some((h) => f >= h && f < h + 6) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 130 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.4); });
+    hits.forEach((h, i) => ctx.once('m' + i, h - 10, () => {
+      const from = V(ax - dir * 0.2, 1.8 + (i % 2) * 0.3, (i - 1.5) * 0.25);
+      missileProp(vfx, from, V(dx, 1.1 + (i % 3) * 0.15, 0), 0.28);
+      ctx.once('mh' + i, h, () => { blood.spark(dx, 1.2, 0, 36, PLASMA, 1.3); blood.burst(dx, 1.2, 0, i % 2 ? dir : -dir, 25, 0.8); audio.play('explosion'); cam.shake(0.2); });
+    }));
+    ctx.once('beam', 120, () => {
+      const from = worldPos(att.model.rig.chest); from.y += 0.1;
+      laserBeam(vfx, from, V(dx, 1.2, 0), 0.7, 0x40e0ff, 0.14);
+      audio.play('explosion');
+    });
+    ctx.once('boom', 130, () => { blood.spark(dx, 1.3, 0, 120, PLASMA, 2.0); blood.burst(dx, 1.2, 0, dir, 100, 1.5); audio.play('explosion'); cam.shake(0.6); ctx.hud.flash(); ctx.view.flash(0x80e8ff, 40, 0.6, dx, 1.3, 1); });
+    cam.setCine(V(mid + Math.sin(f * 0.025) * 3.2 * dir, 1.6, Math.cos(f * 0.025) * 3.2), V(dx, 1.2, 0), 3);
+  },
+  // ---------------- RX-99: Núcleo Crítico (proposta) — sobrecarga do reator
+  nucleo_critico(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 30 ? 'roar_w' : 'roar_s', { speed: 6 });
+    const hits = [40, 70, 100];
+    pose(def, f < 142 ? (hits.some((h) => f >= h && f < h + 8) ? 'writhe' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 142 ? 0.4 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); audio.play('magic'); ctx.hud.flash(0.4); ctx.view.darken(2.6); });
+    if (f % 3 === 0) { const p = worldPos(att.model.rig.chest); blood.aura(p.x, p.y, p.z, 3, PLASMA, 0.5, 0.01); if (f > 20) arcBolt(vfx, dx + (Math.random() - 0.5) * 1.2, 0.6 + Math.random() * 1.4, 0, 0.15); }
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => { blood.spark(dx, 1.1, 0, 40, PLASMA, 1.3); blood.burst(dx, 1.1, 0, dir, 30, 0.9); audio.play('hit', { heavy: true }); cam.shake(0.25); }));
+    ctx.once('boom', 142, () => { blood.spark(dx, 1.3, 0, 160, PLASMA, 2.3); blood.burst(dx, 1.3, 0, dir, 110, 1.7); audio.play('explosion'); cam.shake(0.7); ctx.hud.flash(); ctx.view.flash(0x40c8ff, 70, 0.8, mid, 1.4, 1); blood.pool(dx, 0.2, 1.1); });
+    cam.setCine(V(mid + Math.sin(f * 0.02) * 3.0 * dir, 1.5 + f * 0.003, 3.6), V(mid, 1.2, 0), 3);
+  },
+  // ---------------- FENRAKK: Caçada Noturna (proposta) — saltos, afterimages e pounce
+  cacada_noturna(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const hits = [28, 48, 68, 88];
+    pose(att, f < 20 ? 'leap_w' : f < 110 ? (hits.some((h) => f >= h && f < h + 8) ? 'claw_s' : 'lunge_s') : 'leap_s', { speed: 12, lift: f < 20 || (f > 110 && f < 124) ? 0.5 : 0 });
+    pose(def, f < 124 ? (hits.some((h) => f >= h && f < h + 6) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 124 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.4); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      afterimage(vfx, 'fenrakk', MOON, 'claw_s', att.x - dir * (0.4 + i * 0.1), 0, dx, 0.35, 1, 0.45);
+      slashArc(vfx, dx, 1.15, 0, [0, 0, i * 0.8], MOON, 0.95, 0.28);
+      blood.burst(dx, 1.15, 0, i % 2 ? dir : -dir, 28, 0.9); audio.play('hit', { slash: true }); cam.shake(0.18);
+    }));
+    ctx.once('boom', 124, () => { blood.burst(dx, 1.2, 0, dir, 110, 1.6); blood.spark(dx, 1.2, 0, 80, MOON, 1.6); audio.play('gore'); audio.play('hit', { heavy: true, slash: true }); cam.shake(0.55); ctx.hud.flash(); blood.pool(dx, 0.2, 1.0); });
+    cam.setCine(V(mid + Math.sin(f * 0.06) * 2.8 * dir, 1.4, 3.2), V(dx, 1.2, 0), 3.5);
+  },
+  // ---------------- FENRAKK: Lua de Sangue (proposta) — uivo, lua e onda final
+  lua_de_sangue(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio, state } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    pose(att, f < 30 ? 'roar_w' : f < 140 ? 'roar_s' : 'winFenrakk', { speed: 6 });
+    const hits = [40, 80];
+    pose(def, f < 140 ? (hits.some((h) => f >= h && f < h + 10) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 140 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); audio.play('magic'); ctx.hud.flash(0.4); ctx.view.darken(2.8); });
+    ctx.once('moon', 16, () => { state.moon = bloodMoon(vfx, mid, 7.8, -9, 3.8); });
+    hits.forEach((h, i) => ctx.once('w' + i, h, () => { blood.spark(dx, 1.2, 0, 50, 0xff3040, 1.4); blood.burst(dx, 1.2, 0, dir, 40, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.3); }));
+    if (f > 20 && f < 140 && f % 3 === 0) blood.aura(dx, 0.4 + Math.random() * 2, 0, 3, 0xff3040, 0.5, 0.01);
+    ctx.once('boom', 140, () => { blood.spark(dx, 1.4, 0, 140, 0xff3040, 2.2); blood.burst(dx, 1.3, 0, dir, 120, 1.7); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0xff2030, 40, 0.7, dx, 1.4, 1); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.018) * 3.2 * dir, 1.8 + f * 0.004, 4.0), V(dx, 1.4, 0), 3);
+  },
+});

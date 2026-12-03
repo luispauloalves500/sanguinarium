@@ -84,8 +84,8 @@ body.touch .pause-btn { display: block; }
 .pick { width: 33%; max-width: 360px; background: rgba(10,0,2,.7); border: 2px solid #5a3a1a; padding: 14px; }
 .pick.ready { border-color: var(--red2); box-shadow: 0 0 20px rgba(255,30,40,.5); }
 .pick h4 { margin: 0 0 8px; letter-spacing: 3px; color: var(--gold); font-size: 14px; }
-.pick .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-@media (max-width: 900px) { .pick .cards { grid-template-columns: repeat(3, 1fr); } }
+.pick .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+@media (max-width: 900px) { .pick .cards { grid-template-columns: repeat(4, 1fr); } }
 .card { min-width: 0; padding: 8px 2px; border: 2px solid #3a2a1a; background: linear-gradient(#200206, #0a0002); cursor: pointer; text-align: center; }
 .card.sel { border-color: var(--red2); box-shadow: 0 0 14px rgba(255,40,40,.5) inset; }
 .card .emb { font-size: 26px; color: var(--gold); }

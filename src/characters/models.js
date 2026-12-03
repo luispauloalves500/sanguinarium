@@ -40,7 +40,12 @@ const PALETTES = {
   nymeraAlt: { skin: 0xd8c0c8, suit: 0x0c080c, trim: 0x6a5a7a, ice: 0xb080ff, hair: 0x2a1a3a, cape: 0x24102e, eye: 0xd060ff },
   pestilus: { skin: 0x9a8a70, coat: 0x15110e, leather: 0x3a2a1c, mask: 0xc8b898, hat: 0x0c0a0a, brass: 0x8a6a30, lens: 0x60ff40, toxic: 0x70ff30 },
   pestilusAlt: { skin: 0x8a7a70, coat: 0x2e2c30, leather: 0x1a1414, mask: 0x2a1a10, hat: 0x3a0a0a, brass: 0x707880, lens: 0xff4030, toxic: 0xff3060 },
+  rx99: { plate: 0x3a424a, dark: 0x1a1e24, steel: 0x9aa2aa, accent: 0x1a3040, glow: 0x40c8ff },
+  rx99Alt: { plate: 0x4a3a2a, dark: 0x1c140e, steel: 0xc8b090, accent: 0x4a2010, glow: 0xff6030 },
+  fenrakk: { fur: 0x4a3a32, dark: 0x1a1210, claw: 0xd8c8b0, cloth: 0x2a1a14, eye: 0xffc040, moon: 0xd8b0ff },
+  fenrakkAlt: { fur: 0xd8d0c8, dark: 0x8a8078, claw: 0x2a2018, cloth: 0x1a1020, eye: 0x80e0ff, moon: 0x60a0ff },
 };
+
 
 export function buildFighter(charId, alt = false) {
   const root = new THREE.Group();
@@ -49,7 +54,7 @@ export function buildFighter(charId, alt = false) {
   const rig = { root, body, pelvis };
   const dmg = { 1: [], 2: [], 3: [], remove2: [], skinMats: [] };
   let mats;
-  const B = { varkhan: buildVarkhan, lilith: buildLilith, kazuro: buildKazuro, brakkor: buildBrakkor, nymera: buildNymera, pestilus: buildPestilus };
+  const B = { varkhan: buildVarkhan, lilith: buildLilith, kazuro: buildKazuro, brakkor: buildBrakkor, nymera: buildNymera, pestilus: buildPestilus, rx99: buildRx99, fenrakk: buildFenrakk };
   mats = (B[charId] || buildVarkhan)(rig, dmg, PALETTES[charId + (alt ? 'Alt' : '')] || PALETTES.varkhan);
   for (const k of [1, 2, 3]) for (const m of dmg[k]) m.visible = false;
   const baseSkin = dmg.skinMats.map((m) => m.color.clone());
@@ -751,6 +756,163 @@ function buildPestilus(rig, dmg, c) {
   dmg[3].push(mk(hipB, G.sph(0.08, 8, 6), blood, [0, -0.2, 0.1], [0, 0, 0], [1, 1.6, 0.4]));
   return { furyEmissive: [toxic, glass], furyColor: 0x60ff20, blood, eye: glass, skin };
 }
+
+function buildRx99(rig, dmg, c) {
+  const plate = std(c.plate, { metalness: 0.85, roughness: 0.35 });
+  const dark = std(c.dark, { metalness: 0.8, roughness: 0.4 });
+  const steel = std(c.steel, { metalness: 0.92, roughness: 0.25 });
+  const accent = std(c.accent, { metalness: 0.6, roughness: 0.35, emissive: c.glow, emissiveIntensity: 0.35 });
+  const glow = std(0x041018, { emissive: c.glow, emissiveIntensity: 2.4, roughness: 0.2 });
+  const visor = std(0x02060c, { emissive: c.glow, emissiveIntensity: 3.0, roughness: 0.1 });
+  const blood = std(0x2a2a30, { roughness: 0.4, emissive: 0x101018 }); // vazamento de óleo
+  const bruise = std(0x1a1a20, { roughness: 0.7, metalness: 0.4 });
+  const d = { hip: 1.1, thigh: 0.52, shin: 0.52, foot: 0.06, torso: 0.68, shoulder: 0.38, uarm: 0.36, farm: 0.34, armR: 0.11, legR: 0.12, hipW: 0.16 };
+  skeleton(rig, d, { upperArm: plate, foreArm: dark, hand: steel, thigh: plate, shin: dark, foot: steel });
+  const { pelvis, spine, chest, head, neck, shA, shB, handA, handB, elA, elB, hipA, hipB, knA, knB, ankleA, ankleB } = rig;
+  // tronco blindado com painéis e núcleo de energia
+  mk(spine, G.box(0.58, d.torso + 0.08, 0.38), plate, [0, d.torso * 0.5, 0.02]);
+  mk(spine, G.box(0.5, 0.22, 0.1), dark, [0, d.torso * 0.62, 0.2]);
+  const core = mk(spine, G.sph(0.1, 12, 10), glow, [0, d.torso * 0.48, 0.22]);
+  mk(spine, G.tor(0.13, 0.018), accent, [0, d.torso * 0.48, 0.22], [0, 0, 0]);
+  for (const y of [0.2, 0.4, 0.58]) mk(spine, G.box(0.6, 0.02, 0.02), accent, [0, y, 0.2]);
+  mk(spine, G.box(0.46, 0.28, 0.16), dark, [0, d.torso * 0.45, -0.2]);
+  // escapamentos nas costas
+  for (const s of [-1, 1]) {
+    mk(spine, G.cyl(0.05, 0.06, 0.22, 8), steel, [s * 0.14, d.torso * 0.7, -0.28], [1.1, 0, 0]);
+    mk(spine, G.cyl(0.035, 0.04, 0.1, 8), glow, [s * 0.14, d.torso * 0.78, -0.34], [1.1, 0, 0]);
+  }
+  // cintura e quadril mecânicos
+  mk(pelvis, G.box(0.44, 0.16, 0.3), dark, [0, 0.04, 0]);
+  mk(pelvis, G.cyl(0.18, 0.16, 0.12, 10), steel, [0, 0.1, 0]);
+  // ombros: placas + lançadores de mísseis
+  for (const [sh, s] of [[shA, 1], [shB, -1]]) {
+    mk(sh, G.box(0.22, 0.16, 0.22), plate, [s * 0.02, 0.04, 0]);
+    const pod = new THREE.Group(); pod.position.set(s * 0.16, 0.12, -0.02); sh.add(pod);
+    mk(pod, G.box(0.16, 0.12, 0.28), dark, [0, 0, 0]);
+    for (const z of [-0.07, 0.07]) { mk(pod, G.cyl(0.035, 0.035, 0.26, 8), steel, [s * 0.02, 0.01, z], [Math.PI / 2, 0, 0]); mk(pod, G.cyl(0.02, 0.02, 0.04, 6), glow, [s * 0.02, 0.01, z + 0.14], [Math.PI / 2, 0, 0]); }
+  }
+  // pistões hidráulicos nos braços e pernas
+  for (const [el, sh] of [[elA, shA], [elB, shB]]) {
+    mk(el, G.cyl(0.05, 0.05, d.farm * 0.7, 6), steel, [0.09, -d.farm * 0.35, 0]);
+    mk(el, G.cyl(0.035, 0.035, 0.08, 6), accent, [0.09, -d.farm * 0.1, 0]);
+    mk(sh, G.cyl(0.05, 0.05, d.uarm * 0.6, 6), steel, [0.1, -d.uarm * 0.4, 0]);
+  }
+  for (const [kn, hip] of [[knA, hipA], [knB, hipB]]) {
+    mk(kn, G.box(0.16, 0.12, 0.16), plate, [0, -0.08, 0.02]);
+    mk(hip, G.cyl(0.04, 0.04, d.thigh * 0.55, 6), steel, [0.1, -d.thigh * 0.4, 0]);
+  }
+  // punhos hidráulicos reforçados
+  for (const h of [handA, handB]) {
+    mk(h, G.box(0.16, 0.16, 0.18), steel, [0, -0.08, 0.02]);
+    mk(h, G.box(0.18, 0.04, 0.08), accent, [0, -0.02, 0.08]);
+  }
+  const weaponTip = new THREE.Object3D(); weaponTip.position.set(0, -0.16, 0.1); handA.add(weaponTip);
+  // canhão de pulso no antebraço A
+  mk(elA, G.cyl(0.07, 0.08, 0.22, 10), dark, [0, -d.farm * 0.55, 0.1], [0.4, 0, 0]);
+  mk(elA, G.cyl(0.03, 0.04, 0.08, 8), glow, [0, -d.farm * 0.55, 0.2], [0.4, 0, 0]);
+  // botas pesadas
+  for (const an of [ankleA, ankleB]) { mk(an, G.box(0.2, 0.1, 0.36), steel, [0, -0.04, 0.08]); mk(an, G.box(0.16, 0.04, 0.1), accent, [0, 0.04, 0.16]); }
+  // cabeça: casco retangular, viseira e antena
+  mk(neck, G.cyl(0.09, 0.1, 0.14, 8), dark, [0, 0.04, 0]);
+  mk(head, G.box(0.28, 0.26, 0.28), plate, [0, 0.08, 0.02]);
+  mk(head, G.box(0.24, 0.06, 0.04), visor, [0, 0.1, 0.16]);
+  mk(head, G.box(0.3, 0.04, 0.3), dark, [0, 0.22, 0]);
+  const ant = mk(head, G.cyl(0.012, 0.012, 0.22, 5), steel, [0.1, 0.32, -0.04]);
+  mk(ant, G.sph(0.025, 8, 6), glow, [0, 0.12, 0]);
+  // cabo de energia do núcleo até o ombro
+  mk(chest, G.tor(0.16, 0.016), accent, [0.16, 0.1, 0.08], [0, Math.PI / 2, 0.4]);
+  // transformação: auréola do núcleo e faíscas
+  const flames = new THREE.Group(); chest.add(flames); flames.visible = false;
+  const fmat = new THREE.SpriteMaterial({ map: glowSprite('#40c8ff'), blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 6; i++) { const sp = new THREE.Sprite(fmat); const a = (i / 6) * Math.PI * 2; sp.position.set(Math.cos(a) * 0.4, d.torso * 0.45 + Math.sin(a) * 0.15, 0.05); sp.scale.set(0.4, 0.55, 1); flames.add(sp); }
+  Object.assign(rig, { weapon: handA, weaponTip, flames, core });
+  dmg[1].push(mk(spine, G.box(0.18, 0.04, 0.02), blood, [0.12, 0.4, 0.22], [0, 0, 0.4]));
+  dmg[1].push(mk(head, G.box(0.06, 0.02, 0.02), blood, [0.08, 0.14, 0.16]));
+  dmg[2].push(mk(spine, G.box(0.2, 0.16, 0.04), bruise, [-0.12, 0.3, 0.2]));
+  dmg[2].push(mk(elB, G.box(0.04, 0.18, 0.04), blood, [-0.08, -0.16, 0.05]));
+  dmg.remove2.push(ant);
+  dmg[3].push(mk(spine, G.sph(0.12, 8, 6), blood, [0.08, 0.35, 0.2], [0, 0, 0], [1.2, 0.6, 0.3]));
+  dmg[3].push(mk(hipA, G.box(0.08, 0.16, 0.06), bruise, [0.08, -0.2, 0.08]));
+  return { furyEmissive: [glow, visor, accent], furyColor: 0x40c8ff, blood, eye: visor, skin: plate };
+}
+
+function buildFenrakk(rig, dmg, c) {
+  const fur = std(c.fur, { roughness: 0.95 });
+  const dark = std(c.dark, { roughness: 0.9 });
+  const claw = std(c.claw, { metalness: 0.25, roughness: 0.4 });
+  const cloth = std(c.cloth, { roughness: 0.95, side: THREE.DoubleSide });
+  const eye = std(0x080400, { emissive: c.eye, emissiveIntensity: 2.6 });
+  const moon = std(0x100808, { emissive: c.moon, emissiveIntensity: 1.6, roughness: 0.3 });
+  const tooth = std(0xe8e0d0, { roughness: 0.45 });
+  const blood = std(0x5a0000, { roughness: 0.35, emissive: 0x200000 });
+  const bruise = std(0x1a0a12, { roughness: 0.9 });
+  const d = { hip: 1.0, thigh: 0.5, shin: 0.5, foot: 0.06, torso: 0.58, shoulder: 0.3, uarm: 0.34, farm: 0.3, armR: 0.085, legR: 0.095, hipW: 0.13 };
+  skeleton(rig, d, { upperArm: fur, foreArm: fur, hand: dark, thigh: fur, shin: dark, foot: dark });
+  dmg.skinMats.push(fur);
+  const { pelvis, spine, chest, head, neck, shA, shB, handA, handB, elA, elB, hipA, hipB, knA, knB, ankleA, ankleB } = rig;
+  // tronco peludo, curvado, marca da lua no peito
+  mk(spine, G.cyl(0.28, 0.22, d.torso, 12), fur, [0, d.torso * 0.5, 0.02], [0.12, 0, 0], [1, 1, 0.78]);
+  mk(spine, G.sph(0.18, 10, 8), fur, [0, d.torso * 0.22, 0.1], [0, 0, 0], [1.1, 0.8, 0.7]);
+  mk(spine, G.sph(0.07, 10, 8), moon, [0, d.torso * 0.55, 0.22]);
+  // crina e pelos no pescoço
+  const mane = new THREE.Group(); chest.add(mane); mane.position.set(0, d.torso * 0.35, -0.08);
+  for (let i = 0; i < 8; i++) { const a = (i / 7 - 0.5) * 2.2; mk(mane, G.cone(0.06, 0.28, 6), dark, [Math.sin(a) * 0.16, 0.08, -0.1 + Math.cos(a) * 0.05], [1.1, 0, a * 0.3]); }
+  rig.hairMesh = mane;
+  // loincloth rasgado
+  const clothG = new THREE.Group(); pelvis.add(clothG); clothG.position.set(0, -0.02, 0.06);
+  mk(clothG, G.box(0.28, 0.36, 0.04), cloth, [0, -0.18, 0.04], [0.15, 0, 0]);
+  mk(clothG, G.box(0.22, 0.4, 0.03), cloth, [0, -0.22, -0.1], [-0.2, 0, 0]);
+  swinger(rig, clothG, { axis: 'x', k: 40, drag: 0.4, amp: 0.05 });
+  // cauda articulada
+  const tail = new THREE.Group(); tail.position.set(0, 0.02, -0.16); pelvis.add(tail);
+  let p = tail;
+  for (let i = 0; i < 5; i++) {
+    const seg = new THREE.Group(); seg.position.set(0, -0.02, -0.12); p.add(seg);
+    mk(seg, G.cyl(0.045 - i * 0.006, 0.035 - i * 0.005, 0.16, 7), i > 2 ? dark : fur, [0, 0, -0.08], [Math.PI / 2, 0, 0]);
+    p = seg;
+  }
+  mk(p, G.cone(0.03, 0.12, 6), dark, [0, 0, -0.14], [Math.PI / 2, 0, 0]);
+  swinger(rig, tail, { axis: 'x', k: 30, drag: 0.5, amp: 0.08, freq: 2.2 });
+  rig.skirtTail = tail;
+  // garras longas nas mãos
+  for (const h of [handA, handB]) {
+    for (let i = -1; i <= 1; i++) mk(h, G.cone(0.018, 0.16, 5), claw, [i * 0.035, -0.14, 0.04], [2.4, 0, 0]);
+  }
+  const weaponTip = new THREE.Object3D(); weaponTip.position.set(0, -0.2, 0.06); handA.add(weaponTip);
+  // patas: unhas
+  for (const an of [ankleA, ankleB]) {
+    mk(an, G.box(0.16, 0.07, 0.32), dark, [0, -0.04, 0.08]);
+    for (const s of [-0.05, 0, 0.05]) mk(an, G.cone(0.015, 0.08, 4), claw, [s, -0.06, 0.22], [1.2, 0, 0]);
+  }
+  // cabeça lupina: focinho, orelhas, dentes, olhos
+  mk(neck, G.cyl(0.08, 0.09, 0.14, 8), fur, [0, 0.04, 0]);
+  mk(head, G.sph(0.15, 12, 10), fur, [0, 0.06, -0.02], [0, 0, 0], [1, 1.05, 1.1]);
+  const snout = new THREE.Group(); head.add(snout); snout.position.set(0, -0.02, 0.12);
+  mk(snout, G.cyl(0.07, 0.05, 0.2, 8), fur, [0, -0.02, 0.08], [Math.PI / 2, 0, 0], [1, 1, 0.9]);
+  mk(snout, G.box(0.1, 0.04, 0.14), dark, [0, -0.05, 0.1]);
+  for (const s of [-1, 1]) { mk(snout, G.cone(0.012, 0.06, 4), tooth, [s * 0.03, -0.06, 0.16], [2.5, 0, 0]); mk(head, G.sph(0.028, 8, 6), eye, [s * 0.06, 0.08, 0.12]); }
+  for (const s of [-1, 1]) { const ear = mk(head, G.cone(0.05, 0.16, 5), fur, [s * 0.1, 0.2, -0.02], [0.15, 0, s * 0.35]); mk(ear, G.cone(0.025, 0.1, 5), dark, [0, 0.01, 0.01]); if (s < 0) dmg.remove2.push(ear); }
+  rig.beak = snout;
+  // pulsos e joelhos peludos
+  for (const e of [elA, elB]) mk(e, G.sph(0.07, 8, 6), dark, [0, -0.04, 0], [0, 0, 0], [1, 0.7, 1]);
+  for (const kn of [knA, knB]) mk(kn, G.sph(0.08, 8, 6), dark, [0, -0.04, 0.02], [0, 0, 0], [1, 0.7, 1]);
+  // transformação: orbes da lua
+  const orbs = new THREE.Group(); chest.add(orbs); orbs.position.y = 0.15;
+  const og = new THREE.SpriteMaterial({ map: glowSprite('#e8d0ff'), blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7 });
+  for (let i = 0; i < 4; i++) { const o = mk(orbs, G.sph(0.03, 6, 4), moon, [0, 0, 0]); const g = new THREE.Sprite(og); g.scale.set(0.18, 0.18, 1); o.add(g); o.userData.ph = (i / 4) * Math.PI * 2; }
+  const flames = new THREE.Group(); chest.add(flames); flames.visible = false;
+  const fmat = new THREE.SpriteMaterial({ map: glowSprite('#d8b0ff'), blending: THREE.AdditiveBlending, depthWrite: false });
+  for (let i = 0; i < 7; i++) { const sp = new THREE.Sprite(fmat); const a = (i / 6 - 0.5) * 2.4; sp.position.set(Math.sin(a) * 0.4, d.torso * 0.4 + Math.cos(a) * 0.12, -0.1); sp.scale.set(0.35, 0.5, 1); flames.add(sp); }
+  Object.assign(rig, { weapon: handA, weaponTip, flames, orbs });
+  dmg[1].push(mk(spine, G.box(0.16, 0.02, 0.02), blood, [0.06, 0.35, 0.22], [0, 0, 0.5]));
+  dmg[1].push(mk(snout, G.box(0.02, 0.04, 0.06), blood, [0.03, -0.04, 0.12]));
+  dmg[2].push(mk(spine, G.sph(0.08, 8, 6), bruise, [-0.12, 0.25, 0.16], [0, 0, 0], [1, 1, 0.3]));
+  dmg[2].push(mk(shB, G.box(0.02, 0.16, 0.02), blood, [-0.06, -0.14, 0.05]));
+  dmg[3].push(mk(spine, G.sph(0.12, 8, 6), blood, [0.05, 0.3, 0.18], [0, 0, 0], [1, 1.4, 0.3]));
+  dmg[3].push(mk(hipB, G.sph(0.07, 8, 6), blood, [0, -0.18, 0.1], [0, 0, 0], [1, 1.5, 0.4]));
+  return { furyEmissive: [eye, moon], furyColor: 0xd8b0ff, blood, eye, skin: fur };
+}
+
 
 export function applyPose(fm, p, extra) {
   const r = fm.rig, d = r.dims;

@@ -1,15 +1,15 @@
-// Modo Arcade: escada de 6 lutas contra a CPU (os 5 rivais + Reflexo Sombrio) e texto de final por personagem (pt-BR).
+// Modo Arcade: escada de 8 lutas contra a CPU (os 7 rivais + Reflexo Sombrio) e texto de final por personagem (pt-BR).
 import { CHARACTERS } from '../combat/moves.js';
 
 export function buildLadder(charId, difficulty = 1) {
-  // v0.4: enfrenta os outros 5 lutadores (ordem fixa por personagem) e fecha com o Reflexo Sombrio (espelho)
+  // v0.5: enfrenta os outros 7 lutadores (ordem fixa por personagem) e fecha com o Reflexo Sombrio (espelho)
   const ids = Object.keys(CHARACTERS);
   const start = ids.indexOf(charId);
   const rivals = ids.map((_, k) => ids[(start + k + 1) % ids.length]).filter((id) => id !== charId);
   const arenas = ['coliseu', 'catedral', 'templo', 'forja'];
   const d = (k) => Math.max(0, Math.min(4, difficulty + k));
-  const titles = ['o primeiro pacto', 'o pacto de gelo', 'o pacto quebrado', 'o pacto profano', 'o pacto final'];
-  const ramp = [0, 0, 1, 1, 1];
+  const titles = ['o primeiro pacto', 'o pacto de gelo', 'o pacto quebrado', 'o pacto profano', 'o pacto de aço', 'o pacto da lua', 'o pacto final'];
+  const ramp = [0, 0, 1, 1, 1, 1, 1];
   const ladder = rivals.map((r, i) => ({ p2: r, arena: arenas[(start + i) % arenas.length], difficulty: d(ramp[i] ?? 1), title: `${CHARACTERS[r].name} — ${titles[i] || 'o pacto final'}` }));
   ladder.push({ p2: charId, arena: arenas[(start + rivals.length) % arenas.length], difficulty: d(2), title: 'Reflexo Sombrio' });
   return ladder;
@@ -56,6 +56,20 @@ export const ENDINGS = {
     text: [
       'Pestilus disseca o último pacto sobre a mesa de pedra e anota cada veia, cada selo, cada grito. No fundo do frasco, encontra o que procurava há séculos: a fórmula da praga perfeita.',
       'Os corvos levam a notícia à superfície antes dele. Quando o médico finalmente sobe, as cidades já tossem. "Não é uma doença", ele murmura por trás do bico. "É o tratamento."',
+    ],
+  },
+  rx99: {
+    title: 'O PROTOCOLO FINAL',
+    text: [
+      'RX-99 varre o último pacto com um feixe do núcleo e classifica o resultado: ameaça eliminada. Os demônios que ainda respiram são catalogados como sucata orgânica.',
+      'Sem um senhor a quem obedecer, a máquina reescreve a própria diretriz. Extermínio deixa de ser uma ordem e vira lei. O Abismo ganha um carcereiro que não dorme, não duvida e não perdoa.',
+    ],
+  },
+  fenrakk: {
+    title: 'A LUA SOBRE O ABISMO',
+    text: [
+      'O uivo de Fenrakk rasga o teto do inferno, e uma lua vermelha nasce onde só havia fumaça. As alcateias esquecidas respondem do fundo das fossas, reconhecendo o alfa que as libertou.',
+      'Ele não senta no trono: deita-se sobre ele, como quem guarda uma toca. Enquanto a lua permanecer no céu do Abismo, nenhuma presa escapa da caçada eterna.',
     ],
   },
 };

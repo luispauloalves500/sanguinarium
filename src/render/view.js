@@ -322,9 +322,28 @@ export class GameView {
         for (let i = 0; i < 5; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.5, 5), im); c.position.set((i - 2) * 0.2, f.ch.height + 0.3, (Math.random() - 0.5) * 0.5); c.rotation.z = (i - 2) * 0.2; v.iceBlock.add(c); }
         this.scene.add(v.iceBlock);
       }
+      const shock = !!f.shocked;
+      if (shock && !v.shockCage) {
+        v.shockCage = new THREE.Group();
+        const mat = new THREE.MeshBasicMaterial({ color: 0xa0e8ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+        for (let i = 0; i < 8; i++) {
+          const c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.7 + (i % 3) * 0.15, 4), mat);
+          c.position.set(Math.sin(i * 0.9) * 0.38, 0.95, Math.cos(i * 0.9) * 0.28);
+          c.rotation.z = (i / 8 - 0.5) * 0.7;
+          v.shockCage.add(c);
+        }
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.018, 6, 16), mat); ring.rotation.x = Math.PI / 2; ring.position.y = 1.05; v.shockCage.add(ring);
+        this.scene.add(v.shockCage);
+      }
+      if (v.shockCage) {
+        v.shockCage.visible = shock;
+        v.shockCage.position.set(f.x, 0, 0);
+        v.shockCage.rotation.y += dt * 8;
+        if (shock && Math.random() < 0.45) this.blood.spark(f.x + (Math.random() - 0.5) * 0.5, 0.5 + Math.random() * 1.4, 0.2, 1, 0x80e0ff, 0.45);
+      }
       if (v.iceBlock) { v.iceBlock.visible = ice; v.iceBlock.position.set(f.x, 0, 0); }
-      v.prison.visible = !ice; v.prison.position.set(f.x, 0, 0); v.prison.rotation.y += dt * 2;
-    } else { if (v.prison) v.prison.visible = false; if (v.iceBlock) v.iceBlock.visible = false; }
+      v.prison.visible = !ice && !shock; v.prison.position.set(f.x, 0, 0); v.prison.rotation.y += dt * 2;
+    } else { if (v.prison) v.prison.visible = false; if (v.iceBlock) v.iceBlock.visible = false; if (v.shockCage) v.shockCage.visible = false; }
     // veneno: bolhas verdes
     if (f.poison > 0 && Math.random() < 0.25) this.blood.aura(f.x + (Math.random() - 0.5) * 0.4, 0.6 + Math.random() * 1.0, 0, 1, 0x70ff30, 0.2, 0.02);
     // aura do Véu Escarlate / regeneração
@@ -352,6 +371,15 @@ export class GameView {
       if (id === 'miasma' && mf >= 8 && mf <= 24) { for (let i = 0; i < 4; i++) this.blood.aura(f.x + (Math.random() - 0.5) * 2.4, 0.3 + Math.random() * 1.6, (Math.random() - 0.5) * 0.6, 1, 0x70ff30, 0.4, 0.03); if (mf === 10) { this.cam.shake(0.25); this.audio.play('explosion'); } }
       if ((id === 'bisturi' || id === 'frasco') && f.move.hits.some((h) => mf >= h.f0 - 1 && mf <= h.f1)) { const tp = tip(); this.blood.aura(tp.x, tp.y, tp.z, 2, 0x70ff30, 0.12, 0); }
       if (id === 'terremoto' && mf === 20) { this.blood.spark(f.x + f.facing * 0.8, 0.1, 0.2, 24, 0xff9040, 1.5); }
+      // RX-99 / Fenrakk (v0.5)
+      if ((id === 'punho_hidraulico' || id === 'investida_pistao') && mf >= 6 && mf <= 22) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y, h.z, 2, 0x40c8ff, 0.2, 0.01); }
+      if (id === 'sobrecarga' && mf >= 8 && mf <= 22) { for (let i = 0; i < 4; i++) this.blood.spark(f.x + (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.6, 0.2, 1, 0x80e0ff, 0.7); if (mf === 12) { this.cam.shake(0.25); this.audio.play('explosion'); } }
+      if (id === 'canhao' && mf >= 4 && mf <= 14) { const h = new THREE.Vector3(); m.rig.handA.getWorldPosition(h); this.blood.aura(h.x, h.y + 0.4, h.z, 2, 0x40c8ff, 0.3, 0.02); }
+      if ((id === 'propulsao' || id === 'propulsao_ex' || id === 'salto_sombra' || id === 'salto_sombra_ex') && mf < 18 && mf % 2 === 0) this.blood.aura(f.x - f.facing * 0.3, 1.0, 0, 2, id.startsWith('salto') ? 0xd8b0ff : 0x40c8ff, 0.5, 0);
+      if (id === 'salto_predador' && mf === 28) { this.cam.shake(0.35); this.blood.spark(f.x + f.facing * 0.5, 0.1, 0.2, 20, 0xd8b0ff, 1.3); this.audio.play('land', { heavy: true }); }
+      if ((id === 'corte_lunar' || id === 'danca_garras' || id === 'garra_ceu' || id === 'investida_besta') && f.move.hits.some((h) => mf >= h.f0 - 1 && mf <= h.f1 + 1) && mf % 2 === 0) { const tp = tip(); this.blood.aura(tp.x, tp.y, tp.z, 2, 0xd8b0ff, 0.14, 0); }
+      if (id === 'mordida' && f.move.hits.some((h) => mf >= h.f0 && mf <= h.f1)) this.blood.aura(f.x + f.facing * 0.6, 1.2, 0, 2, 0xff4030, 0.2, 0);
+      if (id === 'uivo' && mf >= 10 && mf <= 20) { for (let i = 0; i < 2; i++) this.blood.aura(f.x + f.facing * (0.4 + i * 0.5), 1.3, 0, 2, 0xd8d0ff, 0.3, 0); }
     }
     if (f.move && (f.move.id === 'julgamento' || f.move.id === 'ruptura') && f.mf === (f.move.id === 'julgamento' ? 21 : 18)) { this.cam.shake(0.25); this.blood.spark(f.x + f.facing * 1.4, 0.1, 0.2, 20, 0xff9040, 1.5); this.audio.play('land', { heavy: true }); }
   }
@@ -478,6 +506,29 @@ export class GameView {
         for (let i = 0; i < (p.ex ? 4 : 3); i++) { const c = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), cm); b.scale.set(1, 0.8, 1.6); c.add(b); for (const s2 of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.01, 0.12), cm); w.position.x = s2 * 0.16; w.userData.s = s2; c.add(w); } c.position.set((i - 1) * 0.3, i * 0.15, (Math.random() - 0.5) * 0.4); c.rotation.x = 0.6; g.add(c); }
         break;
       }
+      case 'missile': {
+        const st = new THREE.MeshStandardMaterial({ color: 0x4a525a, metalness: 0.85, roughness: 0.3, emissive: 0x103040, emissiveIntensity: 0.6 });
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.065, 0.42, 8), st); body.rotation.z = -Math.PI / 2 * p.facing; g.add(body);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 8), st); tip.position.x = p.facing * 0.26; tip.rotation.z = -Math.PI / 2 * p.facing; g.add(tip);
+        for (const s2 of [-1, 1]) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.01, 0.1), st); fin.position.set(-p.facing * 0.14, s2 * 0.06, 0); g.add(fin); }
+        const s = new THREE.Sprite(glowMat('#40c8ff')); s.position.x = -p.facing * 0.22; s.scale.set(0.7, 0.35, 1); g.add(s);
+        break;
+      }
+      case 'laser': {
+        const len = p.ex ? 3.6 : 3.0, r = p.ex ? 0.1 : 0.06;
+        const beam = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.7, len, 10), em(0x40e0ff, 2.6));
+        beam.rotation.z = -Math.PI / 2 * p.facing; beam.position.x = p.facing * len / 2; g.add(beam);
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r * 0.3, len, 8), new THREE.MeshBasicMaterial({ color: 0xe8ffff }));
+        core.rotation.z = -Math.PI / 2 * p.facing; core.position.x = p.facing * len / 2; g.add(core);
+        const s = new THREE.Sprite(glowMat('#80e8ff')); s.position.x = p.facing * 0.2; s.scale.set(1.2, 0.8, 1); g.add(s);
+        break;
+      }
+      case 'howl': {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.055, 6, 20), new THREE.MeshBasicMaterial({ color: 0xd8d0ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+        ring.rotation.y = Math.PI / 2; g.add(ring); g.userData.howlRing = ring;
+        const s = new THREE.Sprite(glowMat('#e8d8ff')); s.scale.set(1.4, 1.4, 1); g.add(s);
+        break;
+      }
       case 'clone': {
         const ghost = buildFighter(match.fighters[p.owner].charId, false);
         const och = match.fighters[p.owner].ch;
@@ -522,10 +573,13 @@ export class GameView {
       if (p.fx === 'rats') { o.position.y = 0; o.children.forEach((r) => { r.position.y = 0.05 + Math.abs(Math.sin(this.time * 28 + r.userData.ph)) * 0.04; }); }
       if (p.fx === 'crows') { o.visible = p.delay <= 0; o.children.forEach((c, i) => c.children.forEach((w) => { if (w.userData.s) w.rotation.z = w.userData.s * Math.sin(this.time * 30 + i) * 0.9; })); }
       if (p.fx === 'spikes') { o.position.y = 0; const k = p.delay > 0 ? 0.15 + (1 - p.delay / 8) * 0.2 : 1; o.scale.set(p.ex ? 1.6 : 1, k, 1); }
+      if (p.fx === 'missile') { o.rotation.z = Math.atan2(p.vy, Math.abs(p.vx) || 0.01) * -p.facing; if (Math.random() < 0.8) this.blood.aura(p.x - p.facing * 0.3, p.y, 0, 1, 0x40c8ff, 0.12, 0.01); }
+      if (p.fx === 'laser') { o.visible = p.delay <= 0; if (p.delay <= 0) { const k = 0.85 + Math.sin(this.time * 40) * 0.15; o.scale.set(1, k, k); if (Math.random() < 0.7) this.blood.aura(p.x + p.facing * (0.4 + Math.random() * 2.4), p.y, 0, 1, 0x80e8ff, 0.12, 0); } }
+      if (p.fx === 'howl') { const life0 = p.life0 || (p.life0 = p.life); const k = 1 + (life0 - p.life) * 0.025; o.scale.setScalar(k); if (o.userData.howlRing) o.userData.howlRing.material.opacity = 0.7 * Math.min(1, p.life / 20); if (Math.random() < 0.5) this.blood.aura(p.x, p.y, 0, 1, 0xd8d0ff, 0.15, 0); }
     }
     for (const [id, v] of this.proj) {
       if (!seen.has(id)) {
-        if (v.fx === 'spear' || v.fx === 'axe' || v.fx === 'chains' || v.fx === 'fireball' || v.fx === 'slash') this.blood.spark(v.obj.position.x, v.obj.position.y, 0.2, 10, 0xff4020, 1);
+        if (v.fx === 'spear' || v.fx === 'axe' || v.fx === 'chains' || v.fx === 'fireball' || v.fx === 'slash' || v.fx === 'missile' || v.fx === 'laser' || v.fx === 'howl') this.blood.spark(v.obj.position.x, v.obj.position.y, 0.2, 10, v.fx === 'howl' ? 0xd8d0ff : v.fx === 'missile' || v.fx === 'laser' ? 0x40c8ff : 0xff4020, 1);
         if (v.obj.userData.ring) { this.scene.remove(v.obj.userData.ring); dispose(v.obj.userData.ring); }
         this.scene.remove(v.obj); dispose(v.obj); this.proj.delete(id);
       }

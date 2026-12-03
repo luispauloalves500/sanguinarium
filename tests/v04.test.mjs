@@ -101,7 +101,7 @@ test('Nymera e Pestilus: 8 especiais, EX, 2 supers, transformação, 4 fatalidad
     for (const sp of ch.specials) assert.ok(ch.moves[sp.move] && ch.moves[sp.move].name && ch.moves[sp.move].kind === 'special', `${id} ${sp.move}`);
     const { buildLadder } = await import('../src/modes/arcade.js');
     const lad = buildLadder(id, 2);
-    assert.equal(lad.length, 6); assert.equal(new Set(lad.slice(0, 5).map((s) => s.p2)).size, 5); assert.equal(lad[5].p2, id);
+    assert.equal(lad.length, 8); assert.equal(new Set(lad.slice(0, 7).map((s) => s.p2)).size, 7); assert.equal(lad[7].p2, id);
     assert.ok(ENDINGS[id] && ENDINGS[id].title && ENDINGS[id].text.length >= 2, `${id} final`);
   }
 });
