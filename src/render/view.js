@@ -20,6 +20,44 @@ function glowMat(color) {
 const GTEX = {};
 const glowTex = (c) => GTEX[c] || (GTEX[c] = glowSprite(c));
 
+// rastro curto na ponta da arma / mão (v0.7); some no preset baixo
+class WeaponTrail {
+  constructor(scene, color = 0xff3040, n = 16) {
+    this.n = n;
+    this.pts = [];
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+    this.mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.line = new THREE.Line(geo, this.mat);
+    this.line.frustumCulled = false;
+    this.line.visible = false;
+    scene.add(this.line);
+    this._p = new THREE.Vector3();
+  }
+  update(tip, smear, on) {
+    if (!tip || (!on && smear < 0.04)) { this.line.visible = false; this.pts.length = 0; return; }
+    tip.getWorldPosition(this._p);
+    this.pts.push(this._p.x, this._p.y, this._p.z);
+    const max = this.n * 3;
+    if (this.pts.length > max) this.pts.splice(0, this.pts.length - max);
+    const arr = this.line.geometry.attributes.position.array;
+    const count = this.pts.length / 3;
+    for (let i = 0; i < this.n; i++) {
+      const j = Math.min(i, count - 1) * 3;
+      arr[i * 3] = this.pts[j]; arr[i * 3 + 1] = this.pts[j + 1]; arr[i * 3 + 2] = this.pts[j + 2];
+    }
+    this.line.geometry.attributes.position.needsUpdate = true;
+    this.line.geometry.setDrawRange(0, count);
+    this.mat.opacity = 0.2 + Math.min(1, smear) * 0.75;
+    this.line.visible = count > 1;
+  }
+  dispose() {
+    if (this.line.parent) this.line.parent.remove(this.line);
+    this.line.geometry.dispose();
+    this.mat.dispose();
+  }
+}
+
 export class GameView {
   constructor(canvas, settings, audio, hud) {
     this.settings = settings; this.audio = audio; this.hud = hud;
@@ -34,7 +72,7 @@ export class GameView {
     this.scene = new THREE.Scene();
     this.cam = new CameraRig(1);
     this.cam.reduceShake = !!settings.reduceShake;
-    this.blood = new BloodSystem(this.scene, settings.blood);
+    this.blood = new BloodSystem(this.scene, { ...settings.blood, quality: settings.quality });
     this.vfx = new Vfx(this.scene);
     this.vf = [];
     this.proj = new Map();
@@ -91,13 +129,14 @@ export class GameView {
   }
 
   setFighters(ids) {
-    for (const v of this.vf) { this.scene.remove(v.model.root); v.model.dispose(); }
+    for (const v of this.vf) { this.scene.remove(v.model.root); v.model.dispose(); if (v.trail) v.trail.dispose(); }
     this.vfx.clear();
     this.vf = ids.map((id, i) => {
       const model = buildFighter(id, i === 1 && ids[0] === ids[1]);
       model.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       this.scene.add(model.root);
-      const v = { id, model, anim: new Animator(id), sim: null, yaw: i === 0 ? Math.PI / 2 : -Math.PI / 2, chain: null, prison: null, aura: 0 };
+      const v = { id, model, anim: new Animator(id), sim: null, yaw: i === 0 ? Math.PI / 2 : -Math.PI / 2, chain: null, prison: null, aura: 0, trail: null };
+      if (this.settings.quality !== 'baixa') v.trail = new WeaponTrail(this.scene, 0xff3040);
       return v;
     });
     for (const p of this.proj.values()) { this.scene.remove(p.obj); }
@@ -118,10 +157,12 @@ export class GameView {
           const amt = Math.min(90, 8 + e.dmg * 0.45) * (e.counter ? 1.3 : 1);
           B.burst(e.x, e.y, 0.05, dir, amt, e.heavy ? 1.4 : 1);
           B.spark(e.x, e.y, 0.2, e.heavy ? 14 : 6, e.counter ? 0xffe060 : 0xffffff, 1.2);
-          if (e.heavy) { cam.shake(e.cinematic ? 0.3 : 0.18); B.decals.add(e.x + dir * 0.6, (Math.random() - 0.5) * 0.6, 0.12 + e.dmg * 0.002, new THREE.Color(0x3a0000), 3, 1.6); }
+          if (e.heavy) { cam.shake(e.cinematic ? 0.3 : 0.18); cam.punch(e.cinematic ? 0.85 : 0.45); B.decals.add(e.x + dir * 0.6, (Math.random() - 0.5) * 0.6, 0.12 + e.dmg * 0.002, new THREE.Color(0x3a0000), 3, 1.6); }
+          else cam.punch(0.16);
           A.play('hit', { heavy: e.heavy, slash: e.slash });
           if (this.arena) this.arena.cheer(e.heavy ? 0.4 : 0.15);
-          const v = this.vf[e.def]; if (v) v.flash = 1;
+          const v = this.vf[e.def]; if (v) { v.flash = 1; if (v.anim) v.anim.noteHit(e); }
+          const va = this.vf[e.att]; if (va && va.anim) va.anim.smear = Math.max(va.anim.smear || 0, e.heavy ? 0.9 : 0.4);
           if (e.counter) this.hud.message('CONTRA-ATAQUE!', 'small', 50);
           if (e.combo >= 2) this.hud.combo(e.att, e.combo, match.fighters[e.def].comboDmg);
           break;
@@ -142,9 +183,9 @@ export class GameView {
         case 'clash': B.spark(e.x, e.y, 0.2, 30, 0xff8040, 2); A.play('clash'); cam.shake(0.15); break;
         case 'teleport': { const f = match.fighters[e.who]; B.aura(f.x, 1, 0, 40, f.ch.aura || 0xff1838, 1.2, 0.03); A.play('teleport'); break; }
         case 'heal': { const f = match.fighters[e.who]; if (e.frame % 3 === 0) B.aura(f.x, 1, 0, 3, 0xff4060, 0.9, 0.03); if (e.frame % 15 === 0) A.play('heal'); break; }
-        case 'fury': { const f = match.fighters[e.who]; B.aura(f.x, 1, 0, 80, 0xff5010, 1.6, 0.05); A.play('fury'); this.hud.message(e.name.toUpperCase() + '!', 'big', 80); cam.shake(0.2); break; }
+        case 'fury': { const f = match.fighters[e.who]; B.aura(f.x, 1, 0, 80, 0xff5010, 1.6, 0.05); A.play('fury'); this.hud.message(e.name.toUpperCase() + '!', 'big', 80); cam.shake(0.2); cam.punch(0.7); break; }
         case 'furyEnd': break;
-        case 'super': this.hud.message(e.name.toUpperCase(), 'big', 70); A.play('super'); this.hud.flash(0.25); break;
+        case 'super': this.hud.message(e.name.toUpperCase(), 'big', 70); A.play('super'); this.hud.flash(0.25); cam.punch(0.9); cam.shake(0.15); break;
         case 'ex': this.hud.message('POTENCIALIZADO', 'small', 40); { const f = match.fighters[e.who]; B.spark(f.x, 1.2, 0.2, 20, 0xffb030, 1.4); } break;
         case 'special': break;
         case 'throw': A.play('throw'); break;
@@ -166,8 +207,8 @@ export class GameView {
         case 'denied': this.hud.message(e.text, 'small', 50); break;
         case 'fatalHint': this.hud.message(e.text, 'small', 40); break;
         case 'superHit': this.cineCtx = this.newCtx('super', e.id); break;
-        case 'fatality': this.cineCtx = this.newCtx('fatal', e.id); A.play('heartbeat'); break;
-        case 'ko': this.cam.shake(0.3); A.play('explosion'); break;
+        case 'fatality': this.cineCtx = this.newCtx('fatal', e.id); A.play('heartbeat'); cam.punch(0.6); break;
+        case 'ko': this.cam.shake(0.3); cam.punch(0.5); A.play('explosion'); break;
         // ---- arenas interativas
         case 'interact':
           if (e.kind === 'vault') { A.play('chain'); A.play('jump'); this.hud.message('CORRENTE DO MURO', 'small', 40); }
@@ -273,7 +314,13 @@ export class GameView {
     const wantYaw = f.facing > 0 ? Math.PI / 2 : -Math.PI / 2;
     v.yaw += (wantYaw - v.yaw) * (1 - Math.exp(-dt * 18));
     m.root.rotation.y = v.yaw;
+    const sm = v.anim.smear || 0;
+    if (m.rig && m.rig.body) m.rig.body.scale.set(1, 1 + sm * 0.035, 1 + sm * 0.18);
     m.root.visible = !f.hidden;
+    if (v.trail && m.rig && m.rig.weaponTip) {
+      const attacking = f.state === 'attack' || f.state === 'air';
+      v.trail.update(m.rig.weaponTip, sm, attacking && sm > 0.04);
+    }
     const tier = f.hp <= 250 ? 3 : f.hp <= 500 ? 2 : f.hp <= 750 ? 1 : 0;
     m.setDamageTier(tier);
     m.setFury(f.furyActive > 0, this.time);

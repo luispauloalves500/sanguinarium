@@ -10,8 +10,10 @@ export class CameraRig {
     this.shakeAmt = 0; this.reduceShake = false;
     this.cine = null; // { pos: Vector3, look: Vector3, speed }
     this.zoom = 0; // aproximação adicional
+    this.punchAmt = 0; // zoom curto no impacto (v0.7)
   }
   shake(a) { this.shakeAmt = Math.min(0.5, this.shakeAmt + a * (this.reduceShake ? 0.25 : 1)); }
+  punch(a) { this.punchAmt = Math.min(1.6, this.punchAmt + a * (this.reduceShake ? 0.4 : 1)); }
   setCine(pos, look, speed = 4) {
     if (!this.cine) this.cine = { pos: new THREE.Vector3(), look: new THREE.Vector3(), speed };
     // afasta a câmera proporcionalmente (mais em telas retrato)
@@ -34,7 +36,7 @@ export class CameraRig {
       const cy = Math.max(a.y, b.y) * 0.35;
       // v0.3: lutadores altos (Brakkor) afastam e elevam um pouco a câmera para a cabeça caber no quadro
       const tall = Math.max(0, Math.max((a.ch && a.ch.height) || 1.9, (b.ch && b.ch.height) || 1.9) - 2.0);
-      const z = 5.6 + sep * 0.48 - this.zoom + tall * 2.2;
+      const z = 5.6 + sep * 0.48 - this.zoom - this.punchAmt + tall * 2.2;
       tp = new THREE.Vector3(cx, 1.75 + cy + tall * 0.6, z); tl = new THREE.Vector3(cx, 1.12 + cy * 0.8 + tall * 0.5, 0);
     }
     const k = 1 - Math.exp(-dt * speed);
@@ -45,6 +47,8 @@ export class CameraRig {
       this.camera.position.x += (Math.random() - 0.5) * s; this.camera.position.y += (Math.random() - 0.5) * s;
       this.shakeAmt *= Math.exp(-dt * 9);
     }
+    if (this.punchAmt > 0.001) this.punchAmt *= Math.exp(-dt * 7);
+    else this.punchAmt = 0;
     this.camera.lookAt(this.look);
   }
   snap() { if (this.cine) { this.pos.copy(this.cine.pos); this.look.copy(this.cine.look); } }

@@ -2,7 +2,7 @@
 import os, zipfile, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = sys.argv[1] if len(sys.argv) > 1 else '/workspace/sanguinarium-build.zip'
-include = ['index.html', 'style.css', 'README.md', 'CHECKPOINTS.md', 'GDD.md', 'src', 'vendor']
+include = ['index.html', 'style.css', 'README.md', 'CHECKPOINTS.md', 'GDD.md', 'src', 'vendor', 'assets']
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     for item in include:
         p = os.path.join(root, item)

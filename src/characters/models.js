@@ -1,7 +1,9 @@
-// PLACEHOLDER: lutadores montados com primitivas 3D procedurais (sem GLB/rig final).
-// Registrado em CHECKPOINTS.md — substituir por modelos GLB com rig completo no CP02 final.
+// Lutadores: a Lilith usa o GLB do autor com retarget do animador; os demais ainda são placeholders procedurais.
 import * as THREE from 'three';
 import { glowSprite } from '../render/textures.js';
+import { getCachedLilith, buildLilithGlb, applyGlbPose, preloadLilith } from './lilith-glb.js';
+
+export { preloadLilith };
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.08, ...o });
 
@@ -56,6 +58,10 @@ const PALETTES = {
 
 
 export function buildFighter(charId, alt = false) {
+  if (charId === 'lilith') {
+    const gltf = getCachedLilith();
+    if (gltf) return buildLilithGlb(gltf, alt);
+  }
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
   const pelvis = new THREE.Group(); body.add(pelvis);
@@ -1190,6 +1196,7 @@ function buildMagnus(rig, dmg, c) {
 
 
 export function applyPose(fm, p, extra) {
+  if (fm.glb) { applyGlbPose(fm, p, extra || {}); return; }
   const r = fm.rig, d = r.dims;
   const legReach = (lx, k) => d.thigh * Math.cos(lx) + d.shin * Math.cos(lx + k);
   const legFwd = (lx, k) => -(d.thigh * Math.sin(lx) + d.shin * Math.sin(lx + k));

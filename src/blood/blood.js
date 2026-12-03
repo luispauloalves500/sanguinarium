@@ -6,18 +6,19 @@ const RED = [new THREE.Color(0x5a0000), new THREE.Color(0x420000), new THREE.Col
 
 export class BloodSystem {
   constructor(scene, opts) {
-    this.opts = opts; // { intensity: 0..2, persist: bool }
-    this.decals = new FloorDecals(scene, 460);
+    this.opts = opts; // { intensity: 0..2, persist: bool, quality }
+    const low = opts && opts.quality === 'baixa';
+    this.decals = new FloorDecals(scene, low ? 180 : 460);
     const dropMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25, metalness: 0.1, emissive: 0x220000 });
     this.drops = new ParticlePool(scene, {
-      count: 1100, geometry: new THREE.IcosahedronGeometry(0.03, 0), material: dropMat, gravity: 0.0045, drag: 0.992,
+      count: low ? 420 : 1100, geometry: new THREE.IcosahedronGeometry(0.03, 0), material: dropMat, gravity: 0.0045, drag: 0.992,
       onFloor: (p) => { if (Math.random() < 0.35) this.decals.add(p.x, p.z, 0.05 + p.size * 0.11 + Math.random() * 0.06, RED[(Math.random() * 4) | 0], 2.5, 1 + Math.random() * 0.8); },
     });
     const chunkMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-    this.chunks = new ParticlePool(scene, { count: 140, geometry: new THREE.BoxGeometry(0.09, 0.07, 0.08), material: chunkMat, gravity: 0.006, drag: 0.99 });
+    this.chunks = new ParticlePool(scene, { count: low ? 70 : 140, geometry: new THREE.BoxGeometry(0.09, 0.07, 0.08), material: chunkMat, gravity: 0.006, drag: 0.99 });
     const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffffff, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false });
-    this.sparks = new ParticlePool(scene, { count: 400, geometry: new THREE.TetrahedronGeometry(0.04), material: sparkMat, gravity: 0.002, floor: false, drag: 0.93 });
-    this.magic = new ParticlePool(scene, { count: 700, geometry: new THREE.OctahedronGeometry(0.05), material: sparkMat.clone(), gravity: -0.0006, floor: false, drag: 0.96 });
+    this.sparks = new ParticlePool(scene, { count: low ? 160 : 400, geometry: new THREE.TetrahedronGeometry(0.04), material: sparkMat, gravity: 0.002, floor: false, drag: 0.93 });
+    this.magic = new ParticlePool(scene, { count: low ? 260 : 700, geometry: new THREE.OctahedronGeometry(0.05), material: sparkMat.clone(), gravity: -0.0006, floor: false, drag: 0.96 });
     this.pools = [];
   }
   get k() { return this.opts.intensity ?? 1; }

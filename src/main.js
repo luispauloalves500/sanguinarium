@@ -11,6 +11,7 @@ import { TouchControls } from './ui/touch.js';
 import { Screens } from './ui/screens.js';
 import { PerfGovernor } from './render/perf.js';
 import { buildLadder, ENDINGS } from './modes/arcade.js';
+import { preloadLilith } from './characters/lilith-glb.js';
 
 export const VERSION = '0.6.0';
 
@@ -51,7 +52,17 @@ class App {
     window.addEventListener('pointerdown', () => this.audio.init(), { once: true });
     this.view.loadArena('coliseu');
     this.last = performance.now(); this.acc = 0; this.frames = 0;
-    document.getElementById('loading').classList.add('hidden');
+    this.ready = this._boot();
+  }
+  async _boot() {
+    const el = document.getElementById('loading');
+    try {
+      await preloadLilith();
+    } catch (e) {
+      console.warn('[sanguinarium] modelo da Lilith indisponível, usando placeholder', e);
+      this.errors.push(String(e && e.message || e));
+    }
+    if (el) el.classList.add('hidden');
     requestAnimationFrame((t) => this.loop(t));
   }
   loadSettings() { try { return JSON.parse(localStorage.getItem('sanguinarium.settings') || '{}'); } catch (e) { return {}; } }
@@ -85,7 +96,8 @@ class App {
     this.screens.key(code);
   }
 
-  startMatch(cfg) {
+  async startMatch(cfg) {
+    if (this.ready) await this.ready;
     this.cfg = cfg;
     const training = cfg.mode === 'training';
     this.devices.clearQueue();
