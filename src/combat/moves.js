@@ -129,7 +129,7 @@ lilithMoves.lp.chainName = 'Dança Carmesim';
 
 const lilithProj = {
   spear: { vx: 0.21, y: 1.3, box: [-0.45, -0.15, 0.45, 0.15], life: 60, clash: true, fx: 'spear',
-    hit: hit(0, 0, null, 65, 'mid', { hs: 20, bs: 12, push: 0.08 }), ex: { vx: 0.26, dmg: 95 } },
+    hit: hit(0, 0, null, 60, 'mid', { hs: 20, bs: 12, push: 0.08 }), ex: { vx: 0.26, dmg: 90 } },
   rain: { vx: 0, y: 4.2, vy: -0.16, delay: 14, box: [-0.35, -0.5, 0.35, 0.5], life: 40, clash: false, fx: 'rain',
     hit: hit(0, 0, null, 85, 'overhead', { hs: 24, bs: 14, push: 0.04, heavy: true }), ex: { dmg: 120 }, exSpread: true },
   spikes: { vx: 0, y: 0, delay: 8, box: [-0.6, 0, 0.6, 1.3], life: 12, clash: false, fx: 'spikes', ground: true,
@@ -425,12 +425,12 @@ const rx99Moves = {
   grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 28, [], { anim: 'grab' }),
   // ---- especiais
   missil: mv('missil', 'Míssil Teleguiado', 36, [], { kind: 'special', anim: 'cast', spawn: [{ f: 14, proj: 'missile' }] }),
-  investida_pistao: mv('investida_pistao', 'Investida do Pistão', 46, [hit(10, 22, [0.2, 0.4, 1.45, 2.0], 72, 'mid', { kd: true, launch: 0.08, hs: 28, bs: 15, push: 0.14, heavy: true })],
+  investida_pistao: mv('investida_pistao', 'Investida do Pistão', 46, [hit(10, 22, [0.2, 0.4, 1.45, 2.0], 68, 'mid', { kd: true, launch: 0.08, hs: 28, bs: 15, push: 0.14, heavy: true })],
     { kind: 'special', anim: 'charge', vel: [{ f0: 6, f1: 22, vx: 0.22 }], armor: [4, 22] }),
   laser: mv('laser', 'Laser de Corte', 44, [], { kind: 'special', anim: 'cast', spawn: [{ f: 14, proj: 'laser' }] }),
-  sobrecarga: mv('sobrecarga', 'Sobrecarga Elétrica', 50, [hit(12, 18, [-1.3, 0, 1.6, 2.2], 58, 'mid', { effect: 'freeze', freeze: 40, shock: true, kd: false, hs: 26, bs: 12, push: 0.08, heavy: true })],
+  sobrecarga: mv('sobrecarga', 'Sobrecarga Elétrica', 50, [hit(12, 18, [-1.3, 0, 1.6, 2.2], 54, 'mid', { effect: 'freeze', freeze: 36, shock: true, kd: false, hs: 26, bs: 12, push: 0.08, heavy: true })],
     { kind: 'special', anim: 'roar', invuln: [1, 10] }),
-  punho_hidraulico: mv('punho_hidraulico', 'Punho Hidráulico', 44, [hit(16, 20, [0.25, 0.6, 1.7, 2.0], 95, 'mid', { kd: true, launch: 0.07, hs: 30, bs: 16, push: 0.14, heavy: true, hitstop: 12 })],
+  punho_hidraulico: mv('punho_hidraulico', 'Punho Hidráulico', 44, [hit(16, 20, [0.25, 0.6, 1.7, 2.0], 90, 'mid', { kd: true, launch: 0.07, hs: 30, bs: 16, push: 0.14, heavy: true, hitstop: 12 })],
     { kind: 'special', anim: 'smash', armor: [3, 16] }),
   barragem: mv('barragem', 'Barragem de Mísseis', 48, [], { kind: 'special', anim: 'castUp', spawn: [{ f: 12, proj: 'swarm' }] }),
   canhao: mv('canhao', 'Canhão de Plasma', 46, [hit(6, 12, [0.0, 0.7, 1.25, 2.7], 74, 'mid', { launch: 0.24, kd: true, hs: 30, bs: 16, heavy: true, push: 0.02 })],
@@ -450,11 +450,11 @@ rx99Moves.lp.chainName = 'Sequência de Pistão';
 
 const rx99Proj = {
   missile: { vx: 0.16, vy: 0.02, y: 1.35, box: [-0.3, -0.2, 0.35, 0.2], life: 70, clash: true, fx: 'missile', home: true,
-    hit: hit(0, 0, null, 62, 'mid', { hs: 22, bs: 13, push: 0.08, heavy: true }), ex: { vx: 0.2, dmg: 85 }, exSpread: true },
+    hit: hit(0, 0, null, 56, 'mid', { hs: 22, bs: 13, push: 0.08, heavy: true }), ex: { vx: 0.2, dmg: 80 }, exSpread: true },
   laser: { vx: 0, y: 1.25, delay: 10, box: [-0.15, -0.18, 3.0, 0.18], life: 16, clash: false, fx: 'laser',
-    hit: hit(0, 0, null, 80, 'mid', { hs: 26, bs: 14, push: 0.1, slash: true, heavy: true }), ex: { dmg: 110, wide: 0.5 } },
+    hit: hit(0, 0, null, 74, 'mid', { hs: 26, bs: 14, push: 0.1, slash: true, heavy: true }), ex: { dmg: 100, wide: 0.5 } },
   swarm: { vx: 0.12, vy: 0.04, y: 1.8, box: [-0.22, -0.18, 0.22, 0.18], life: 55, clash: true, fx: 'missile', home: true,
-    hit: hit(0, 0, null, 28, 'mid', { hs: 16, bs: 10, push: 0.03 }), ex: { dmg: 40, vx: 0.15 }, exSpread: true },
+    hit: hit(0, 0, null, 25, 'mid', { hs: 16, bs: 10, push: 0.03 }), ex: { dmg: 36, vx: 0.15 }, exSpread: true },
 };
 
 // ---------------- FENRAKK, A BESTA LUNAR (v0.5) ----------------
@@ -487,12 +487,12 @@ const fenrakkMoves = {
   grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
   // ---- especiais
   corte_lunar: mv('corte_lunar', 'Corte Lunar', 36, [
-    hit(8, 10, [0.15, 0.6, 1.45, 1.8], 28, 'mid', { hs: 16, bs: 10, push: 0.02, slash: true }),
-    hit(16, 19, [0.15, 0.5, 1.55, 1.85], 40, 'mid', { hs: 22, bs: 12, push: 0.1, slash: true }),
+    hit(8, 10, [0.15, 0.6, 1.45, 1.8], 32, 'mid', { hs: 16, bs: 10, push: 0.02, slash: true }),
+    hit(16, 19, [0.15, 0.5, 1.55, 1.85], 44, 'mid', { hs: 22, bs: 12, push: 0.1, slash: true }),
   ], { kind: 'special', anim: 'claw', vel: [{ f0: 5, f1: 18, vx: 0.16 }], multi: true }),
   salto_predador: mv('salto_predador', 'Salto do Predador', 50, [hit(28, 34, [-0.5, 0, 1.6, 1.5], 85, 'overhead', { kd: true, launch: 0.08, hs: 30, bs: 16, push: 0.1, heavy: true, slash: true })],
     { kind: 'special', anim: 'leap', leap: { f0: 6, f1: 28, h: 1.5 }, vel: [{ f0: 6, f1: 26, vx: 0.14 }], invuln: [8, 26] }),
-  mordida: mv('mordida', 'Mordida da Besta', 40, [hit(10, 14, [0.15, 0.7, 1.25, 1.7], 70, 'mid', { hs: 24, bs: 13, push: 0.06, heavy: true, heal: 35 })],
+  mordida: mv('mordida', 'Mordida da Besta', 40, [hit(10, 14, [0.15, 0.7, 1.25, 1.7], 76, 'mid', { hs: 24, bs: 13, push: 0.06, heavy: true, heal: 40 })],
     { kind: 'special', anim: 'lunge', vel: [{ f0: 5, f1: 13, vx: 0.2 }] }),
   uivo: mv('uivo', 'Uivo da Lua', 42, [], { kind: 'special', anim: 'roar', spawn: [{ f: 14, proj: 'howl' }] }),
   danca_garras: mv('danca_garras', 'Dança das Garras', 52, [
@@ -502,7 +502,7 @@ const fenrakkMoves = {
     hit(26, 28, [0.1, 0.6, 1.45, 1.8], 16, 'mid', { hs: 14, bs: 8, push: 0.01, slash: true }),
     hit(34, 37, [0.1, 0.5, 1.55, 1.9], 30, 'mid', { hs: 24, bs: 12, push: 0.12, kd: true, launch: 0.08, slash: true }),
   ], { kind: 'special', anim: 'flurry', vel: [{ f0: 6, f1: 34, vx: 0.06 }], multi: true }),
-  investida_besta: mv('investida_besta', 'Investida Bestial', 40, [hit(9, 18, [0.15, 0.4, 1.4, 1.8], 68, 'mid', { hs: 22, bs: 13, push: 0.12, slash: true })],
+  investida_besta: mv('investida_besta', 'Investida Bestial', 40, [hit(9, 18, [0.15, 0.4, 1.4, 1.8], 74, 'mid', { hs: 22, bs: 13, push: 0.12, slash: true })],
     { kind: 'special', anim: 'lunge', vel: [{ f0: 5, f1: 18, vx: 0.26 }], invuln: [4, 12] }),
   garra_ceu: mv('garra_ceu', 'Garra do Céu', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.65], 72, 'mid', { launch: 0.26, kd: true, hs: 30, bs: 16, heavy: true, slash: true, push: 0.02 })],
     { kind: 'special', anim: 'claw' }),
@@ -521,7 +521,7 @@ fenrakkMoves.lp.chainName = 'Garras Gêmeas';
 
 const fenrakkProj = {
   howl: { vx: 0.18, y: 1.15, box: [-0.45, -0.4, 0.45, 0.5], life: 55, clash: true, fx: 'howl',
-    hit: hit(0, 0, null, 55, 'mid', { hs: 22, bs: 12, push: 0.1 }), ex: { vx: 0.24, dmg: 80, effect: 'freeze', freeze: 35, shock: false } },
+    hit: hit(0, 0, null, 62, 'mid', { hs: 22, bs: 12, push: 0.1 }), ex: { vx: 0.24, dmg: 88, effect: 'freeze', freeze: 35, shock: false } },
 };
 
 
@@ -574,7 +574,7 @@ export const CHARACTERS = {
   lilith: {
     id: 'lilith', name: 'Lilith', title: 'a Bruxa Carmesim',
     bio: 'Feiticeira de controle de espaço: lanças, teletransporte, clones e regeneração limitada.',
-    height: 1.8, walkF: 0.055, walkB: 0.047, jumpVX: 0.072,
+    height: 1.8, walkF: 0.053, walkB: 0.046, jumpVX: 0.07,
     moves: lilithMoves, projectiles: lilithProj,
     specials: [
       { move: 'lanca', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -608,7 +608,7 @@ export const CHARACTERS = {
   kazuro: {
     id: 'kazuro', name: 'Kazuro', title: 'o Samurai Amaldiçoado', proposalNames: true,
     bio: 'Espadachim veloz possuído por uma entidade demoníaca. Cortes espectrais, contra-ataques, investidas e duplicatas.',
-    height: 1.85, walkF: 0.057, walkB: 0.048, jumpVX: 0.072,
+    height: 1.85, walkF: 0.059, walkB: 0.05, jumpVX: 0.074,
     moves: kazuroMoves, projectiles: kazuroProj,
     specials: [
       { move: 'corte_espectral', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -643,7 +643,7 @@ export const CHARACTERS = {
   brakkor: {
     id: 'brakkor', name: 'Brakkor', title: 'o Devorador', proposalNames: true,
     bio: 'Demônio gigante e lento que esmaga com agarrões, fogo infernal, terremotos e investidas que não se detêm.',
-    height: 2.35, width: 1.2, walkF: 0.045, walkB: 0.032, jumpVX: 0.055,
+    height: 2.35, width: 1.2, walkF: 0.047, walkB: 0.034, jumpVX: 0.055,
     moves: brakkorMoves, projectiles: brakkorProj,
     specials: [
       { move: 'bola_fogo', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -677,7 +677,7 @@ export const CHARACTERS = {
   nymera: {
     id: 'nymera', name: 'Nymera', title: 'a Rainha Glacial', proposalNames: true,
     bio: 'Assassina de gelo que controla o espaço: lanças e espinhos glaciais, armadilhas que congelam e clones de gelo que punem quem ataca.',
-    height: 1.78, walkF: 0.055, walkB: 0.05, jumpVX: 0.074,
+    height: 1.78, walkF: 0.057, walkB: 0.05, jumpVX: 0.074,
     moves: nymeraMoves, projectiles: nymeraProj,
     specials: [
       { move: 'lanca_gelo', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -760,7 +760,7 @@ export const CHARACTERS = {
       { move: 'propulsao', cmd: SPECIAL_CMDS.ddK },
     ],
     superMove: 'protocolo_omega', superMove2: 'nucleo_critico',
-    throwName: 'Esmagamento Hidráulico', throwDmg: 110,
+    throwName: 'Esmagamento Hidráulico', throwDmg: 105,
     transform: 'Modo Extermínio',
     winPose: 'winRx99', aura: 0x40c0ff, superRange: 2.4,
     combos: [
@@ -782,7 +782,7 @@ export const CHARACTERS = {
   fenrakk: {
     id: 'fenrakk', name: 'Fenrakk', title: 'a Besta Lunar', proposalNames: true,
     bio: 'Licantropo rápido e agressivo: garras em sequência, mordidas que roubam vida, saltos predadores e o uivo da lua.',
-    height: 1.92, walkF: 0.06, walkB: 0.052, jumpVX: 0.078,
+    height: 1.92, walkF: 0.062, walkB: 0.053, jumpVX: 0.08,
     moves: fenrakkMoves, projectiles: fenrakkProj,
     specials: [
       { move: 'corte_lunar', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
