@@ -1531,3 +1531,120 @@ Object.assign(SUPERS, {
     cam.setCine(V(mid - Math.sin(f * 0.018) * 3.2 * dir, 1.8 + f * 0.004, 4.0), V(dx, 1.4, 0), 3);
   },
 });
+
+Object.assign(FATALITIES, {
+  // ---------------- AZRAEL: Julgamento Divino — raios caem do céu e rasgam o condenado
+  julgamento_divino(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xffe080;
+    pose(att, f < 30 ? 'castUp_w' : f < 250 ? 'castUp_s' : 'winAzrael', { speed: 6 });
+    const hits = [50, 80, 110, 150];
+    pose(def, f < 210 ? (hits.some((h) => f >= h && f < h + 8) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 210 ? 0.4 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.35); ctx.view.darken(3.0); });
+    hits.forEach((h, i) => ctx.once('b' + i, h, () => {
+      const from = V(dx + (i - 1.5) * 0.35, 5.5, (i % 2 ? 0.3 : -0.3));
+      laserBeam(vfx, from, V(dx, 1.1, 0), 0.45, GOLD, 0.1);
+      blood.spark(dx, 1.2, 0, 50, GOLD, 1.5); blood.burst(dx, 1.2, 0, i % 2 ? dir : -dir, 28, 0.9);
+      audio.play('explosion'); cam.shake(0.25);
+    }));
+    ctx.once('boom', 210, () => {
+      laserBeam(vfx, V(dx, 7, 0), V(dx, 0.2, 0), 0.8, 0xfff4c0, 0.16);
+      blood.spark(dx, 1.3, 0, 140, GOLD, 2.2); blood.burst(dx, 1.2, 0, dir, 110, 1.6);
+      audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0xffe080, 50, 0.7, dx, 1.4, 1); blood.pool(dx, 0.2, 1.1);
+    });
+    cam.setCine(V(mid + Math.sin(f * 0.02) * 3.0 * dir, 1.8 + f * 0.003, 3.8), V(dx, 1.3, 0), 3);
+  },
+  // ---------------- AZRAEL: Asas da Morte — as asas se fecham e fatiam o corpo
+  asas_da_morte(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xffe080;
+    pose(att, f < 24 ? 'lunge_s' : f < 200 ? 'katana_s' : 'winAzrael', { speed: 10 });
+    const hits = [36, 60, 84, 120];
+    pose(def, f < 200 ? (hits.some((h) => f >= h && f < h + 8) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 200 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.6); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      slashArc(vfx, dx, 1.2, 0, [0, 0, i * 0.7], GOLD, 1.1, 0.3);
+      afterimage(vfx, 'azrael', GOLD, 'katana_s', att.x - dir * 0.3, 0, dx, 0.3, 1, 0.4);
+      blood.burst(dx, 1.15, 0, i % 2 ? dir : -dir, 32, 1.0); audio.play('hit', { slash: true }); cam.shake(0.2);
+    }));
+    ctx.once('boom', 200, () => { blood.burst(dx, 1.2, 0, dir, 120, 1.7); blood.spark(dx, 1.2, 0, 90, GOLD, 1.8); audio.play('gore'); cam.shake(0.6); ctx.hud.flash(); blood.pool(dx, 0.2, 1.15); });
+    cam.setCine(V(mid + Math.sin(f * 0.05) * 2.6 * dir, 1.4, 3.2), V(dx, 1.2, 0), 3.4);
+  },
+  // ---------------- AZRAEL: Queda do Céu (proposta) — arrasta o inimigo ao céu e despenca
+  queda_do_ceu(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xffe080;
+    const lift = f < 40 ? 0 : f < 160 ? Math.min(3.2, (f - 40) * 0.035) : Math.max(0, 3.2 - (f - 160) * 0.08);
+    pose(att, f < 40 ? 'leap_w' : f < 160 ? 'leap_s' : f < 220 ? 'overhead_s' : 'winAzrael', { speed: 10, lift });
+    pose(def, f < 200 ? 'hitHigh' : 'tumble', { speed: 16, lift: lift * 0.9 });
+    ctx.once('fx', 1, () => { audio.play('heavyWhoosh'); ctx.hud.flash(0.3); ctx.view.darken(2.8); });
+    ctx.once('grab', 28, () => { audio.play('hit', { heavy: true }); cam.shake(0.2); });
+    if (f > 40 && f < 160 && f % 4 === 0) blood.aura(dx, 1.2 + lift, 0, 2, GOLD, 0.3, 0.01);
+    ctx.once('drop', 200, () => {
+      blood.spark(dx, 0.4, 0, 140, GOLD, 2.0); blood.burst(dx, 0.5, 0, dir, 100, 1.6);
+      audio.play('explosion'); audio.play('gore'); cam.shake(0.7); ctx.hud.flash(); ctx.view.flash(0xffe080, 40, 0.6, dx, 0.8, 1); blood.pool(dx, 0.2, 1.3);
+    });
+    cam.setCine(V(mid + dir * 1.4, 1.6 + lift * 0.6, 3.4 + lift * 0.2), V(dx, 1.0 + lift * 0.7, 0), 3);
+  },
+  // ---------------- AZRAEL: Crucifixão de Luz (proposta) — um xis de luz rasga o corpo
+  crucifixao_luz(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xffe080;
+    pose(att, f < 30 ? 'cast_w' : f < 230 ? 'castUp_s' : 'winAzrael', { speed: 6 });
+    pose(def, f < 90 ? 'dizzy' : f < 230 ? 'hitHigh' : 'tumble', { speed: 14, lift: f >= 230 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('magic'); ctx.hud.flash(0.35); ctx.view.darken(2.8); });
+    ctx.once('cross1', 70, () => {
+      laserBeam(vfx, V(dx - 2.2, 3.2, 0), V(dx + 2.2, -0.2, 0), 1.2, GOLD, 0.12);
+      audio.play('hit', { slash: true }); cam.shake(0.25); blood.spark(dx, 1.2, 0, 40, GOLD, 1.3);
+    });
+    ctx.once('cross2', 100, () => {
+      laserBeam(vfx, V(dx + 2.2, 3.2, 0), V(dx - 2.2, -0.2, 0), 1.2, GOLD, 0.12);
+      audio.play('hit', { slash: true, heavy: true }); cam.shake(0.3); blood.burst(dx, 1.2, 0, dir, 50, 1.1);
+    });
+    ctx.once('boom', 230, () => {
+      blood.spark(dx, 1.3, 0, 150, GOLD, 2.2); blood.burst(dx, 1.2, 0, dir, 110, 1.6);
+      audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0xfff4c0, 50, 0.7, dx, 1.4, 1); blood.pool(dx, 0.2, 1.2);
+    });
+    cam.setCine(V(mid - Math.sin(f * 0.02) * 2.8 * dir, 1.5, 3.5), V(dx, 1.25, 0), 3);
+  },
+});
+Object.assign(SUPERS, {
+  // ---------------- AZRAEL: Queda do Éden (proposta) — mergulhos e cortes alados
+  queda_eden(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xffe080;
+    const hits = [28, 52, 76];
+    pose(att, f < 20 ? 'leap_w' : f < 120 ? (hits.some((h) => f >= h && f < h + 8) ? 'katana_s' : 'lunge_s') : 'leap_s', { speed: 12, lift: f < 20 || (f > 110 && f < 128) ? 0.55 : 0 });
+    pose(def, f < 128 ? (hits.some((h) => f >= h && f < h + 6) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 18, lift: f >= 128 ? 0.3 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); ctx.hud.flash(0.4); ctx.view.darken(2.4); });
+    hits.forEach((h, i) => ctx.once('h' + i, h, () => {
+      afterimage(vfx, 'azrael', GOLD, 'katana_s', att.x - dir * (0.35 + i * 0.1), 0, dx, 0.35, 1, 0.45);
+      slashArc(vfx, dx, 1.15, 0, [0, 0, i * 0.8], GOLD, 0.95, 0.28);
+      blood.burst(dx, 1.15, 0, i % 2 ? dir : -dir, 28, 0.9); audio.play('hit', { slash: true }); cam.shake(0.18);
+    }));
+    ctx.once('boom', 128, () => { blood.burst(dx, 1.2, 0, dir, 110, 1.6); blood.spark(dx, 1.2, 0, 80, GOLD, 1.6); audio.play('gore'); audio.play('hit', { heavy: true, slash: true }); cam.shake(0.55); ctx.hud.flash(); blood.pool(dx, 0.2, 1.0); });
+    cam.setCine(V(mid + Math.sin(f * 0.06) * 2.8 * dir, 1.4, 3.2), V(dx, 1.2, 0), 3.5);
+  },
+  // ---------------- AZRAEL: Evangelho Negro (proposta) — coroação de raios
+  evangelho_negro(ctx) {
+    const { f, att, def, dir, cam, blood, vfx, audio } = ctx;
+    const ax = att.x, dx = def.x, mid = (ax + dx) / 2;
+    const GOLD = 0xffe080;
+    pose(att, f < 30 ? 'castUp_w' : f < 140 ? 'castUp_s' : 'winAzrael', { speed: 6 });
+    const hits = [40, 80];
+    pose(def, f < 140 ? (hits.some((h) => f >= h && f < h + 10) ? 'hitHigh' : 'dizzy') : 'tumble', { speed: 16, lift: f >= 140 ? 0.35 : 0 });
+    ctx.once('fx', 1, () => { audio.play('super'); audio.play('magic'); ctx.hud.flash(0.4); ctx.view.darken(2.8); });
+    hits.forEach((h, i) => ctx.once('w' + i, h, () => {
+      laserBeam(vfx, V(dx + (i ? 0.4 : -0.4), 5.5, 0), V(dx, 1.1, 0), 0.5, GOLD, 0.1);
+      blood.spark(dx, 1.2, 0, 50, GOLD, 1.4); blood.burst(dx, 1.2, 0, dir, 40, 1.0); audio.play('hit', { heavy: true }); cam.shake(0.3);
+    }));
+    if (f > 20 && f < 140 && f % 3 === 0) blood.aura(dx, 0.4 + Math.random() * 2, 0, 3, GOLD, 0.5, 0.01);
+    ctx.once('boom', 140, () => { blood.spark(dx, 1.4, 0, 140, GOLD, 2.2); blood.burst(dx, 1.3, 0, dir, 120, 1.7); audio.play('explosion'); audio.play('gore'); cam.shake(0.65); ctx.hud.flash(); ctx.view.flash(0xffe080, 40, 0.7, dx, 1.4, 1); blood.pool(dx, 0.2, 1.2); });
+    cam.setCine(V(mid - Math.sin(f * 0.018) * 3.2 * dir, 1.8 + f * 0.004, 4.0), V(dx, 1.4, 0), 3);
+  },
+});

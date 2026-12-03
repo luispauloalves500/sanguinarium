@@ -525,6 +525,72 @@ const fenrakkProj = {
 };
 
 
+
+const azraelMoves = {
+  lp: mv('lp', 'Corte Alado', 13, [hit(4, 6, [0.25, 1.1, 1.15, 1.65], 26, 'high', { hs: 14, bs: 10, slash: true })],
+    { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'katana' }),
+  lp2: mv('lp2', 'Corte Alado (2)', 15, [hit(4, 6, [0.25, 1.1, 1.2, 1.65], 26, 'high', { hs: 14, bs: 10, slash: true })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
+  hp: mv('hp', 'Golpe Serafim', 28, [hit(9, 12, [0.25, 0.85, 1.5, 1.8], 56, 'mid', { hs: 18, bs: 13, push: 0.1, slash: true, heavy: true })],
+    { cancel: ['hk', ...STD_CANCEL], anim: 'katana' }),
+  lk: mv('lk', 'Chute Celeste', 17, [hit(5, 7, [0.25, 0.4, 1.3, 0.95], 34, 'mid', { hs: 15, bs: 10 })],
+    { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
+  lk2: mv('lk2', 'Chute Celeste (2)', 18, [hit(5, 7, [0.25, 0.9, 1.3, 1.55], 34, 'high', { hs: 16, bs: 10 })],
+    { cancel: ['hp', ...STD_CANCEL], anim: 'kickHigh', chainOnly: true }),
+  hk: mv('hk', 'Chute das Asas', 30, [hit(10, 13, [0.25, 0.9, 1.55, 1.8], 66, 'high', { hs: 20, bs: 14, push: 0.11, heavy: true })],
+    { cancel: STD_CANCEL, anim: 'kickHigh' }),
+  clp: mv('clp', 'Corte Baixo', 14, [hit(4, 6, [0.25, 0.5, 1.1, 0.95], 22, 'mid', { hs: 13, bs: 9, slash: true })],
+    { crouch: true, cancel: ['clp', 'chp', ...STD_CANCEL], anim: 'cjab' }),
+  chp: mv('chp', 'Ascensão Alada', 30, [hit(7, 10, [0.1, 0.8, 1.05, 2.4], 76, 'mid', { launch: 0.24, kd: true, hs: 30, bs: 13, heavy: true, slash: true, push: 0.03 })],
+    { crouch: true, cancel: ['special'], anim: 'uppercut' }),
+  clk: mv('clk', 'Rasteira Alada', 17, [hit(5, 7, [0.25, 0, 1.3, 0.35], 26, 'low', { hs: 13, bs: 9 })],
+    { crouch: true, cancel: ['clk', 'special'], anim: 'clow' }),
+  chk: mv('chk', 'Rasteira', 32, [hit(9, 12, [0.25, 0, 1.6, 0.35], 58, 'low', { kd: true, launch: 0.07, hs: 30, bs: 12, heavy: true })],
+    { crouch: true, anim: 'sweep' }),
+  jlp: mv('jlp', 'Corte Aéreo', 40, [hit(3, 16, [0.05, 0.6, 0.95, 1.25], 28, 'overhead', { hs: 15, bs: 9, slash: true })], { air: true, anim: 'jpunch' }),
+  jhp: mv('jhp', 'Golpe das Plumas', 40, [hit(6, 16, [0.05, 0.1, 1.2, 1.35], 62, 'overhead', { hs: 19, bs: 12, slash: true, heavy: true })], { air: true, anim: 'jaxe' }),
+  jlk: mv('jlk', 'Joelhada Celeste', 40, [hit(3, 16, [0.05, 0.3, 0.9, 0.95], 32, 'overhead', { hs: 15, bs: 9 })], { air: true, anim: 'jknee' }),
+  jhk: mv('jhk', 'Chute Voador', 40, [hit(6, 15, [0.15, 0.35, 1.25, 1.0], 66, 'overhead', { hs: 19, bs: 12, heavy: true })], { air: true, anim: 'jkick' }),
+  grab_whiff: mv('grab_whiff', 'Agarrão (errou)', 24, [], { anim: 'grab' }),
+  // ---- especiais
+  corte_alado: mv('corte_alado', 'Corte Alado', 36, [], { kind: 'special', anim: 'katana', spawn: [{ f: 10, proj: 'feather' }] }),
+  mergulho_celeste: mv('mergulho_celeste', 'Mergulho Celeste', 52, [hit(28, 36, [-0.55, 0, 1.65, 1.6], 86, 'overhead', { kd: true, launch: 0.1, hs: 30, bs: 16, push: 0.1, heavy: true, slash: true })],
+    { kind: 'special', anim: 'leap', leap: { f0: 6, f1: 28, h: 1.7 }, vel: [{ f0: 6, f1: 26, vx: 0.15 }], invuln: [8, 26] }),
+  raio_celeste: mv('raio_celeste', 'Raio Celeste', 42, [], { kind: 'special', anim: 'castUp', spawn: [{ f: 12, proj: 'bolt', atTarget: true }] }),
+  asas_cortantes: mv('asas_cortantes', 'Asas Cortantes', 50, [
+    hit(8, 10, [0.1, 0.5, 1.45, 1.9], 16, 'mid', { hs: 14, bs: 8, push: 0.01, slash: true }),
+    hit(14, 16, [0.1, 0.5, 1.45, 1.9], 16, 'mid', { hs: 14, bs: 8, push: 0.01, slash: true }),
+    hit(20, 22, [0.1, 0.5, 1.5, 1.95], 16, 'mid', { hs: 14, bs: 8, push: 0.01, slash: true }),
+    hit(28, 32, [0.1, 0.4, 1.6, 2.0], 32, 'mid', { hs: 24, bs: 12, push: 0.12, kd: true, launch: 0.1, slash: true }),
+  ], { kind: 'special', anim: 'flurry', vel: [{ f0: 6, f1: 30, vx: 0.07 }], multi: true }),
+  investida_serafim: mv('investida_serafim', 'Investida Serafim', 40, [hit(9, 18, [0.15, 0.4, 1.45, 1.85], 74, 'mid', { hs: 22, bs: 13, push: 0.12, slash: true })],
+    { kind: 'special', anim: 'lunge', vel: [{ f0: 5, f1: 18, vx: 0.26 }], invuln: [4, 12] }),
+  asa_ascendente: mv('asa_ascendente', 'Asa Ascendente', 42, [hit(5, 11, [0.0, 0.5, 1.2, 2.7], 74, 'mid', { launch: 0.28, kd: true, hs: 30, bs: 16, heavy: true, slash: true, push: 0.02 })],
+    { kind: 'special', anim: 'katana' }),
+  juizo_raio: mv('juizo_raio', 'Juízo do Raio', 44, [hit(12, 20, [-1.6, 0, 1.6, 2.3], 70, 'mid', { hs: 24, bs: 14, push: 0.08, effect: 'freeze', shock: true, freeze: 28 })],
+    { kind: 'special', anim: 'castUp' }),
+  ascensao: mv('ascensao', 'Ascensão', 34, [], { kind: 'special', anim: 'vanish', invuln: [3, 22], script: 'teleport', hideFrames: [5, 18], exMove: 'ascensao_ex' }),
+  ascensao_ex: mv('ascensao_ex', 'Ascensão (pot.)', 28, [hit(3, 9, [0.0, 0.4, 1.3, 1.9], 68, 'mid', { hs: 22, bs: 14, push: 0.1, slash: true })],
+    { kind: 'special', anim: 'katana', invuln: [0, 4] }),
+  // ---- supers
+  queda_eden: mv('queda_eden', 'Queda do Éden', 50, [hit(9, 15, [0.2, 0.3, 2.2, 2.1], 0, 'mid', { effect: 'cinematic', bs: 12, push: 0.1 })],
+    { kind: 'super', anim: 'leap', invuln: [0, 10],
+      seq: { dur: 155, hits: [{ f: 28, dmg: 50 }, { f: 52, dmg: 50 }, { f: 76, dmg: 50 }, { f: 128, dmg: 150 }] } }),
+  evangelho_negro: mv('evangelho_negro', 'Evangelho Negro', 54, [hit(12, 18, [0.2, 0.2, 2.4, 2.3], 0, 'mid', { effect: 'cinematic', bs: 14, push: 0.08 })],
+    { kind: 'super', anim: 'castUp', invuln: [0, 12],
+      seq: { dur: 165, hits: [{ f: 40, dmg: 70 }, { f: 80, dmg: 70 }, { f: 140, dmg: 190 }] } }),
+};
+azraelMoves.lp.chainName = 'Cortes Alados';
+
+const azraelProj = {
+  feather: { vx: 0.21, y: 1.25, box: [-0.35, -0.35, 0.55, 0.45], life: 50, clash: true, fx: 'feather',
+    hit: hit(0, 0, null, 54, 'mid', { hs: 18, bs: 11, push: 0.08, slash: true }), ex: { vx: 0.28, dmg: 78 } },
+  bolt: { vx: 0, y: 4.4, vy: -0.18, delay: 14, box: [-0.35, -0.7, 0.35, 0.7], life: 40, clash: false, fx: 'bolt',
+    hit: hit(0, 0, null, 72, 'overhead', { hs: 24, bs: 14, push: 0.06, effect: 'freeze', shock: true, freeze: 22, kd: true, launch: 0.08 }),
+    ex: { dmg: 100, effect: 'shock', freeze: 36 } },
+};
+
+
 const SPECIAL_CMDS = {
   qcfP: { motion: [2, 6], btn: 'P', label: '↓ → + Soco' },
   qcfK: { motion: [2, 6], btn: 'K', label: '↓ → + Chute' },
@@ -815,7 +881,44 @@ export const CHARACTERS = {
       close: ['mordida', 'danca_garras', 'corte_lunar', 'investida_besta'], long: ['uivo', 'salto_predador', 'investida_besta', 'salto_sombra'], antiAir: 'garra_ceu' },
   },
 
+  azrael: {
+    id: 'azrael', name: 'Azrael', title: 'o Anjo Caído', proposalNames: true,
+    bio: 'Guerreiro celestial exilado: cortes de asas, raios que caem do céu, mergulhos aéreos e o juízo da luz invertida.',
+    height: 1.95, walkF: 0.056, walkB: 0.048, jumpVX: 0.082,
+    moves: azraelMoves, projectiles: azraelProj,
+    specials: [
+      { move: 'corte_alado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
+      { move: 'mergulho_celeste', cmd: SPECIAL_CMDS.qcfK, simple: 'f' },
+      { move: 'raio_celeste', cmd: SPECIAL_CMDS.qcbP },
+      { move: 'asas_cortantes', cmd: SPECIAL_CMDS.qcbK },
+      { move: 'investida_serafim', cmd: SPECIAL_CMDS.bfP, simple: 'b' },
+      { move: 'asa_ascendente', cmd: SPECIAL_CMDS.bfK, simple: 'd' },
+      { move: 'juizo_raio', cmd: SPECIAL_CMDS.ddP },
+      { move: 'ascensao', cmd: SPECIAL_CMDS.ddK },
+    ],
+    superMove: 'queda_eden', superMove2: 'evangelho_negro',
+    throwName: 'Arrasto Celeste', throwDmg: 100,
+    transform: 'Asas do Abismo',
+    winPose: 'winAzrael', aura: 0xffe080, superRange: 2.2, clonePose: 'katana_s',
+    combos: [
+      { name: 'Cortes Alados', seq: ['lp', 'lp2', 'hp'], input: 'J, J, K' },
+      { name: 'Chute e Asa', seq: ['lk', 'lk2', 'hp'], input: 'U, U, K' },
+      { name: 'Ascensão e Raio', seq: ['chp', 'raio_celeste'], input: '↓ + K, ↓ ← + Soco' },
+      { name: 'Cortes e Pluma', seq: ['lp', 'lp2', 'hp', 'corte_alado'], input: 'J, J, K, ↓ → + Soco' },
+      { name: 'Investida e Asas', seq: ['investida_serafim', 'asas_cortantes'], input: '← → + Soco, ↓ ← + Chute' },
+    ],
+    fatalities: [
+      { id: 'julgamento_divino', name: 'Julgamento Divino', motion: [2, 6, 2], btn: 'hp', range: [0, 2.4], label: '↓ → ↓ + K (perto)', simple: 'n' },
+      { id: 'asas_da_morte', name: 'Asas da Morte', motion: [4, 6, 4], btn: 'hk', range: [0, 2.0], label: '← → ← + I (perto)', simple: 'd' },
+      { id: 'queda_do_ceu', name: 'Queda do Céu', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
+      { id: 'crucifixao_luz', name: 'Crucifixão de Luz', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
+    ],
+    ai: { preferred: 1.9, zoning: 0.42, aggression: 0.62, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
+      close: ['asas_cortantes', 'investida_serafim', 'juizo_raio', 'asa_ascendente'], long: ['corte_alado', 'raio_celeste', 'mergulho_celeste', 'ascensao'], antiAir: 'asa_ascendente' },
+  },
+
 };
+
 
 
 // Desejos de seção 5.1 do GDD ainda não implementados ficam registrados em CHECKPOINTS.md.
@@ -882,5 +985,10 @@ export const FAT_META = {
   furia_selvagem: { dur: 300, dist: 1.2 },
   lua_vermelha: { dur: 320, dist: 3.2 },
   despedacamento: { dur: 310, dist: 1.1 },
+  julgamento_divino: { dur: 330, dist: 1.6 },
+  asas_da_morte: { dur: 310, dist: 1.2 },
+  queda_do_ceu: { dur: 320, dist: 3.2 },
+  crucifixao_luz: { dur: 310, dist: 1.0 },
 };
+
 for (const ch of Object.values(CHARACTERS)) for (const f of ch.fatalities) Object.assign(f, FAT_META[f.id]);

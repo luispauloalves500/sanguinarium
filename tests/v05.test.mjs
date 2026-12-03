@@ -44,9 +44,10 @@ test('RX-99 e Fenrakk: 8 especiais, EX, 2 supers, transformação, 4 fatalidades
       assert.ok(FATALITIES[f.id] && f.name && f.dur && f.dist, `${id} ${f.id}`);
     }
     const lad = buildLadder(id, 2);
-    assert.equal(lad.length, 8);
-    assert.equal(new Set(lad.slice(0, 7).map((s) => s.p2)).size, 7);
-    assert.equal(lad[7].p2, id);
+    const n = Object.keys(CHARACTERS).length;
+    assert.equal(lad.length, n);
+    assert.equal(new Set(lad.slice(0, n - 1).map((s) => s.p2)).size, n - 1);
+    assert.equal(lad[n - 1].p2, id);
     assert.ok(ENDINGS[id] && ENDINGS[id].title && ENDINGS[id].text.length >= 2, `${id} final`);
   }
 });

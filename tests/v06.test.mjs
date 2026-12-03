@@ -1,0 +1,87 @@
+// v0.6 — Azrael e os próximos lutadores do elenco
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Match, BTN, place } from './helpers.mjs';
+import { CHARACTERS } from '../src/combat/moves.js';
+
+const D = BTN.down, R = BTN.right, L = BTN.left;
+const QCF = (b) => [D, D | R, R | b], QCB = (b) => [D, D | L, L | b], DD = (b) => [D, 0, D | b], BF = (b) => [L, R | b];
+function ready(p1, p2) { const m = new Match({ p1, p2 }); while (m.phase !== 'fight') m.step([0, 0]); return m; }
+function input(m, list, n, p2 = () => 0) { for (let i = 0; i < n; i++) m.step([list[i] ?? 0, p2(i)]); }
+
+const NEW = ['azrael'];
+
+test('v0.6: novos lutadores com 8 especiais, EX, 2 supers, transformação, 4 fatalidades, IA e final do arcade', async () => {
+  const { ENDINGS, buildLadder } = await import('../src/modes/arcade.js');
+  const { FATALITIES, SUPERS } = await import('../src/fatalities/timelines.js');
+  for (const id of NEW) {
+    const ch = CHARACTERS[id];
+    assert.ok(ch, id);
+    assert.equal(ch.specials.length, 8, `${id} especiais`);
+    assert.equal(ch.fatalities.length, 4);
+    assert.ok(ch.transform && ch.superMove && ch.superMove2 && ch.ai && ch.ai.specials.length >= 6);
+    for (const sp of ch.specials) assert.ok(ch.moves[sp.move] && ch.moves[sp.move].name && ch.moves[sp.move].kind === 'special', `${id} ${sp.move}`);
+    for (const s of [ch.superMove, ch.superMove2]) {
+      assert.ok(ch.moves[s].seq, `${id} ${s} cinematográfico`);
+      assert.ok(SUPERS[s], `${id} super timeline ${s}`);
+    }
+    for (const f of ch.fatalities) {
+      assert.ok(f.name && f.motion && f.dur > 0, `${id} ${f.id} meta`);
+      assert.ok(FATALITIES[f.id], `${id} fatality timeline ${f.id}`);
+    }
+    assert.ok(ENDINGS[id] && ENDINGS[id].title && ENDINGS[id].text.join('').length > 80, `${id} final`);
+    const lad = buildLadder(id, 2);
+    const n = Object.keys(CHARACTERS).length;
+    assert.equal(lad.length, n);
+    assert.equal(lad[n - 1].p2, id);
+  }
+});
+
+test('Azrael: Corte Alado dispara pluma; Raio Celeste cai no alvo; Juízo aplica choque', () => {
+  const m = ready('azrael', 'varkhan'); place(m, -3, 3);
+  let sawFeather = false;
+  for (let i = 0; i < 80; i++) {
+    m.step([QCF(BTN.lp)[i] ?? 0, 0]);
+    if (m.projectiles.some((p) => p.kind === 'feather' && p.alive)) sawFeather = true;
+  }
+  assert.ok(sawFeather, 'pluma não nasceu');
+  assert.ok(m.fighters[1].hp < 1000, `pluma deveria acertar hp=${m.fighters[1].hp}`);
+
+  const m2 = ready('azrael', 'varkhan'); place(m2, -2, 2);
+  let sawBolt = false;
+  for (let i = 0; i < 90; i++) {
+    m2.step([QCB(BTN.lp)[i] ?? 0, 0]);
+    if (m2.projectiles.some((p) => p.kind === 'bolt' && p.alive)) sawBolt = true;
+  }
+  assert.ok(sawBolt, 'raio não apareceu');
+  assert.ok(m2.fighters[1].hp < 1000, `raio deveria acertar hp=${m2.fighters[1].hp}`);
+
+  const m3 = ready('azrael', 'varkhan'); place(m3, -0.8, 0.8);
+  input(m3, DD(BTN.lp), 50);
+  assert.ok(m3.fighters[1].hp < 1000, 'juízo deveria acertar');
+  assert.ok(m3.fighters[1].shocked, 'juízo deveria aplicar choque');
+});
+
+test('Azrael: Mergulho Celeste é por cima; Asas Cortantes dão múltiplos golpes; Ascensão teleporta', () => {
+  const m = ready('azrael', 'varkhan'); place(m, -1.6, 0.9);
+  let used = false;
+  for (let i = 0; i < 70; i++) {
+    m.step([QCF(BTN.lk)[i] ?? 0, 0]);
+    if (m.fighters[0].move && m.fighters[0].move.id === 'mergulho_celeste') used = true;
+  }
+  assert.ok(used, 'mergulho não saiu');
+  assert.ok(m.fighters[1].hp < 1000, `mergulho deveria acertar hp=${m.fighters[1].hp}`);
+  assert.equal(CHARACTERS.azrael.moves.mergulho_celeste.hits[0].level, 'overhead');
+
+  const m2 = ready('azrael', 'varkhan'); place(m2, -1.2, 1.2);
+  const hp0 = m2.fighters[1].hp;
+  input(m2, QCB(BTN.lk), 55);
+  const hits = m2.events.filter((e) => e.type === 'hit').length;
+  assert.ok(hits >= 3, `asas deveriam dar vários golpes (hits=${hits})`);
+  assert.ok(m2.fighters[1].hp < hp0);
+
+  const m3 = ready('azrael', 'varkhan'); place(m3, -3, 3);
+  const x0 = m3.fighters[0].x;
+  input(m3, DD(BTN.lk), 30);
+  assert.ok(Math.abs(m3.fighters[0].x - x0) > 0.8, `ascensão deveria teleportar (x0=${x0} x=${m3.fighters[0].x})`);
+});

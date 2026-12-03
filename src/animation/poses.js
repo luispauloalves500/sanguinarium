@@ -76,6 +76,7 @@ export const POSES = {
   winNymera: P({ aAx: -2.2, aAz: 0.5, eA: -0.9, aBx: -0.5, aBz: -0.6, eB: -0.4, spy: 0.35, nx: 0.25, spx: -0.05, lAx: -0.05, kA: 0.1, lBx: 0.25, lBz: -0.1, kB: 0.35 }),
   winPestilus: P({ aAx: -1.4, aAz: 0.3, eA: -1.9, aBx: -0.4, aBz: -0.3, eB: -1.6, spx: 0.35, nx: 0.45, spy: -0.25, lAx: -0.2, kA: 0.3, lBx: 0.2, kB: 0.25 }),
   winRx99: P({ aAx: -2.4, aAz: 0.4, eA: -0.6, aBx: -0.4, aBz: -0.5, eB: -0.3, spy: 0.2, nx: 0.1, spx: 0.05, lAx: -0.1, kA: 0.15, lBx: 0.2, kB: 0.2 }),
+  winAzrael: P({ aAx: -1.6, aAz: 1.15, eA: -0.3, aBx: -1.6, aBz: -1.15, eB: -0.3, spy: 0.25, nx: -0.15, spx: -0.08, lAx: -0.15, kA: 0.2, lBx: 0.2, kB: 0.15 }),
   winFenrakk: P({ aAx: -2.0, aAz: 0.8, eA: -0.8, aBx: -2.0, aBz: -0.8, eB: -0.8, spy: 0.45, nx: -0.2, spx: -0.05, lAx: -0.25, kA: 0.4, lBx: 0.3, lBz: -0.15, kB: 0.45 }),
   winBrakkor: P({ aAx: -2.6, aAz: 0.9, eA: -0.6, aBx: -2.6, aBz: -0.9, eB: -0.6, nx: -0.7, spx: -0.4, lAx: -0.5, lAz: 0.25, kA: 0.6, lBx: 0.4, lBz: -0.25, kB: 0.5 }),
   devour: P({ aAx: -2.0, eA: -1.6, aBx: -1.6, eB: -0.8, spx: 0.5, nx: 0.6, lAx: -0.6, kA: 0.7 }),
