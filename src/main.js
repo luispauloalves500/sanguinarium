@@ -13,7 +13,7 @@ import { PerfGovernor } from './render/perf.js';
 import { buildLadder, ENDINGS } from './modes/arcade.js';
 import { preloadLilith } from './characters/lilith-glb.js';
 
-export const VERSION = '0.6.0';
+export const VERSION = '0.7.0';
 
 const SIM_DT = 1 / 60;
 const params = new URLSearchParams(location.search);

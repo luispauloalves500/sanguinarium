@@ -1,4 +1,4 @@
-# SANGUINARIUM — Pacto de Sangue (v0.6.0)
+# SANGUINARIUM — Pacto de Sangue (v0.7.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
@@ -13,7 +13,12 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
-> Os lutadores continuam sendo **placeholders** montados com primitivas 3D (ver `CHECKPOINTS.md`).
+> **Lilith** usa o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 11 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.7.0
+- **Animações com mais peso:** o animador passou a usar curvas por golpe (antecipação, impacto com overshoot, follow-through e recuperação), andar de 4 tempos com transferência de peso, idle com respiração, reações diferentes para golpe leve/pesado/lançamento, e a pose congela no hit-stop.
+- **Poderes e impacto:** zoom curto da câmera (punch) em hits pesados, supers, fúria e nocaute; rastros na ponta da arma/mão (desligados na qualidade baixa); alongamento rápido (smear) no impacto; tetos de partículas menores no preset baixo.
+- **Lilith no modelo do autor:** o placeholder procedural foi substituído pelo GLB rigged enviado (`assets/models/lilith.glb`). Idle, andar, golpes, supers, transformação, reações a hit e fatalidades rodam pelo animador do jogo no esqueleto SmartRig. Se o arquivo não carregar, o jogo volta ao placeholder. A animação continua sendo retarget de poses, não clips gravados no modelo.
 
 ## Novidades da v0.6.0
 - **Azrael, o Anjo Caído** — cortes alados, **raios celestes** que paralisam, mergulho aéreo, asas cortantes, investida, antiaéreo e teletransporte (Ascensão).
