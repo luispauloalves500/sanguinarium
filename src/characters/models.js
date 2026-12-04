@@ -2,8 +2,9 @@
 import * as THREE from 'three';
 import { glowSprite } from '../render/textures.js';
 import { getCachedLilith, buildLilithGlb, applyGlbPose, preloadLilith } from './lilith-glb.js';
+import { getCachedPestilus, buildPestilusGlb, preloadPestilus } from './pestilus-glb.js';
 
-export { preloadLilith };
+export { preloadLilith, preloadPestilus };
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.08, ...o });
 
@@ -61,6 +62,10 @@ export function buildFighter(charId, alt = false) {
   if (charId === 'lilith') {
     const gltf = getCachedLilith();
     if (gltf) return buildLilithGlb(gltf, alt);
+  }
+  if (charId === 'pestilus') {
+    const gltf = getCachedPestilus();
+    if (gltf) return buildPestilusGlb(gltf, alt);
   }
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);

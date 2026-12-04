@@ -13,7 +13,10 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
-> **Lilith** usa o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 11 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+> **Lilith** e **Pestilus** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 10 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.8.0 (em curso)
+- **Pestilus no modelo do autor:** o placeholder foi substituído pelo GLB rigged enviado (`assets/models/pestilus.glb`, texturas 1024, ~2,4 MB). Idle, andar, golpes, bomba tóxica, nuvem, transformação Peste Encarnada e fatalidades rodam pelo animador do jogo no esqueleto SmartRig. A fúria usa um brilho verde baixo para a textura não sumir. Se o arquivo não carregar, o jogo volta ao placeholder.
 
 ## Novidades da v0.7.0
 - **Animações com mais peso:** o animador passou a usar curvas por golpe (antecipação, impacto com overshoot, follow-through e recuperação), andar de 4 tempos com transferência de peso, idle com respiração, reações diferentes para golpe leve/pesado/lançamento, e a pose congela no hit-stop.

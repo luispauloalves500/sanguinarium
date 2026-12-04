@@ -12,6 +12,7 @@ import { Screens } from './ui/screens.js';
 import { PerfGovernor } from './render/perf.js';
 import { buildLadder, ENDINGS } from './modes/arcade.js';
 import { preloadLilith } from './characters/lilith-glb.js';
+import { preloadPestilus } from './characters/pestilus-glb.js';
 
 export const VERSION = '0.7.0';
 
@@ -57,9 +58,9 @@ class App {
   async _boot() {
     const el = document.getElementById('loading');
     try {
-      await preloadLilith();
+      await Promise.all([preloadLilith(), preloadPestilus()]);
     } catch (e) {
-      console.warn('[sanguinarium] modelo da Lilith indisponível, usando placeholder', e);
+      console.warn('[sanguinarium] modelo GLB indisponível, usando placeholder', e);
       this.errors.push(String(e && e.message || e));
     }
     if (el) el.classList.add('hidden');
