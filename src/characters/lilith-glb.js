@@ -303,12 +303,17 @@ export function buildLilithGlb(gltf, alt = false) {
       });
     },
     setFury(on, time = 0) {
+      // Fúria segura: cor fixa e intensidade baixa (sem lerp acumulado), para a textura não sumir.
       this.furyOn = on;
-      const pulse = on ? 0.55 + Math.sin(time * 12) * 0.25 : 0;
+      const pulse = on ? 0.18 + Math.sin(time * 8) * 0.06 : 0;
       for (const m of furyMats) {
-        m.emissiveIntensity = (m.userData.baseEI ?? 0) + pulse;
-        if (on) m.emissive.lerp(new THREE.Color(0xff0820), 0.15);
-        else if (m.userData.baseEmissive != null) m.emissive.setHex(m.userData.baseEmissive);
+        if (on) {
+          m.emissive.setHex(0x3a0508);
+          m.emissiveIntensity = (m.userData.baseEI ?? 0) + pulse;
+        } else {
+          if (m.userData.baseEmissive != null) m.emissive.setHex(m.userData.baseEmissive);
+          m.emissiveIntensity = m.userData.baseEI ?? 0;
+        }
       }
     },
     update(dt, time, info = {}) {
@@ -331,16 +336,22 @@ export function buildLilithGlb(gltf, alt = false) {
           });
         }
       }
-      // tecido e cabelo: balanço leve em cima da pose de bind (não compete com o animador do corpo)
+      // tecido e cabelo: balanço mais visível em cima da pose de bind (não compete com o animador do corpo)
       dress.forEach((b, i) => {
         if (!b || b.bone.parent !== b.parent) return;
-        const a = Math.sin(time * 2.1 + i * 0.7) * 0.05 + fwd * 0.08;
-        b.bone.quaternion.copy(b.quat).multiply(_q2.setFromAxisAngle(_axis.set(1, 0, 0), a));
+        const a = Math.sin(time * 2.1 + i * 0.7) * 0.14 + fwd * 0.18;
+        const z = Math.cos(time * 1.7 + i * 0.9) * 0.07;
+        b.bone.quaternion.copy(b.quat)
+          .multiply(_q2.setFromAxisAngle(_axis.set(1, 0, 0), a))
+          .multiply(_q.setFromAxisAngle(_axis.set(0, 0, 1), z));
       });
       hair.forEach((b, i) => {
         if (!b || b.bone.parent !== b.parent) return;
-        const a = Math.sin(time * 2.4 + i) * 0.06 + fwd * 0.05;
-        b.bone.quaternion.copy(b.quat).multiply(_q2.setFromAxisAngle(_axis.set(1, 0, 0), a));
+        const a = Math.sin(time * 2.6 + i) * 0.16 + fwd * 0.12;
+        const z = Math.sin(time * 2.0 + i * 1.1) * 0.08;
+        b.bone.quaternion.copy(b.quat)
+          .multiply(_q2.setFromAxisAngle(_axis.set(1, 0, 0), a))
+          .multiply(_q.setFromAxisAngle(_axis.set(0, 0, 1), z));
       });
     },
     dispose() {
@@ -402,13 +413,18 @@ export function applyGlbPose(fm, p, extra = {}) {
 
   const space = r.stand || r.avatar || r.body;
   const dA = new THREE.Vector3(), dB = new THREE.Vector3();
+  // clavículas acompanham um pouco o ombro, para o soco não ficar colado na guarda
+  if (rest.clavA) deltaEuler(rest.clavA, p.aAx * 0.12, 0, p.aAz * 0.22);
+  if (rest.clavB) deltaEuler(rest.clavB, p.aBx * 0.12, 0, p.aBz * 0.22);
   // braço/perna no jogo: rotação do cotovelo/joelho é local ao membro (bind em -Y).
   // a direção em espaço do personagem é o composto ombro+cotovelo / quadril+joelho.
-  // os ombros reais são Bone_039/034 (braço); as clavículas ficam no bind.
+  // cotovelo quase estendido (golpe) ganha um pouco mais de alcance para frente
+  const extA = (Math.abs(p.eA) < 0.35) ? p.eA * 0.35 : p.eA;
+  const extB = (Math.abs(p.eB) < 0.35) ? p.eB * 0.35 : p.eB;
   aimInSpace(rest.shA, dirFromHang(p.aAx, p.aAz, dA), space);
   aimInSpace(rest.shB, dirFromHang(p.aBx, p.aBz, dB), space);
-  aimInSpace(rest.elA, dirFromHang(p.aAx + p.eA, p.aAz, dA), space);
-  aimInSpace(rest.elB, dirFromHang(p.aBx + p.eB, p.aBz, dB), space);
+  aimInSpace(rest.elA, dirFromHang(p.aAx + extA, p.aAz, dA), space);
+  aimInSpace(rest.elB, dirFromHang(p.aBx + extB, p.aBz, dB), space);
   aimInSpace(rest.hipA, dirFromHang(lAx, p.lAz, dA), space);
   aimInSpace(rest.hipB, dirFromHang(lBx, p.lBz, dB), space);
   aimInSpace(rest.knA, dirFromHang(lAx + kA, p.lAz, dA), space);

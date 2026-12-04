@@ -1,4 +1,4 @@
-# SANGUINARIUM — Pacto de Sangue (v0.7.0)
+# SANGUINARIUM — Pacto de Sangue (v0.8.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
@@ -15,7 +15,8 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 
 > **Lilith** e **Pestilus** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 10 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
 
-## Novidades da v0.8.0 (em curso)
+## Novidades da v0.8.0
+- **Lilith:** a fúria "Rainha do Sangue" deixou de estourar numa silhueta vermelha (a textura continua visível); vestido e cabelo balançam mais; as clavículas acompanham o soco para ele não parecer guarda.
 - **Pestilus no modelo do autor:** o placeholder foi substituído pelo GLB rigged enviado (`assets/models/pestilus.glb`, texturas 1024, ~2,4 MB). Idle, andar, golpes, bomba tóxica, nuvem, transformação Peste Encarnada e fatalidades rodam pelo animador do jogo no esqueleto SmartRig. A fúria usa um brilho verde baixo para a textura não sumir. Se o arquivo não carregar, o jogo volta ao placeholder.
 
 ## Novidades da v0.7.0
