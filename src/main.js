@@ -251,7 +251,7 @@ class App {
           this.acc -= SIM_DT; steps++;
           this.announcements(m);
         }
-        if (steps >= this.maxSteps * Math.max(1, this.timeScale)) this.acc = 0;
+        if (steps >= this.maxSteps * Math.max(1, this.timeScale)) this.acc = Math.min(this.acc, SIM_DT * 2); // não descarta o atraso inteiro
         this.hud.update(m, steps);
         if (this.training) this.hud.updateTraining(this.training, m);
         this.hud.el.classList.toggle('cine', m.phase === 'fatality' || (m.phase === 'matchEnd' && !!m.result.fatality));
