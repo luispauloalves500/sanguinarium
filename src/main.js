@@ -5,6 +5,7 @@ import { CHARACTERS } from './combat/moves.js';
 import { CpuController } from './ai/cpu.js';
 import { GameView } from './render/view.js';
 import { AudioSystem } from './audio/audio.js';
+import { TrainingSession, DUMMY_MODES } from './combat/training.js';
 import { InputDevices } from './input/devices.js';
 import { Hud } from './ui/hud.js';
 import { TouchControls } from './ui/touch.js';
@@ -96,11 +97,27 @@ class App {
     if (this.state === 'fight') {
       if (code === 'Escape') this.togglePause();
       else if (this.match && this.match.phase === 'matchEnd' && this.match.pf > 60 && ['Enter', 'KeyJ'].includes(code)) this.showResults();
+      else if (this.training && this.match) this.trainingKey(code);
       return;
     }
     this.screens.key(code);
   }
 
+  trainingKey(code) {
+    const tr = this.training, m = this.match;
+    if (code === 'KeyR') { tr.reset(m); this.hud.message('REINÍCIO', 'small', 30); }
+    else if (code === 'KeyH') {
+      tr.showBoxes = !tr.showBoxes; this.view.showBoxes = tr.showBoxes;
+      if (this.view.boxDebug) this.view.boxDebug.setEnabled(tr.showBoxes);
+      this.hud.message(tr.showBoxes ? 'CAIXAS LIGADAS' : 'CAIXAS DESLIGADAS', 'small', 30);
+    }
+    else if (code === 'KeyF') { tr.cycleDummy(); this.hud.message('BONECO: ' + ((DUMMY_MODES.find((d) => d.id === tr.dummy) || {}).name || tr.dummy), 'small', 40); }
+    else if (code === 'KeyT') { tr.cycleMeter(); m.train = tr.config(); this.hud.message('ENERGIA: ' + tr.meter, 'small', 30); }
+    else if (code === 'KeyG') { tr.toggleRecord(); this.hud.message(tr.recording ? 'GRAVANDO COMANDOS' : (tr.playback ? 'REPRODUÇÃO' : 'GRAVAÇÃO VAZIA'), 'small', 40); }
+    else if (code === 'KeyY') { const c = tr.nextTrial(m); if (c) this.hud.message('DESAFIO: ' + c.name, 'small', 50); }
+    else if (code === 'KeyV') { tr.cyclePractice(); tr.reset(m); this.hud.message('PRÁTICA: ' + tr.practice, 'small', 40); }
+    else if (code === 'KeyB') { tr.autoBlock = !tr.autoBlock; this.hud.message(tr.autoBlock ? 'AUTO-DEFESA' : 'AUTO-DEFESA OFF', 'small', 30); }
+  }
   async startMatch(cfg) {
     if (this.ready) await this.ready;
     this.cfg = cfg;
@@ -112,7 +129,18 @@ class App {
     this.view.loadArena(cfg.arena);
     this.view.setFighters([cfg.p1, cfg.p2]);
     this.view.warmup();
+    if (training) {
+      this.training = new TrainingSession();
+      this.training.attach(this.match);
+      this.view.showBoxes = this.training.showBoxes;
+      if (this.view.boxDebug) this.view.boxDebug.setEnabled(this.training.showBoxes);
+    } else {
+      this.training = null;
+      this.view.showBoxes = this.view.showBoxes && !!(params.has('boxes') || params.get('debug') === 'boxes');
+      if (this.view.boxDebug) this.view.boxDebug.setEnabled(!!this.view.showBoxes);
+    }
     this.hud.setup(this.match); this.hud.show(true); this.hud.clearAnnounce();
+    this.hud.showTraining(!!training);
     this.touch.show(this.touchEnabled());
     this.screens.show(null);
     this.state = 'fight'; this.resultShown = false; this.lastPhase = null; this.annFlags = {};
@@ -131,7 +159,7 @@ class App {
     this.hud.showStageName(`LUTA ${a.stage + 1}/${a.ladder.length} · ${s.title.toUpperCase()}`, 240);
   }
   showEnding() {
-    const a = this.arcade; this.state = 'menu'; this.match = null; this.hud.show(false); this.touch.show(false);
+    const a = this.arcade; this.state = 'menu'; this.match = null; this.training = null; this.hud.show(false); this.hud.showTraining(false); this.touch.show(false);
     this.screens.ending(a.char, ENDINGS[a.char], a.continues);
     this.arcade = null;
   }
@@ -156,7 +184,7 @@ class App {
   }
   toMenu() {
     this.arcade = null;
-    this.state = 'menu'; this.match = null; this.hud.show(false); this.touch.show(false);
+    this.state = 'menu'; this.match = null; this.training = null; this.hud.show(false); this.hud.showTraining(false); this.touch.show(false);
     this.screens.show('main'); this.audio.startMusic('menu');
   }
   showResults() {
@@ -194,8 +222,13 @@ class App {
     this.devices.beginStep();
     for (let i = 0; i < 2; i++) {
       if (this.script[i]) bits[i] = this.script[i](m.frame, m) | 0;
+      else if (this.training && i === 1 && this.cfg && this.cfg.mode === 'training') bits[i] = 0;
       else if (this.ctrl[i]) bits[i] = this.ctrl[i].next(m);
       else if (i === 0 || this.cfg.mode === 'versus') bits[i] = this.devices.read(i);
+    }
+    if (this.training && this.cfg && this.cfg.mode === 'training') {
+      bits[1] = this.training.next(m, bits) | 0;
+      this.training.observe(m, bits);
     }
     return bits;
   }
@@ -220,6 +253,7 @@ class App {
         }
         if (steps >= this.maxSteps * Math.max(1, this.timeScale)) this.acc = 0;
         this.hud.update(m, steps);
+        if (this.training) this.hud.updateTraining(this.training, m);
         this.hud.el.classList.toggle('cine', m.phase === 'fatality' || (m.phase === 'matchEnd' && !!m.result.fatality));
         this.view.update(m, dt, m.drainEvents());
         if (m.phase === 'matchEnd' && m.pf > (m.result.fatality ? 240 : 200)) this.showResults();

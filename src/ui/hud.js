@@ -112,6 +112,31 @@ export class Hud {
     this.fbT[who] = frames;
     this.lastText.push(text); if (this.lastText.length > 50) this.lastText.shift();
   }
+  showTraining(on) { const el = $('train'); if (el) el.classList.toggle('hidden', !on); }
+  updateTraining(session, match) {
+    const el = $('train'); if (!el || !session || !match) return;
+    const dummy = (session.constructor && session.dummy) ? session : session;
+    const d = $('trainDummy'); if (d) d.textContent = 'Boneco: ' + (dummy.dummy === 'idle' ? 'Parado' : dummy.dummy === 'block' ? 'Defesa em pé' : dummy.dummy === 'crouchBlock' ? 'Defesa baixa' : dummy.dummy === 'aggro' ? 'Agressivo' : dummy.dummy === 'defense' ? 'Defensivo' : dummy.dummy === 'jump' ? 'Pulo' : dummy.dummy) + (dummy.autoBlock ? ' + auto-defesa' : '') + (dummy.recording ? ' · GRAVANDO' : dummy.playback ? ' · REPRODUÇÃO' : '');
+    const m = $('trainMeter'); if (m) m.textContent = 'Energia: ' + (dummy.meter === 'full' ? 'cheia' : dummy.meter === 'empty' ? 'vazia' : 'mantida');
+    const pr = $('trainPractice'); if (pr) pr.textContent = 'Prática: ' + (dummy.practice === 'super' ? 'supergolpes' : dummy.practice === 'fatality' ? 'fatalidades' : 'combate');
+    const fi = dummy.frameInfo && dummy.frameInfo(match);
+    const fr = $('trainFrames');
+    if (fr) fr.textContent = fi ? `${fi.name}  ${fi.mf}/${fi.frames}  start ${fi.startup ?? '—'}  vant. acerto ${fi.advHit ?? '—'}  bloco ${fi.advBlock ?? '—'}` : 'Frame data: —';
+    const att = match.fighters[0], def = match.fighters[1];
+    const dg = $('trainDmg');
+    if (dg) dg.textContent = `Dano do combo ${Math.round((def.comboDmg || 0) / 10)}%  ·  acumulado ${Math.round((att.stats.dmg || 0) / 10)}%  ·  golpes ${def.comboHits || 0}`;
+    const tr = dummy.currentTrial && dummy.currentTrial(match);
+    const ty = $('trainTrial');
+    if (ty) {
+      if (!tr) ty.textContent = 'Desafio: —';
+      else {
+        const n = (dummy.trialHits || []).length;
+        ty.textContent = `Desafio: ${tr.name} (${tr.input})  ${n}/${tr.seq.length}` + (dummy.trialDone ? '  CONCLUÍDO' : '');
+      }
+    }
+    const h = $('trainHist');
+    if (h) h.textContent = (dummy.history || []).slice(-12).map((x) => x.label).join('  ');
+  }
   flash(k = 0.7) {
     if (this.reduceFlash) k *= 0.25;
     this.flashEl.style.transition = 'none'; this.flashEl.style.opacity = String(k);

@@ -10,6 +10,7 @@ import {
 } from '../src/combat/net.js';
 import { CHARACTERS } from '../src/combat/moves.js';
 import { InputBuffer } from '../src/combat/input.js';
+import { TrainingSession, formatBits, DUMMY_MODES } from '../src/combat/training.js';
 import { hurtSegments, hurtboxes, debugBoxes, attackKind, overlap } from '../src/hitboxes/boxes.js';
 
 function play(frames, seed = 11, opts = {}) {
@@ -297,4 +298,45 @@ test('hit-stop proporcional e estatísticas de contra-ataque / defesa perfeita',
   b.step([BTN.lp, BTN.block]);
   run(b, 12, 0, BTN.block);
   assert.ok((b.fighters[1].stats.perfects || 0) + (b.fighters[1].stats.blocks || 0) >= 1);
+});
+
+test('treino: reinício, defesa automática e energia configurável', () => {
+  const m = fightReady({ p1: 'varkhan', p2: 'lilith' });
+  m.opts.training = true;
+  const tr = new TrainingSession();
+  tr.attach(m);
+  m.fighters[0].x = 3; m.fighters[1].hp = 200;
+  tr.reset(m);
+  assert.ok(Math.abs(m.fighters[0].x + 1.7) < 0.05);
+  assert.equal(m.fighters[1].hp, 1000);
+  assert.equal(m.phase, 'fight');
+  tr.autoBlock = true;
+  m.fighters[0].move = m.fighters[0].ch.moves.clk; m.fighters[0].mf = 6; m.fighters[0].state = 'attack';
+  const bits = tr.next(m, [BTN.down | BTN.lp, 0]);
+  assert.ok(bits & BTN.block, 'auto-defesa bloqueia');
+  assert.ok(bits & BTN.down, 'golpe baixo: defende agachado');
+  tr.reset(m);
+  tr.meter = 'empty'; m.train = tr.config();
+  m.fighters[0].meter = 50; m.fighters[0].state = 'idle'; m.fighters[0].move = null; m.fighters[0].sf = 10;
+  for (let i = 0; i < 5; i++) m.step([0, 0]);
+  assert.equal(m.fighters[0].meter, 0);
+});
+
+test('treino: gravação reproduz comandos no boneco (espelhados) e desafios existem', () => {
+  const m = fightReady();
+  const tr = new TrainingSession();
+  tr.attach(m);
+  tr.startRecord();
+  tr.observe(m, [BTN.right | BTN.lp, 0]);
+  tr.observe(m, [BTN.lp, 0]);
+  for (let i = 0; i < 10; i++) tr.observe(m, [0, 0]);
+  tr.stopRecord();
+  assert.ok(tr.playback);
+  m.fighters[1].facing = -1;
+  const b0 = tr.next(m, [0, 0]);
+  assert.ok(b0 & BTN.left, 'frente gravada vira frente do boneco');
+  assert.ok(b0 & BTN.lp);
+  assert.equal(DUMMY_MODES.length, 6);
+  assert.ok(tr.currentTrial(m));
+  assert.ok(formatBits(BTN.block | BTN.down).includes('DEF'));
 });

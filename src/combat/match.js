@@ -851,9 +851,11 @@ export class Match {
   rules() {
     const F = this.fighters;
     if (this.opts.training) {
+      const tr = this.train || { meter: 'full' };
       for (const f of F) {
-        if (f.hp <= 1 || (f.comboHits === 0 && NEUTRAL.has(f.state) && f.sf > 90 && f.hp < C.MAX_HP)) f.hp = C.MAX_HP;
-        f.meter = C.METER_MAX;
+        if (tr.practice !== 'fatality' && (f.hp <= 1 || (f.comboHits === 0 && NEUTRAL.has(f.state) && f.sf > 90 && f.hp < C.MAX_HP))) f.hp = C.MAX_HP;
+        if (tr.meter === 'full' || tr.practice === 'super' || tr.practice === 'fatality') f.meter = C.METER_MAX;
+        else if (tr.meter === 'empty' && f.comboHits === 0 && NEUTRAL.has(f.state) && !f.move) f.meter = 0;
       }
       return;
     }
