@@ -30,6 +30,8 @@ async function freezeShot(name) {
   return path;
 }
 
+const skipTrain = fs.existsSync(`${OUT}/v11-treino-hitboxes.png`) && fs.existsSync(`${OUT}/v11-treino-hud.png`);
+if (!skipTrain) {
 // 1) Treino com hurtboxes/hitboxes e painel de HUD
 await start('nymera', 'varkhan', 'templo', 'training');
 await page.evaluate(() => {
@@ -74,9 +76,10 @@ await page.evaluate(() => {
 });
 await settle(260);
 await freezeShot('v11-treino-hud.png');
+}
 
 // 3) HUD de combate no meio de um combo (contador, barras, dano recente)
-await start('lilith', 'pestilus', 'catedral', 'versus');
+await start('varkhan', 'pestilus', 'catedral', 'versus');
 await page.evaluate(() => {
   SANG.app.ctrl[0] = null; SANG.app.ctrl[1] = null;
   const m = SANG.match;
@@ -87,11 +90,14 @@ await page.evaluate(() => {
 });
 await settle(250);
 await page.evaluate(() => { SANG.match.startMove(SANG.match.fighters[0], 'lp'); });
-await settle(160);
-await page.evaluate(() => { SANG.match.startMove(SANG.match.fighters[0], 'lp2'); });
-await settle(180);
+await settle(200);
+await page.evaluate(() => {
+  const a = SANG.match.fighters[0];
+  if (a.ch.moves.lp2) SANG.match.startMove(a, 'lp2');
+});
+await settle(200);
 await page.evaluate(() => { SANG.match.startMove(SANG.match.fighters[0], 'hp'); });
-await settle(220);
+await settle(240);
 await freezeShot('v11-hud-combate.png');
 
 // 4) Feedback de defesa perfeita / contra (força o evento visual se o golpe foi bloqueado)

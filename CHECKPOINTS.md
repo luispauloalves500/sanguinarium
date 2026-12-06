@@ -274,7 +274,7 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 - O veneno não mata (para em 1 PV): por design, quem fecha o round é sempre um golpe.
 - O gamepad só foi testado com um gamepad simulado no navegador (sem controle físico neste ambiente).
 - O locutor depende de vozes pt-BR instaladas no sistema.
-- **v0.11:** o elenco avançou (17–19 básicos e 7–8 combos por lutador) mas ainda não fecha a meta do GDD de 24 básicos e 12 combos. O QA headless pode repetir as 2 falhas conhecidas do harness de gamepad (Num7/Start).
+- **v0.11:** o elenco avançou (17–19 básicos e 7–8 combos por lutador) mas ainda não fecha a meta do GDD de 24 básicos e 12 combos. O QA headless desta publicação fechou **160/160** (0 erros de console). A falha intermitente do harness de gamepad (Num7/Start), vista em versões anteriores, não apareceu nesta bateria, mas segue como risco conhecido.
 
 ## Como reproduzir os testes
 ```bash
