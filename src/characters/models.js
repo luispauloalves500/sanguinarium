@@ -5,6 +5,7 @@ import { getCachedLilith, buildLilithGlb, applyGlbPose, preloadLilith } from './
 import { getCachedPestilus, buildPestilusGlb, preloadPestilus } from './pestilus-glb.js';
 import { getCachedNymera, buildNymeraGlb, preloadNymera } from './nymera-glb.js';
 import { getCachedVarkhan, buildVarkhanGlb, preloadVarkhan } from './varkhan-glb.js';
+import { captureBindSole } from '../render/footplant.js';
 
 export { preloadLilith, preloadPestilus, preloadNymera, preloadVarkhan };
 
@@ -63,19 +64,19 @@ const PALETTES = {
 export function buildFighter(charId, alt = false) {
   if (charId === 'lilith') {
     const gltf = getCachedLilith();
-    if (gltf) return buildLilithGlb(gltf, alt);
+    if (gltf) { const built = buildLilithGlb(gltf, alt); captureBindSole(built); return built; }
   }
   if (charId === 'pestilus') {
     const gltf = getCachedPestilus();
-    if (gltf) return buildPestilusGlb(gltf, alt);
+    if (gltf) { const built = buildPestilusGlb(gltf, alt); captureBindSole(built); return built; }
   }
   if (charId === 'nymera') {
     const gltf = getCachedNymera();
-    if (gltf) return buildNymeraGlb(gltf, alt);
+    if (gltf) { const built = buildNymeraGlb(gltf, alt); captureBindSole(built); return built; }
   }
   if (charId === 'varkhan') {
     const gltf = getCachedVarkhan();
-    if (gltf) return buildVarkhanGlb(gltf, alt);
+    if (gltf) { const built = buildVarkhanGlb(gltf, alt); captureBindSole(built); return built; }
   }
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);
@@ -127,6 +128,7 @@ export function buildFighter(charId, alt = false) {
     },
   };
   for (const m of mats.furyEmissive) { m.userData.baseEmissive = m.emissive.getHex(); m.userData.baseEI = m.emissiveIntensity; }
+  captureBindSole(fighter);
   return fighter;
 }
 

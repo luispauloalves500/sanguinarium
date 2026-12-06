@@ -12,6 +12,7 @@ import { FATALITIES, SUPERS } from '../fatalities/timelines.js';
 import * as C from '../core/constants.js';
 import { BoxDebug } from './boxdebug.js';
 import { debugBoxes } from '../hitboxes/boxes.js';
+import { plantFeet, onGroundVisual, createContactShadow, updateContactShadow, disposeContactShadow } from './footplant.js';
 
 const GLOW = {};
 function glowMat(color) {
@@ -133,13 +134,19 @@ export class GameView {
   }
 
   setFighters(ids) {
-    for (const v of this.vf) { this.scene.remove(v.model.root); v.model.dispose(); if (v.trail) v.trail.dispose(); }
+    for (const v of this.vf) {
+      this.scene.remove(v.model.root); v.model.dispose();
+      if (v.trail) v.trail.dispose();
+      if (v.blob) disposeContactShadow(v.blob);
+    }
     this.vfx.clear();
     this.vf = ids.map((id, i) => {
       const model = buildFighter(id, i === 1 && ids[0] === ids[1]);
       model.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       this.scene.add(model.root);
-      const v = { id, model, anim: new Animator(id), sim: null, yaw: i === 0 ? Math.PI / 2 : -Math.PI / 2, chain: null, prison: null, aura: 0, trail: null };
+      const blob = createContactShadow();
+      this.scene.add(blob);
+      const v = { id, model, anim: new Animator(id), sim: null, yaw: i === 0 ? Math.PI / 2 : -Math.PI / 2, chain: null, prison: null, aura: 0, trail: null, blob };
       if (this.settings.quality !== 'baixa') v.trail = new WeaponTrail(this.scene, 0xff3040);
       return v;
     });
@@ -323,6 +330,10 @@ export class GameView {
     const p = v.anim.update(f, match, this.time, Math.min(dt, 0.05));
     applyPose(m, p, v.anim);
     m.root.position.set(f.x, f.y, v.anim.zoff);
+    m.root.rotation.y = v.yaw || (f.facing > 0 ? Math.PI / 2 : -Math.PI / 2);
+    const grounded = onGroundVisual(f, v.anim);
+    plantFeet(m, 0, grounded);
+    if (v.blob) updateContactShadow(v.blob, f, v.anim, 0);
     const wantYaw = f.facing > 0 ? Math.PI / 2 : -Math.PI / 2;
     v.yaw += (wantYaw - v.yaw) * (1 - Math.exp(-dt * 18));
     m.root.rotation.y = v.yaw;
