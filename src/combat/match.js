@@ -4,6 +4,7 @@ import { CHARACTERS, getMove } from './moves.js';
 import { InputBuffer } from './input.js';
 import { worldBox, overlap, hurtboxes, pushbox } from '../hitboxes/boxes.js';
 import { createStage, resetStageRound, tryInteract, updateVault, stepStage, afterHit, stepTransition } from './arena.js';
+import { serializeMatch, applyState as applyNetState, matchOutcome } from './net.js';
 
 const NEUTRAL = new Set(['idle', 'walk', 'crouch']);
 const BTN_ORDER = ['hk', 'hp', 'lk', 'lp'];
@@ -34,6 +35,8 @@ export class Match {
     this.frame = 0; this.round = 1; this.events = [];
     this.fighters = [createFighter(0, this.opts.p1), createFighter(1, this.opts.p2)];
     this.result = null; this.finishWinner = -1;
+    this.inputLog = [];
+    this.projId = 0;
     this.resetRound();
   }
 
@@ -57,7 +60,7 @@ export class Match {
     }
     a.x = -C.START_GAP; b.x = C.START_GAP; a.facing = 1; b.facing = -1;
     resetStageRound(this.stage);
-    this.projectiles = []; this.cine = null; this.fatal = null; this.hitstop = 0;
+    this.projectiles = []; this.cine = null; this.fatal = null; this.hitstop = 0; this.projId = this.projId || 0;
     this.timer = this.opts.timer; this.timerAcc = 0; this.koLoser = -1;
     this.setPhase('intro');
   }
@@ -66,6 +69,9 @@ export class Match {
 
   // ---------------------------------------------------------------- passo principal
   step(inputs = [0, 0]) {
+    const aIn = inputs[0] | 0, bIn = inputs[1] | 0;
+    if (!this.inputLog) this.inputLog = [];
+    this.inputLog.push([aIn, bIn]);
     this.frame++; this.pf++;
     const F = this.fighters;
     const control = this.phase === 'fight' || this.phase === 'finish';
@@ -821,10 +827,16 @@ export class Match {
   snapshot() {
     return JSON.stringify({
       f: this.frame, p: this.phase, r: this.round, t: this.timer,
-      F: this.fighters.map((f) => [f.x, f.y, f.hp, f.meter, f.fury, f.state, f.mf, f.move && f.move.id, f.wins, f.comboHits]),
+      F: this.fighters.map((f) => [f.x, f.y, f.hp, f.meter, f.fury, f.state, f.mf, f.move && f.move.id, f.wins, f.comboHits, f.facing, f.vx, f.vy, !!f.airborne]),
       P: this.projectiles.map((p) => [p.kind, p.x, p.y, p.life]),
+      S: this.stage && this.stage.area,
     });
   }
+
+  // Estado lógico completo (sem eventos visuais). Ver src/combat/net.js.
+  serialize() { return serializeMatch(this); }
+  applyState(data) { return applyNetState(this, data); }
+  outcome() { return matchOutcome(this); }
 }
 
 function projBox(p) {
