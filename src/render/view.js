@@ -778,7 +778,7 @@ export class GameView {
     if (this.flashT > 0) { this.flashT = Math.max(0, this.flashT - dt); this.flashLight.intensity = this.flashPeak * (this.flashT / this.flashDur); } else this.flashLight.intensity = 0;
     this.blood.update(dt);
     this.vfx.update(dt);
-    if (this.arena) this.arena.update(dt, this.time);
+    if (this.arena) this.arena.update(dt, this.time, this.cam);
     const pos = this.embers.geometry.attributes.position;
     for (let i = 0; i < pos.count; i++) { let y = pos.getY(i) + dt * 0.6; if (y > 10) y = 0; pos.setY(i, y); pos.setX(i, pos.getX(i) + Math.sin(this.time + i) * dt * 0.1); }
     pos.needsUpdate = true;

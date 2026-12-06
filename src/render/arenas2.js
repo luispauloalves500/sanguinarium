@@ -2,6 +2,7 @@
 // Forja Infernal (lava, correntes, fornalhas), cada uma com o cenário pós-transição. Geometria procedural (placeholder).
 import * as THREE from 'three';
 import { std, add, setupShadow, edgeChains, edgeVents, mulberry } from './arenas.js';
+import { attachBackdrop } from './backdrop.js';
 import { stoneWallTexture, lavaTexture, glowSprite, woodTexture, ironTexture, sandTexture } from './textures.js';
 
 const glow = (c, o = {}) => new THREE.SpriteMaterial({ map: glowSprite(c), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, ...o });
@@ -139,9 +140,8 @@ function wisps(g, updaters, n, color, box) {
 // ------------------------------------------------------------------ Templo dos Samurais Mortos
 export function templo(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x0b0610);
-  scene.fog = new THREE.Fog(0x1c0c14, 14, 42);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'templo', quality);
   add(g, new THREE.PlaneGeometry(40, 18), std(0xffffff, { map: woodTexture(), roughness: 0.7, metalness: 0.05 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
   const lacquer = std(0x6a0c0c, { roughness: 0.55 }), darkWood = std(0x1c100a, { roughness: 0.85 });
   const stone = std(0x5c5a60, { roughness: 0.75 }), stoneDark = std(0x2c2a30, { roughness: 0.85 });
@@ -154,7 +154,6 @@ export function templo(scene, quality) {
     for (const dx of [-1.4, -0.47, 0.47, 1.4]) add(g, new THREE.BoxGeometry(0.06, 3.0, 0.05), darkWood, [x + dx, 2.0, -8.9]);
     for (const dy of [0.5, 1.5, 2.5, 3.5]) add(g, new THREE.BoxGeometry(2.8, 0.06, 0.05), darkWood, [x, dy, -8.9]);
   }
-  add(g, new THREE.PlaneGeometry(40, 6), std(0x140a08), [0, 6.4, -9.0]);
   for (const x of [-15, -10.5, -6, 6, 10.5, 15]) add(g, new THREE.CylinderGeometry(0.28, 0.32, 6.2, 12), lacquer, [x, 3.1, -7.9], [0, 0, 0], { cast: true, receive: true });
   const roof = std(0x18120f, { roughness: 0.6, metalness: 0.2 });
   add(g, new THREE.BoxGeometry(36, 0.35, 4.6), roof, [0, 6.35, -7.6], [0.32, 0, 0]);
@@ -180,9 +179,6 @@ export function templo(scene, quality) {
   updaters.push((dt, t) => lanterns.forEach((p, i) => { p.rotation.z = Math.sin(t * 0.9 + i) * 0.06; }));
   // fileira de armaduras de samurais mortos ao fundo
   for (const x of [-12.8, -8.3, 8.3, 12.8]) { const s = samuraiStatue(stone, stoneDark); s.position.set(x, 0.45, -7.4); g.add(s); }
-  // lua pálida e árvores secas
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(3.2, 24, 16), new THREE.MeshBasicMaterial({ color: 0xd8c8c0, fog: false })); moon.position.set(10, 20, -40); g.add(moon);
-  sprite(g, glow('#ff4040', { fog: false }), [10, 20, -40], [18, 18, 1]);
   petals(g, updaters, quality);
   wisps(g, updaters, 5, '#7aa8ff', [-12, 12, 3.5, -6.5]);
   const altars = edgeAltars(g, updaters, stone);
@@ -193,7 +189,7 @@ export function templo(scene, quality) {
   const warm = new THREE.PointLight(0xff7030, 12, 16, 1.4); warm.position.set(0, 4.5, -4.5); g.add(warm);
   const rim = new THREE.DirectionalLight(0x6080ff, 1.2); rim.position.set(5, 5, -9); g.add(rim);
   updaters.push((dt, t) => { warm.intensity = 11 + Math.sin(t * 2.3) * 1.5; });
-  return { group: g, id: 'templo', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0x80a0ff, bloodTint: 1,
+  return { group: g, id: 'templo', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'interact' && e.kind === 'spirit') altars.flare(e.side); if (e.type === 'hazard') guards.shatter(e.side); },
     sync: (st) => { altars.sync(st); guards.sync(st); } };
 }
@@ -201,9 +197,8 @@ export function templo(scene, quality) {
 // ------------------------------------------------------------------ Cemitério dos Ronins (após a transição)
 export function cemiterio(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x07060c);
-  scene.fog = new THREE.Fog(0x14101c, 10, 32);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'cemiterio', quality);
   const dirt = sandTexture(); dirt.repeat.set(8, 4);
   add(g, new THREE.PlaneGeometry(40, 18), std(0x6a6070, { map: dirt, roughness: 0.95 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
   const stone = std(0x55525a, { roughness: 0.8 }), stoneDark = std(0x2a282e, { roughness: 0.9 }), wood = std(0x3a2a1e, { roughness: 0.9 }), steel = std(0x9090a0, { metalness: 0.85, roughness: 0.3 });
@@ -246,7 +241,7 @@ export function cemiterio(scene, quality) {
   const key = new THREE.DirectionalLight(0xb8c8ff, 2.1); key.position.set(-5, 10, 6); key.castShadow = quality !== 'baixa';
   setupShadow(key); g.add(key); g.add(key.target);
   const blue = new THREE.PointLight(0x5070ff, 8, 14, 1.4); blue.position.set(0, 3, -3); g.add(blue);
-  return { group: g, id: 'templo', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0x90b0ff, bloodTint: 1,
+  return { group: g, id: 'templo', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'interact' && e.kind === 'spirit') altars.flare(e.side); if (e.type === 'hazard') guards.shatter(e.side); },
     sync: (st) => { altars.sync(st); guards.sync(st); } };
 }
@@ -292,16 +287,10 @@ function hangingChains(g, updaters, iron, xs, z, y0 = 9) {
 // ------------------------------------------------------------------ Forja Infernal
 export function forja(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x1a0a06);
-  scene.fog = new THREE.Fog(0x3a1408, 16, 50);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'forja', quality);
   add(g, new THREE.PlaneGeometry(40, 18), std(0xa8a09a, { map: ironTexture(), roughness: 0.75, metalness: 0.2 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
   const iron = std(0x2e2a28, { metalness: 0.85, roughness: 0.4 });
-  const wallTex = stoneWallTexture('#2a1712', '#0a0403'); wallTex.repeat.set(8, 3);
-  const wallMat = std(0xffffff, { map: wallTex, roughness: 0.95 });
-  add(g, new THREE.PlaneGeometry(44, 16), wallMat, [0, 8, -9.5]);
-  add(g, new THREE.PlaneGeometry(16, 16), wallMat, [-16, 8, -2], [0, Math.PI / 2, 0]);
-  add(g, new THREE.PlaneGeometry(16, 16), wallMat, [16, 8, -2], [0, -Math.PI / 2, 0]);
   // fornalhas ao fundo
   for (const x of [-8.5, 0, 8.5]) furnace(g, updaters, x, -8.2, x === 0 ? 1.15 : 1);
   // canal de lava diante das fornalhas, com passarela de ferro
@@ -331,16 +320,15 @@ export function forja(scene, quality) {
   const key = new THREE.DirectionalLight(0xffe0c8, 2.6); key.position.set(4, 10, 7); key.castShadow = quality !== 'baixa';
   setupShadow(key); g.add(key); g.add(key.target);
   const rim = new THREE.DirectionalLight(0xff3010, 1.6); rim.position.set(-4, 4, -9); g.add(rim);
-  return { group: g, id: 'forja', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0xff7a20, bloodTint: 1,
+  return { group: g, id: 'forja', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'interact' && e.kind === 'swing') edges.swing(e.side); if (e.type === 'hazard') vents.erupt(e.side); }, sync: () => {} };
 }
 
 // ------------------------------------------------------------------ Coração da Forja (após a transição)
 export function coracao(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x1e0a05);
-  scene.fog = new THREE.Fog(0x3a1006, 14, 42);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'coracao', quality);
   add(g, new THREE.PlaneGeometry(40, 9), std(0xffffff, { map: ironTexture(), roughness: 0.5, metalness: 0.5 }), [0, 0, 0.5], [-Math.PI / 2, 0, 0]).name = 'floor';
   const iron = std(0x2a2524, { metalness: 0.85, roughness: 0.4 });
   // plataforma suspensa sobre um mar de lava
@@ -372,6 +360,6 @@ export function coracao(scene, quality) {
   setupShadow(key); g.add(key); g.add(key.target);
   const under = new THREE.PointLight(0xff4010, 22, 16, 1.3); under.position.set(0, 1, -6); g.add(under);
   updaters.push((dt, t) => { under.intensity = 20 + Math.sin(t * 3.1) * 4; });
-  return { group: g, id: 'forja', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0xff6a10, bloodTint: 1,
+  return { group: g, id: 'forja', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'interact' && e.kind === 'swing') edges.swing(e.side); if (e.type === 'hazard') vents.erupt(e.side); }, sync: () => {} };
 }

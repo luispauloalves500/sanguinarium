@@ -1,6 +1,7 @@
 // Arenas: Coliseu Carmesim e Catedral Profana (geometria procedural).
 import * as THREE from 'three';
 import { templo, cemiterio, forja, coracao } from './arenas2.js';
+import { attachBackdrop } from './backdrop.js';
 import { sandTexture, stoneWallTexture, tileTexture, stainedGlassTexture, lavaTexture, glowSprite } from './textures.js';
 
 export const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
@@ -22,48 +23,12 @@ export function buildArena(id, scene, quality, area = 0) {
 
 function coliseu(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x1a0505);
-  scene.fog = new THREE.Fog(0x2a0806, 16, 48);
   const updaters = [];
-  // chão de areia ensanguentada
-  const floor = add(g, new THREE.CircleGeometry(15, 48), std(0xffffff, { map: sandTexture(), roughness: 0.95 }), [0, 0, 0], [-Math.PI / 2, 0, 0]);
+  const bd = attachBackdrop(scene, g, updaters, 'coliseu', quality);
+  // chão de areia ensanguentada (3D, frente)
+  const floor = add(g, new THREE.CircleGeometry(16, 48), std(0xffffff, { map: sandTexture(), roughness: 0.95 }), [0, 0, -1], [-Math.PI / 2, 0, 0]);
   floor.name = 'floor';
-  // muro da arena
-  const wallTex = stoneWallTexture('#3a2420', '#140a08'); wallTex.repeat.set(10, 1);
-  add(g, new THREE.CylinderGeometry(15, 15, 3.2, 48, 1, true), std(0xffffff, { map: wallTex, side: THREE.BackSide }), [0, 1.6, 0]);
-  // arquibancadas em degraus
-  const standMat = std(0x2a1a18, { roughness: 0.9 });
-  for (let i = 0; i < 5; i++) {
-    add(g, new THREE.CylinderGeometry(15.6 + i * 1.6, 15.6 + i * 1.6, 0.9, 48, 1, true, Math.PI * 0.55, Math.PI * 0.9), std(0x1f1412, { side: THREE.BackSide }), [0, 3.2 + i * 0.95, 0]);
-    add(g, new THREE.RingGeometry(15 + i * 1.6, 16.6 + i * 1.6, 48, 1, Math.PI * 0.05, Math.PI * 0.9), standMat, [0, 3.65 + i * 0.95, 0], [-Math.PI / 2, 0, 0]);
-  }
-  // multidão demoníaca (instanciada) com olhos brilhantes
-  const nCrowd = quality === 'baixa' ? 220 : 520;
-  const crowd = new THREE.InstancedMesh(new THREE.BoxGeometry(0.45, 0.9, 0.35), std(0x150b0b, { roughness: 1 }), nCrowd);
-  const eyes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.05, 0.02), new THREE.MeshBasicMaterial({ color: 0xff3a10 }), nCrowd);
-  const horns = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.25, 4), std(0x2a1410), nCrowd * 2);
-  const seats = [];
-  for (let i = 0; i < nCrowd; i++) {
-    const row = i % 5; const th = -Math.PI * (0.06 + Math.random() * 0.88);
-    const r = 16.2 + row * 1.6 + Math.random() * 0.3;
-    seats.push({ x: Math.cos(th) * r, z: Math.sin(th) * r, y: 4.1 + row * 0.95, ph: Math.random() * 6, sp: 4 + Math.random() * 6 });
-  }
-  g.add(crowd); g.add(eyes); g.add(horns);
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
   let excite = 0;
-  updaters.push((dt, t) => {
-    excite = Math.max(0, excite - dt * 0.5);
-    for (let i = 0; i < seats.length; i++) {
-      const s = seats[i];
-      const bob = Math.abs(Math.sin(t * s.sp * (0.4 + excite) + s.ph)) * (0.08 + excite * 0.35);
-      q.setFromAxisAngle(up, Math.atan2(-s.x, -s.z));
-      m4.compose(v.set(s.x, s.y + bob, s.z), q, sc); crowd.setMatrixAt(i, m4);
-      m4.compose(v.set(s.x * 0.985, s.y + bob + 0.28, s.z * 0.985), q, sc); eyes.setMatrixAt(i, m4);
-      m4.compose(v.set(s.x * 0.99 + 0.12, s.y + bob + 0.55, s.z * 0.99), q, sc); horns.setMatrixAt(i * 2, m4);
-      m4.compose(v.set(s.x * 0.99 - 0.12, s.y + bob + 0.55, s.z * 0.99), q, sc); horns.setMatrixAt(i * 2 + 1, m4);
-    }
-    crowd.instanceMatrix.needsUpdate = eyes.instanceMatrix.needsUpdate = horns.instanceMatrix.needsUpdate = true;
-  });
   // poços de lava
   const lavaTex = lavaTexture();
   const lavaMat = new THREE.MeshBasicMaterial({ map: lavaTex, color: 0xffffff });
@@ -84,11 +49,6 @@ function coliseu(scene, quality) {
     const sp = new THREE.Sprite(glow); sp.position.set(x, 6.1, z + 0.2); sp.scale.set(1.6, 2.2, 1); g.add(sp);
     updaters.push((dt, t) => { sp.scale.y = 2.0 + Math.sin(t * 15 + x) * 0.3; });
   }
-  // lua de sangue
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(4, 24, 16), new THREE.MeshBasicMaterial({ color: 0xb0200a, fog: false }));
-  moon.position.set(-14, 22, -40); g.add(moon);
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowSprite('#ff2010'), blending: THREE.AdditiveBlending, fog: false, depthWrite: false }));
-  halo.position.copy(moon.position); halo.scale.set(22, 22, 1); g.add(halo);
   // luzes
   const hemi = new THREE.HemisphereLight(0xff9a80, 0x200404, 0.9); g.add(hemi);
   const key = new THREE.DirectionalLight(0xffc0a0, 2.2); key.position.set(4, 10, 7); key.castShadow = quality !== 'baixa';
@@ -96,23 +56,17 @@ function coliseu(scene, quality) {
   const rim = new THREE.DirectionalLight(0xff2010, 1.6); rim.position.set(-6, 5, -8); g.add(rim);
   const edges = edgeChains(g, updaters, pillarMat);
   const vents = edgeVents(g, updaters, 'lava');
-  return { group: g, id: 'coliseu', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: (k) => { excite = Math.min(1.5, excite + k); }, emberColor: 0xff6a20, bloodTint: 1,
+  return { group: g, id: 'coliseu', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: (k) => { excite = Math.min(1.5, excite + k); }, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'interact' && e.kind === 'vault') edges.swing(e.side); if (e.type === 'hazard') vents.erupt(e.side); }, sync: () => {} };
 }
 
 function catedral(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x07050c);
-  scene.fog = new THREE.Fog(0x120a1e, 14, 40);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'catedral', quality);
   add(g, new THREE.PlaneGeometry(40, 18), std(0xffffff, { map: tileTexture(), roughness: 0.35, metalness: 0.25 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
   // tapete ritual
   add(g, new THREE.PlaneGeometry(3, 12), std(0x4a0610, { roughness: 0.95 }), [0, 0.006, -6], [-Math.PI / 2, 0, 0]);
-  const wallTex = stoneWallTexture('#2c2834', '#120f16'); wallTex.repeat.set(6, 3);
-  const wallMat = std(0xffffff, { map: wallTex, roughness: 0.9 });
-  add(g, new THREE.PlaneGeometry(40, 16), wallMat, [0, 8, -9]);
-  add(g, new THREE.PlaneGeometry(18, 16), wallMat, [-16, 8, -2], [0, Math.PI / 2, 0]);
-  add(g, new THREE.PlaneGeometry(18, 16), wallMat, [16, 8, -2], [0, -Math.PI / 2, 0]);
   // vitrais góticos (arco ogival)
   const lights = [];
   for (let i = 0; i < 3; i++) {
@@ -175,7 +129,7 @@ function catedral(scene, quality) {
   updaters.push((dt, t) => { lights.forEach((b, i) => { b.material.opacity = 0.045 + Math.sin(t * 0.7 + i) * 0.015; }); });
   const statues = edgeStatues(g, updaters, colMat, statueMat);
   const vents = edgeVents(g, updaters, 'brasa');
-  return { group: g, id: 'catedral', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0x9070ff, bloodTint: 1,
+  return { group: g, id: 'catedral', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'hazard') vents.erupt(e.side); }, sync: (st) => statues.sync(st) };
 }
 
@@ -299,9 +253,8 @@ function edgeStatues(g, updaters, baseMat, stoneMat) {
 // ------------------------------------------------------------------ Fosso do Coliseu (após a transição)
 function fosso(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x0c0202);
-  scene.fog = new THREE.Fog(0x220402, 11, 32);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'fosso', quality);
   const rockTex = stoneWallTexture('#2a1a16', '#0a0504'); rockTex.repeat.set(8, 4);
   add(g, new THREE.PlaneGeometry(40, 18), std(0x8a6a60, { map: rockTex, roughness: 0.95 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
   const lavaTex = lavaTexture();
@@ -309,12 +262,7 @@ function fosso(scene, quality) {
   // rio de lava ao fundo e rachaduras no chão
   add(g, new THREE.PlaneGeometry(44, 2.6), lavaMat, [0, 0.02, -5.6], [-Math.PI / 2, 0, 0]);
   for (const [x, z, w, r] of [[-5, -2.6, 3.2, 0.3], [3.5, -3.1, 2.6, -0.4], [-1, -3.8, 2.2, 0.1], [6.5, -2.2, 1.8, 0.7]]) add(g, new THREE.PlaneGeometry(w, 0.09), lavaMat, [x, 0.012, z], [-Math.PI / 2, 0, r]);
-  // paredes do fosso com cascatas de lava
-  const wallTex = stoneWallTexture('#24140f', '#090403'); wallTex.repeat.set(8, 3);
-  const wallMat = std(0xffffff, { map: wallTex, roughness: 0.95 });
-  add(g, new THREE.PlaneGeometry(44, 14), wallMat, [0, 7, -7]);
-  add(g, new THREE.PlaneGeometry(14, 14), wallMat, [-13, 7, -1], [0, Math.PI / 2, 0]);
-  add(g, new THREE.PlaneGeometry(14, 14), wallMat, [13, 7, -1], [0, -Math.PI / 2, 0]);
+  // cascatas de lava 3D (o fundo pintado já traz as paredes)
   const fallTex = lavaTexture(); fallTex.repeat.set(1, 3);
   const fallMat = new THREE.MeshBasicMaterial({ map: fallTex });
   for (const x of [-7.5, 0.5, 8]) {
@@ -351,23 +299,16 @@ function fosso(scene, quality) {
   const key = new THREE.DirectionalLight(0xffb090, 1.7); key.position.set(3, 10, 7); key.castShadow = quality !== 'baixa';
   setupShadow(key); g.add(key); g.add(key.target);
   const rim = new THREE.DirectionalLight(0xff3010, 1.8); rim.position.set(0, 3, -8); g.add(rim);
-  return { group: g, id: 'coliseu', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0xff7a20, bloodTint: 1,
+  return { group: g, id: 'coliseu', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'interact' && e.kind === 'vault') edges.swing(e.side); if (e.type === 'hazard') vents.erupt(e.side); }, sync: () => {} };
 }
 
 // ------------------------------------------------------------------ Cripta Profana (após a transição)
 function cripta(scene, quality) {
   const g = new THREE.Group(); scene.add(g);
-  scene.background = new THREE.Color(0x040307);
-  scene.fog = new THREE.Fog(0x0c0814, 10, 30);
   const updaters = [];
+  const bd = attachBackdrop(scene, g, updaters, 'cripta', quality);
   add(g, new THREE.PlaneGeometry(40, 18), std(0x8a8098, { map: tileTexture(), roughness: 0.55, metalness: 0.15 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
-  const wallTex = stoneWallTexture('#26222c', '#0c0a10'); wallTex.repeat.set(7, 2);
-  const wallMat = std(0xffffff, { map: wallTex, roughness: 0.9 });
-  add(g, new THREE.PlaneGeometry(40, 8), wallMat, [0, 4, -6.5]);
-  add(g, new THREE.PlaneGeometry(14, 8), wallMat, [-13, 4, -1], [0, Math.PI / 2, 0]);
-  add(g, new THREE.PlaneGeometry(14, 8), wallMat, [13, 4, -1], [0, -Math.PI / 2, 0]);
-  add(g, new THREE.PlaneGeometry(40, 14), std(0x1a1720, { side: THREE.DoubleSide }), [0, 6.6, -1], [Math.PI / 2, 0, 0]); // teto baixo
   // arcos góticos
   const archMat = std(0x34303a, { roughness: 0.8 });
   for (let i = -3; i <= 3; i++) {
@@ -425,7 +366,7 @@ function cripta(scene, quality) {
   const green = new THREE.PointLight(0x50ff90, 9, 14, 1.4); green.position.set(0, 3, -4); g.add(green);
   const red = new THREE.PointLight(0xff2030, 8, 12, 1.4); red.position.set(0, 3.5, -1); g.add(red);
   updaters.push((dt, t) => { green.intensity = 8 + Math.sin(t * 1.3) * 2; });
-  return { group: g, id: 'catedral', update: (dt, t) => updaters.forEach((u) => u(dt, t)), cheer: () => {}, emberColor: 0x70ff90, bloodTint: 1,
+  return { group: g, id: 'catedral', update: (dt, t, cam) => updaters.forEach((u) => u(dt, t, cam)), cheer: () => {}, emberColor: bd.emberColor, bloodTint: 1,
     onEvent: (e) => { if (e.type === 'hazard') vents.erupt(e.side); }, sync: (st) => statues.sync(st) };
 }
 
