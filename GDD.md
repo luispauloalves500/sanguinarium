@@ -6,7 +6,12 @@
      6|
      7|Jogo de luta inspirado em Mortal Kombat, com universo original, fantasia sombria, combates brutais, sangue, poderes sobrenaturais, destruição de cenários e finalizações cinematográficas. Cada lutador tem identidade, história, estilo de combate e finalizações próprias.
      8|
-     9|## 1. Informações gerais
+     9|
+## Estado da implementação (v0.11.0)
+
+Esta versão é uma evolução de combate sobre o protótipo avançado já publicado. A meta de **24 golpes básicos e 12 combos exclusivos por personagem** permanece; o elenco atual está em torno de 17–19 básicos e 7–8 combos, com rotas novas e sem cópias de nome. A preparação de netcode (serialização, snapshots, histórico de entradas, divergência e replay) está no código; o multiplayer P2P completo ainda não. O desempenho em GTX 1050, gráficos integrados e celulares é meta de desenvolvimento e **não foi medido** neste ambiente (apenas Chromium headless + SwiftShader).
+
+## 1. Informações gerais
     10|
     11|| Característica | Definição |
     12||---|---|

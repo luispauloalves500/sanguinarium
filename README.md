@@ -1,4 +1,4 @@
-# SANGUINARIUM — Pacto de Sangue (v0.10.0)
+# SANGUINARIUM — Pacto de Sangue (v0.11.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
@@ -14,6 +14,14 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
 > **Lilith**, **Pestilus**, **Nymera** e **Varkhan** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 8 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.11.0
+- **Combate:** andada com aceleração/desaceleração por peso, avanço rápido e golpe com impulso no dash, troca de lado com atraso de 3 quadros. Hurtboxes segmentadas (cabeça, tronco, braços, pernas) independentes dos GLB, com overlay de depuração (`?boxes=1` ou `SANG.debug.setBoxes(true)`). Cada lutador ganhou golpes de comando únicos, ataque ao levantar e novas rotas de combo no chão e no ar (ainda abaixo da meta do GDD de 24 básicos e 12 combos). Especiais lentos só cancelam após confirmação de acerto; escala de dano e ricochete de parede (uma vez por combo).
+- **Defesa e impacto:** recuo na esquiva para trás e no bloqueio, aviso de punição, hit-stop e tremor proporcionais à força, sons por categoria (soco, chute, arma, poder), reações direcionais. Opções de reduzir tremor e flash preservadas.
+- **Treino avançado:** histórico de comandos, frame data, dano, desafios de combo, caixas (H), reinício (R), boneco parado/defensivo/agressivo/no pulo (F), auto-defesa (B), energia cheia/vazia/mantida (T), gravação/reprodução (G), prática de supers e fatalidades (V).
+- **HUD:** dano recente na barra, avisos de contra-ataque, punição, defesa perfeita e quebra de combo; estatísticas detalhadas no fim da luta.
+- **IA e netcode (preparação):** a CPU observa padrões visíveis, confirma combos, evita especiais fora de alcance e não lê a fila de comandos do jogador. Há serialização determinística, replay, checagem de divergência e placar W/L/D no `tools/balance.mjs`. O multiplayer online completo ainda não entra nesta versão.
+- **Desempenho:** o governador mede FPS médio, 1% low, frame time e memória, e restaura sombras com folga. Medição apenas em Chromium headless com SwiftShader — GTX 1050, gráficos integrados e celulares **não foram medidos**.
 
 ## Novidades da v0.10.0
 - **Nymera no modelo do autor:** o placeholder foi substituído pelo GLB rigged (`assets/models/nymera.glb`, texturas 1024, ~3,0 MB). Idle, andar, golpes, lança de gelo, transformação Coroa Glacial e fatalidades rodam pelo animador do jogo no esqueleto SmartRig, no estilo próprio da Rainha Glacial. As adagas de gelo (o mesh não as traz) ficam presas às mãos. A fúria usa um brilho ciano baixo para a textura de gelo não estourar. Se o arquivo não carregar, o jogo volta ao placeholder.
@@ -273,11 +281,15 @@ Comandos de especiais (relativos ao lado do lutador): `↓→`, `↓←`, `←�
 Escolha o lutador e enfrente 12 lutas (os outros 11 lutadores nas arenas → Reflexo Sombrio, com dificuldade crescente). Derrota
 permite continuar a mesma luta; vencer a última mostra o final do personagem.
 
+
+### Treinamento (atalhos)
+No modo Treinamento: **R** reinicia as posições, **H** liga/desliga as caixas, **F** troca o comportamento do boneco, **B** auto-defesa, **T** configura a energia, **G** grava ou reproduz comandos, **Y** passa o desafio de combo, **V** alterna prática de combate / supergolpes / fatalidades.
+
 ## Desenvolvimento
 
 ```bash
 npm test                 # testes automatizados da simulação (node --test)
-node tools/balance.mjs   # balanceamento CPU×CPU entre os 12 lutadores
+node tools/balance.mjs 2 all  # balanceamento CPU×CPU (W/L/D/abortado; `2 all` = 2 lutas por par em todas as dificuldades)
 node tools/qa.mjs        # QA no Chromium headless (precisa de servidor em http://127.0.0.1:8090)
 node tools/live.mjs      # verifica o site publicado (GitHub Pages) sem erros de console
 python3 tools/build.py   # gera /workspace/sanguinarium-build.zip

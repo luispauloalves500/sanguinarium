@@ -17,3 +17,5 @@ Amostra pequena: variações de ±10 p.p. são esperadas.
 | seraphis | 56.8% | 65.9% | 52.3% | 50.0% | 34.1% |
 | dullahan | 70.5% | 59.1% | 59.1% | 61.4% | 56.8% |
 | magnus | 54.5% | 75.0% | 63.6% | 54.5% | 45.5% |
+
+> Depois desta amostra, os perfis de IA de Pestilus, Brakkor, Azrael, Lilith e Dullahan receberam um ajuste leve. Uma nova bateria completa não foi refeita na hora; trate a tabela como retrato pré-ajuste fino.
