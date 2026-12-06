@@ -10,6 +10,8 @@ import { Vfx, dispose } from './vfx.js';
 import { glowSprite } from './textures.js';
 import { FATALITIES, SUPERS } from '../fatalities/timelines.js';
 import * as C from '../core/constants.js';
+import { BoxDebug } from './boxdebug.js';
+import { debugBoxes } from '../hitboxes/boxes.js';
 
 const GLOW = {};
 function glowMat(color) {
@@ -74,6 +76,8 @@ export class GameView {
     this.cam.reduceShake = !!settings.reduceShake;
     this.blood = new BloodSystem(this.scene, { ...settings.blood, quality: settings.quality });
     this.vfx = new Vfx(this.scene);
+    this.boxDebug = new BoxDebug(this.scene);
+    this.showBoxes = false;
     this.vf = [];
     this.proj = new Map();
     this.arena = null; this.arenaId = null;
@@ -296,6 +300,7 @@ export class GameView {
     }
     if (!cinematic) { this.cam.clearCine(); if (!match.fatal && !match.cine) this.cineCtx = null; }
     for (let i = 0; i < this.vf.length; i++) this.updateFighter(this.vf[i], match.fighters[i], match, dt);
+    if (this.boxDebug) this.boxDebug.update(this.showBoxes ? debugBoxes(match) : []);
     this.updateProjectiles(match, dt);
     if (match.phase === 'matchEnd' && !this.cineCtx) {
       const w = match.result && match.result.winner >= 0 ? match.fighters[match.result.winner] : null;

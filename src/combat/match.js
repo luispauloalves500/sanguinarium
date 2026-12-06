@@ -2,7 +2,7 @@
 import * as C from '../core/constants.js';
 import { CHARACTERS, getMove } from './moves.js';
 import { InputBuffer } from './input.js';
-import { worldBox, overlap, hurtboxes, pushbox } from '../hitboxes/boxes.js';
+import { worldBox, overlap, hurtboxes, hurtSegments, hitSegment, pushbox } from '../hitboxes/boxes.js';
 import { createStage, resetStageRound, tryInteract, updateVault, stepStage, afterHit, stepTransition } from './arena.js';
 import { serializeMatch, applyState as applyNetState, matchOutcome } from './net.js';
 
@@ -199,9 +199,27 @@ export class Match {
     if (down) { if (f.state !== 'crouch') f.sf = 0; f.state = 'crouch'; f.crouching = true; f.vx = 0; return; }
     f.crouching = false;
     const boost = f.furyActive ? 1.12 : 1;
-    if (d === 6) { f.state = 'walk'; f.vx = f.facing * f.ch.walkF * boost; }
-    else if (d === 4) { f.state = 'walk'; f.vx = -f.facing * f.ch.walkB * boost; }
-    else { f.state = 'idle'; f.vx = 0; }
+    const accel = 0.012 + (f.ch.walkF || 0.05) * 0.28; // pesados aceleram mais devagar
+    const decel = accel * 1.35;
+    const approach = (cur, target, rate) => {
+      const dlt = target - cur;
+      return Math.abs(dlt) <= rate ? target : cur + Math.sign(dlt) * rate;
+    };
+    if (d === 6) {
+      if (f.state !== 'walk') f.sf = 0;
+      f.state = 'walk';
+      const dash = f.sf >= 14;
+      f.dashing = dash;
+      const mul = dash ? 1.22 : 1;
+      f.vx = approach(f.vx, f.facing * f.ch.walkF * boost * mul, accel);
+    } else if (d === 4) {
+      if (f.state !== 'walk') f.sf = 0;
+      f.state = 'walk'; f.dashing = false;
+      f.vx = approach(f.vx, -f.facing * f.ch.walkB * boost, accel);
+    } else {
+      f.state = 'idle'; f.dashing = false;
+      f.vx = approach(f.vx, 0, decel);
+    }
   }
 
   // pressionamento com buffer (ignora entradas já consumidas por uma ação)
@@ -287,7 +305,12 @@ export class Match {
     const m = getMove(f.charId, id);
     this.consume(f);
     f.move = m; f.mf = 0; f.hitsDone = 0; f.connected = false; f.ex = false; f.healAcc = 0; f.armorUsed = false;
-    if (!m.air) { f.state = 'attack'; f.vx = 0; f.crouching = !!m.crouch; }
+    if (!m.air) {
+      f.state = 'attack'; f.crouching = !!m.crouch;
+      if (f.dashing) { f.dashLunge = Math.min(0.085, (f.ch.walkF || 0.05) * 1.45); f.dashing = false; }
+      else f.dashLunge = 0;
+      f.vx = f.dashLunge ? f.facing * f.dashLunge : 0;
+    }
     f.blocking = false;
     this.emit({ type: 'move', who: f.idx, id, kind: m.kind });
   }
@@ -301,6 +324,7 @@ export class Match {
     if (!m.air) {
       let vx = 0;
       if (m.vel) for (const v of m.vel) if (f.mf >= v.f0 && f.mf <= v.f1) vx = v.vx * f.facing * (f.ex ? 1.15 : 1);
+      else if (f.dashLunge && f.mf <= 7) vx = f.facing * f.dashLunge * (1 - f.mf / 8);
       f.vx = vx;
     }
     if (m.invuln && f.mf >= m.invuln[0] && f.mf <= m.invuln[1]) f.invuln = Math.max(f.invuln, 1);
@@ -482,7 +506,13 @@ export class Match {
         a.x += dir * sa; b.x -= dir * sb;
       }
     }
-    for (const f of this.fighters) f.x = clamp(f.x, -C.STAGE_HALF, C.STAGE_HALF);
+    for (const f of this.fighters) {
+      const atWall = Math.abs(f.x) > C.STAGE_HALF - 0.2;
+      if (atWall && f.vx * Math.sign(f.x) > 0) f.vx *= 0.35;
+      const nx = clamp(f.x, -C.STAGE_HALF, C.STAGE_HALF);
+      if (nx !== f.x && f.vx * Math.sign(f.x) > 0) f.vx = 0;
+      f.x = nx;
+    }
     // distância máxima (câmera)
     const dist = Math.abs(a.x - b.x);
     if (dist > C.MAX_SEPARATION) {
@@ -496,9 +526,12 @@ export class Match {
   }
 
   updateFacing(f, o) {
-    if (!(NEUTRAL.has(f.state) || f.state === 'land' || f.state === 'getup')) return;
+    if (!(NEUTRAL.has(f.state) || f.state === 'land' || f.state === 'getup')) { f.faceWait = 0; return; }
     const want = o.x > f.x ? 1 : -1;
-    if (Math.abs(o.x - f.x) > 0.08 && want !== f.facing) { f.facing = want; f.inp.refacing(want); }
+    if (Math.abs(o.x - f.x) > 0.12 && want !== f.facing) {
+      f.faceWait = (f.faceWait || 0) + 1;
+      if (f.faceWait >= 3) { f.facing = want; f.inp.refacing(want); f.faceWait = 0; }
+    } else f.faceWait = 0;
   }
 
   // ---------------------------------------------------------------- projéteis
@@ -554,8 +587,9 @@ export class Match {
         const h = m.hits[i];
         if (att.mf < h.f0 || att.mf > h.f1 || (att.hitsDone & (1 << i)) || !h.box) continue;
         const hb = worldBox(att, h.box);
-        const hurt = hurtboxes(def);
-        if (def.state === 'dizzy' || hurt.some((u) => overlap(hb, u))) pending.push({ att, def, h, i, hb, move: m });
+        const segs = hurtSegments(def);
+        const part = hitSegment(def, segs, hb);
+        if (def.state === 'dizzy' || part) pending.push({ att, def, h, i, hb, move: m, part: part && part.part });
       }
     }
     for (const p of pending) {
@@ -563,7 +597,7 @@ export class Match {
       if (p.def.state === 'dizzy' && !overlap(p.hb, worldBox(p.def, [-0.4, 0, 0.4, p.def.ch.height]))) continue;
       const ix = (Math.max(p.hb[0], p.def.x - 0.35) + Math.min(p.hb[2], p.def.x + 0.35)) / 2;
       const iy = clamp((p.hb[1] + p.hb[3]) / 2, p.def.y + 0.3, p.def.y + p.def.ch.height - 0.2);
-      this.applyHit(p.att, p.def, p.h, p.move, null, ix, iy);
+      this.applyHit(p.att, p.def, p.h, p.move, null, ix, iy, p.part);
     }
     for (const pr of this.projectiles) {
       if (!pr.alive || pr.delay > 0 || pr.cd > 0) continue;
@@ -587,7 +621,7 @@ export class Match {
     return true;
   }
 
-  applyHit(att, def, h, move, proj, ix, iy) {
+  applyHit(att, def, h, move, proj, ix, iy, part = null) {
     att.connected = true;
     // postura de contra-ataque (Véu Escarlate)
     if (def.move && def.move.counterStance && def.mf >= def.move.counterStance[0] && def.mf <= def.move.counterStance[1]) {
@@ -604,7 +638,7 @@ export class Match {
     // golpe no lutador atordoado (fim da janela de finalização)
     if (def.state === 'dizzy') {
       def.state = 'juggle'; def.airborne = true; def.vy = 0.13; def.vx = att.facing * 0.06; def.y = 0.01;
-      this.emit({ type: 'hit', att: att.idx, def: def.idx, x: ix, y: iy, dmg: 0, heavy: true, slash: !!h.slash, combo: 1 });
+      this.emit({ type: 'hit', att: att.idx, def: def.idx, x: ix, y: iy, dmg: 0, heavy: true, slash: !!h.slash, combo: 1, part });
       this.hitstop = 10;
       this.endMatch(att.idx, null);
       return;
@@ -680,7 +714,7 @@ export class Match {
     if (!def.furyActive) def.fury = Math.min(C.FURY_MAX, def.fury + dmg * 0.07);
     this.hitstop = (h.hitstop || (dmg >= 60 ? 9 : 6)) + (counter ? 3 : 0);
     this.emit({ type: 'hit', att: att.idx, def: def.idx, x: ix, y: iy, dmg, heavy: !!h.heavy || dmg >= 60, slash: !!h.slash,
-      counter, combo: def.comboHits, level: h.level, proj: proj ? proj.kind : null, hpAfter: def.hp });
+      counter, combo: def.comboHits, level: h.level, proj: proj ? proj.kind : null, hpAfter: def.hp, part });
     afterHit(this, att, def, h, proj);
   }
 

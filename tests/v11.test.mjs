@@ -9,6 +9,7 @@ import {
   emptyTally, recordOutcome, rateOf,
 } from '../src/combat/net.js';
 import { CHARACTERS } from '../src/combat/moves.js';
+import { hurtSegments, hurtboxes, debugBoxes, attackKind, overlap } from '../src/hitboxes/boxes.js';
 
 function play(frames, seed = 11, opts = {}) {
   const m = new Match({ p1: 'varkhan', p2: 'lilith', ...opts });
@@ -126,4 +127,58 @@ test('os 12 lutadores serializam e restauram um passo de luta', () => {
     assert.equal(r.snapshot(), m.snapshot(), id);
     assert.equal(r.fighters[0].charId, id);
   }
+});
+
+test('hurtboxes segmentadas cobrem cabeça, tronco, braços e pernas (independente de GLB)', () => {
+  const m = fightReady();
+  const segs = hurtSegments(m.fighters[0]);
+  const parts = new Set(segs.map((s) => s.part));
+  for (const p of ['head', 'torso', 'arm', 'leg']) assert.ok(parts.has(p), p);
+  const boxes = hurtboxes(m.fighters[0]);
+  assert.equal(boxes.length, segs.length);
+  // união não é vazia e fica no corpo
+  const f = m.fighters[0];
+  assert.ok(segs.every((s) => s.box[3] <= f.y + f.ch.height + 0.05));
+  assert.ok(segs.some((s) => s.part === 'head' && s.box[1] > f.y + f.ch.height * 0.6));
+});
+
+test('debugBoxes lista hurt, hit e push sem consultar modelos', () => {
+  const m = fightReady();
+  place(m, -1.0, 1.0);
+  m.step([BTN.lp, 0]);
+  run(m, 6);
+  const list = debugBoxes(m);
+  assert.ok(list.some((b) => b.kind === 'hurt' && b.part === 'head'));
+  assert.ok(list.some((b) => b.kind === 'push'));
+  assert.ok(list.some((b) => b.kind === 'hit') || m.fighters[0].move, 'golpe em curso gera hitbox ou move');
+});
+
+test('andada tem aceleração e avanço rápido após manter a frente', () => {
+  const m = fightReady({ p1: 'fenrakk', p2: 'pestilus' });
+  const f = m.fighters[0];
+  const x0 = f.x;
+  run(m, 6, BTN.right, 0);
+  const early = (f.x - x0) / 6;
+  const x1 = f.x;
+  run(m, 16, BTN.right, 0);
+  const late = (f.x - x1) / 16;
+  assert.ok(late > early * 1.05, `aceleração/dash ${early.toFixed(3)} -> ${late.toFixed(3)}`);
+  assert.equal(f.dashing, true);
+});
+
+test('ataque em avanço rápido (dash) dá um impulso para frente', () => {
+  const m = fightReady({ p1: 'fenrakk', p2: 'pestilus' });
+  run(m, 18, BTN.right, 0);
+  assert.equal(m.fighters[0].dashing, true);
+  const x = m.fighters[0].x;
+  m.step([BTN.right | BTN.lp, 0]);
+  run(m, 5, 0, 0);
+  assert.ok(m.fighters[0].move, 'golpe saiu do dash');
+  assert.ok(m.fighters[0].x > x, 'impulso do dash');
+});
+
+test('ataqueKind diferencia soco, chute e arma', () => {
+  assert.equal(attackKind({ id: 'lp', anim: 'jab' }), 'punch');
+  assert.equal(attackKind({ id: 'hk', anim: 'kickHigh' }), 'kick');
+  assert.equal(attackKind({ id: 'machado', anim: 'throwAxe' }), 'weapon');
 });

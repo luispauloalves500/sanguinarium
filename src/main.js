@@ -41,6 +41,8 @@ class App {
     this.view = new GameView(document.getElementById('game'), {
       quality: q, blood: this.bloodOpts, reduceShake: this.settings.reduceShake === '1', preserve: params.has('debug'),
     }, this.audio, this.hud);
+    this.view.showBoxes = params.has('boxes') || params.get('debug') === 'boxes';
+    if (this.view.boxDebug) this.view.boxDebug.setEnabled(this.view.showBoxes);
     this.perf = new PerfGovernor(this.view, { enabled: this.settings.quality === 'auto', minScale: isTouch ? 0.5 : 0.6 });
     this.fpsEl = document.getElementById('fps');
     this.fpsEl.classList.toggle('hidden', this.settings.showFps !== '1');
@@ -258,6 +260,8 @@ window.SANG = {
     setWins: (i, n) => { app.match.fighters[i].wins = n; },
     setMeter: (i, v) => { app.match.fighters[i].meter = v; },
     setFury: (i, v) => { app.match.fighters[i].fury = v; },
+    setBoxes: (on) => { app.view.showBoxes = !!on; if (app.view.boxDebug) app.view.boxDebug.setEnabled(!!on); },
+    get boxes() { return !!app.view.showBoxes; },
   },
 };
 window.addEventListener('error', (e) => app.errors.push(String(e.message)));
