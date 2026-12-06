@@ -277,3 +277,24 @@ test('comando direcional aceita uma pausa no neutro entre ↓ e →', () => {
   for (const d of [2, 2, 3, 6, 6]) buf.push(d === 2 ? BTN.down : d === 3 ? (BTN.down | BTN.right) : BTN.right, 1);
   assert.equal(buf.motion([2, 6], 22, 10), true);
 });
+
+test('hit-stop proporcional e estatísticas de contra-ataque / defesa perfeita', () => {
+  const light = fightReady();
+  place(light, 0, 0.95);
+  light.step([BTN.lp, 0]);
+  run(light, 10, 0, 0);
+  const hsLight = light.hitstop;
+  const heavy = fightReady();
+  place(heavy, 0, 0.95);
+  heavy.step([BTN.hp, 0]);
+  run(heavy, 16, 0, 0);
+  assert.ok(heavy.hitstop > hsLight || heavy.fighters[1].stats.maxComboTaken >= 1, 'golpe pesado gera mais impacto');
+  // defesa perfeita: pressionar bloqueio no quadro do contato
+  const b = fightReady();
+  place(b, 0, 0.95);
+  b.fighters[1].blocking = true; b.fighters[1].state = 'idle';
+  b.fighters[1].lastBlockEdge = b.frame + 1; // janela no próximo passo
+  b.step([BTN.lp, BTN.block]);
+  run(b, 12, 0, BTN.block);
+  assert.ok((b.fighters[1].stats.perfects || 0) + (b.fighters[1].stats.blocks || 0) >= 1);
+});

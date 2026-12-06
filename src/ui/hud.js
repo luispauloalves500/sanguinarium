@@ -9,9 +9,10 @@ export class Hud {
     this.el = $('hud');
     this.ann = $('announce'); this.msgEl = $('msg'); this.flashEl = $('flash'); this.fadeEl = $('fade');
     this.hintEls = [$('hint1'), $('hint2')]; this.stageEl = $('stageName'); this.stageT = 0; this._hint = ['', ''];
-    this.annTimer = 0; this.msgTimer = 0; this.comboT = [0, 0];
+    this.annTimer = 0; this.msgTimer = 0; this.comboT = [0, 0]; this.fbT = [0, 0]; this.dmgT = [0, 0];
     this.reduceFlash = false;
     this.lastText = [];
+    this._hp = [C.MAX_HP, C.MAX_HP]; this._lag = [1, 1];
   }
   show(on) { this.el.classList.toggle('hidden', !on); }
   setup(match) {
@@ -20,13 +21,26 @@ export class Hud {
       $('por' + (i + 1)).innerHTML = '<span>' + f.ch.name[0] + '</span>';
     });
     for (let i = 1; i <= 2; i++) for (const s of $('seg' + i).children) if (!s.firstChild) s.appendChild(document.createElement('b'));
+    this._hp = [C.MAX_HP, C.MAX_HP]; this._lag = [1, 1];
   }
   update(match, steps = 1) {
     const F = match.fighters;
     F.forEach((f, i) => {
       const n = i + 1, pct = Math.max(0, f.hp / C.MAX_HP);
       $('hp' + n).style.width = (pct * 100).toFixed(1) + '%';
-      $('lag' + n).style.width = (pct * 100).toFixed(1) + '%';
+      if (this._hp[i] === undefined) this._hp[i] = f.hp;
+      if (f.hp < this._hp[i] - 0.5) {
+        const lost = this._hp[i] - f.hp;
+        const pop = $('dmg' + n);
+        if (pop) { pop.textContent = '-' + Math.round(lost); pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); this.dmgT[i] = 50; }
+        // lag permanece no valor anterior e só depois acompanha
+        if (this._lag[i] < pct) this._lag[i] = this._hp[i] / C.MAX_HP;
+      } else if (f.hp > this._hp[i] + 0.5) {
+        this._lag[i] = pct;
+      }
+      this._hp[i] = f.hp;
+      this._lag[i] = Math.max(pct, this._lag[i] - 0.004 * steps);
+      $('lag' + n).style.width = (this._lag[i] * 100).toFixed(1) + '%';
       $('pct' + n).textContent = Math.ceil(pct * 100) + '%' + (f.furyActive ? ' · ' + f.ch.transform.toUpperCase() : '');
       const pips = $('pips' + n);
       const want = C.ROUNDS_TO_WIN;
@@ -46,6 +60,8 @@ export class Hud {
     t.classList.toggle('low', match.timer <= 10 && !match.opts.training);
     for (let i = 0; i < 2; i++) {
       if (this.comboT[i] > 0 && (this.comboT[i] -= steps) <= 0) $('combo' + (i + 1)).classList.remove('on');
+      if (this.fbT[i] > 0 && (this.fbT[i] -= steps) <= 0) { const fb = $('fb' + (i + 1)); if (fb) fb.classList.remove('on'); }
+      if (this.dmgT[i] > 0 && (this.dmgT[i] -= steps) <= 0) { const d = $('dmg' + (i + 1)); if (d) d.classList.remove('on'); }
     }
     this.updateStage(match, steps);
     if (this.annTimer > 0 && (this.annTimer -= steps) <= 0) this.ann.classList.remove('on');
@@ -86,7 +102,15 @@ export class Hud {
   combo(att, n, dmg) {
     const el = $('combo' + (att + 1));
     el.innerHTML = `${n} GOLPES<small>${Math.round(dmg / 10)}% de dano</small>`;
-    el.classList.add('on'); this.comboT[att] = 80;
+    el.classList.add('on'); this.comboT[att] = 90;
+  }
+  feedback(who, text, kind = 'info', frames = 55) {
+    const el = $('fb' + (who + 1));
+    if (!el) { this.message(text, 'small', frames); return; }
+    el.textContent = text;
+    el.className = 'fb on ' + kind;
+    this.fbT[who] = frames;
+    this.lastText.push(text); if (this.lastText.length > 50) this.lastText.shift();
   }
   flash(k = 0.7) {
     if (this.reduceFlash) k *= 0.25;

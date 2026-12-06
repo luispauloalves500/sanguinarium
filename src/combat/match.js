@@ -24,7 +24,7 @@ export function createFighter(idx, charId) {
     hitstun: 0, blockstun: 0, frozen: 0, kdTimer: 0, invuln: 0, hidden: false,
     crouching: false, blocking: false, airborne: false, airUsed: false, jumpDir: 0,
     juggle: 0, juggleProt: false, comboHits: 0, comboDmg: 0, lastBlockEdge: -99,
-    regenUses: C.REGEN_USES, healAcc: 0, poison: 0, poisonBy: -1, frozenIce: false, shocked: false, used: -1, inp: new InputBuffer(), stats: { hits: 0, maxCombo: 0, dmg: 0, blocks: 0, specials: 0 },
+    regenUses: C.REGEN_USES, healAcc: 0, poison: 0, poisonBy: -1, frozenIce: false, shocked: false, used: -1, inp: new InputBuffer(), stats: { hits: 0, maxCombo: 0, dmg: 0, blocks: 0, specials: 0, perfects: 0, counters: 0, punishes: 0, breakers: 0 },
   };
 }
 
@@ -138,6 +138,7 @@ export class Match {
         if (--f.blockstun <= 0) {
           const atk = o && o.move && o.state === 'attack' ? o : null;
           if (atk && atk.mf < atk.move.frames && atk.move.frames - atk.mf >= 6) {
+            f.stats.punishes = (f.stats.punishes || 0) + 1;
             this.emit({ type: 'punish', who: f.idx, frames: atk.move.frames - atk.mf, move: atk.move.id });
           }
           this.toNeutral(f);
@@ -494,6 +495,7 @@ export class Match {
       f.meter -= C.BREAKER_COST;
       this.toNeutral(f); f.invuln = 20;
       o.move = null; o.state = 'juggle'; o.airborne = true; o.vy = 0.11; o.vx = -o.facing * 0.09; o.kdOnLand = true; o.y = Math.max(o.y, 0.01);
+      f.stats.breakers = (f.stats.breakers || 0) + 1;
       this.emit({ type: 'breaker', who: f.idx, x: o.x });
       this.hitstop = 10;
       return true;
@@ -704,6 +706,7 @@ export class Match {
       att.meter = Math.min(C.METER_MAX, att.meter + 4);
       def.meter = Math.min(C.METER_MAX, def.meter + (perfect ? 14 : 5));
       def.stats.blocks++;
+      if (perfect) def.stats.perfects = (def.stats.perfects || 0) + 1;
       this.emit({ type: 'block', att: att.idx, def: def.idx, x: ix, y: iy, perfect, chip, heavy: !!h.heavy, retreat });
       this.hitstop = perfect ? 10 : 6;
       return;
@@ -758,9 +761,13 @@ export class Match {
     def.meter = Math.min(C.METER_MAX, def.meter + Math.round(dmg * 0.3));
     if (!att.furyActive) att.fury = Math.min(C.FURY_MAX, att.fury + dmg * 0.03);
     if (!def.furyActive) def.fury = Math.min(C.FURY_MAX, def.fury + dmg * 0.07);
-    this.hitstop = (h.hitstop || (dmg >= 60 ? 9 : 6)) + (counter ? 3 : 0);
+    if (counter) att.stats.counters = (att.stats.counters || 0) + 1;
+    // recuo de peso do atacante (transferência)
+    if (!proj) att.pushV = (att.pushV || 0) - att.facing * (h.heavy || dmg >= 60 ? 0.018 : 0.007);
+    this.hitstop = (h.hitstop || Math.max(4, Math.min(12, Math.round(4 + dmg * 0.05 + (h.heavy ? 2 : 0))))) + (counter ? 3 : 0);
     this.emit({ type: 'hit', att: att.idx, def: def.idx, x: ix, y: iy, dmg, heavy: !!h.heavy || dmg >= 60, slash: !!h.slash,
-      counter, combo: def.comboHits, level: h.level, proj: proj ? proj.kind : null, hpAfter: def.hp, part });
+      counter, combo: def.comboHits, level: h.level, proj: proj ? proj.kind : null, hpAfter: def.hp, part,
+      dir: att.facing, kind: proj ? 'power' : (h.slash ? 'weapon' : (h.level === 'low' ? 'kick' : 'punch')), launch: !!(h.launch || h.kd) });
     afterHit(this, att, def, h, proj);
   }
 

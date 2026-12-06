@@ -19,7 +19,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: #eee; font-f
 .pips i.on { background: var(--red2); box-shadow: 0 0 8px var(--red2); }
 .hp { position: relative; height: 22px; background: #1a0306; border: 2px solid #6a5022; box-shadow: 0 0 10px #000 inset, 0 0 6px #000; margin-top: 3px; overflow: hidden; }
 .hp .fill, .hp .lag { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; }
-.hp .lag { background: #f0e0a0; transition: width .6s ease .35s; }
+.hp .lag { background: #f0e0a0; transition: width .15s linear; }
 .hp .fill { background: linear-gradient(#ff4a50, #a00a14 60%, #6a0008); }
 .p2 .hp .fill, .p2 .hp .lag { left: auto; right: 0; }
 .pct { font-size: 11px; color: #caa; margin-top: 2px; }
@@ -159,3 +159,23 @@ body.touch .pause-btn { display: block; }
 .ladder { list-style: none; padding: 0; margin: 8px 0; text-align: left; }
 .ladder li { padding: 6px 8px; border-bottom: 1px solid #3a1010; font-size: 14px; }
 .ladder li b { color: #ffcf80; }
+
+/* v0.11 HUD: dano recente, feedback e barras */
+.hp { position: relative; }
+.dmgpop { position: absolute; top: -14px; right: 6px; font-size: 13px; font-weight: bold; color: #ffd0a0; text-shadow: 0 0 6px #000, 0 0 8px #a00; opacity: 0; pointer-events: none; }
+.p1 .dmgpop { right: auto; left: 6px; }
+.dmgpop.on { animation: dmgpop .7s ease-out; }
+@keyframes dmgpop { 0% { opacity: 1; transform: translateY(4px); } 100% { opacity: 0; transform: translateY(-12px); } }
+.fb { position: absolute; top: 28%; font-size: 16px; letter-spacing: 2px; font-weight: bold; color: #ffe0a0; text-shadow: 0 0 8px #000, 0 0 10px var(--red); opacity: 0; pointer-events: none; }
+.fb#fb1 { left: 4%; } .fb#fb2 { right: 4%; text-align: right; }
+.fb.on { opacity: 1; }
+.fb.counter { color: #ffd060; }
+.fb.perfect { color: #80d8ff; }
+.fb.punish { color: #ff8060; }
+.fb.breaker { color: #90c0ff; }
+.combo small { letter-spacing: 1px; }
+.fury { overflow: visible; }
+.fury.ready span { color: #ff8090; }
+.segs i.full { box-shadow: 0 0 8px #c09040; }
+#resStats { line-height: 1.55; }
+#resStats .statline { margin: 0.2em 0 0.7em; color: #d8c8b0; font-size: 14px; }

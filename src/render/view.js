@@ -161,20 +161,25 @@ export class GameView {
           const amt = Math.min(90, 8 + e.dmg * 0.45) * (e.counter ? 1.3 : 1);
           B.burst(e.x, e.y, 0.05, dir, amt, e.heavy ? 1.4 : 1);
           B.spark(e.x, e.y, 0.2, e.heavy ? 14 : 6, e.counter ? 0xffe060 : 0xffffff, 1.2);
-          if (e.heavy) { cam.shake(e.cinematic ? 0.3 : 0.18); cam.punch(e.cinematic ? 0.85 : 0.45); B.decals.add(e.x + dir * 0.6, (Math.random() - 0.5) * 0.6, 0.12 + e.dmg * 0.002, new THREE.Color(0x3a0000), 3, 1.6); }
-          else cam.punch(0.16);
-          A.play('hit', { heavy: e.heavy, slash: e.slash });
+          const shake = e.cinematic ? 0.3 : Math.min(0.22, (e.heavy ? 0.12 : 0.035) + e.dmg * 0.0012);
+          cam.shake(shake);
+          cam.punch(e.cinematic ? 0.85 : e.heavy ? 0.45 : 0.16);
+          if (e.heavy) B.decals.add(e.x + dir * 0.6, (Math.random() - 0.5) * 0.6, 0.12 + e.dmg * 0.002, new THREE.Color(0x3a0000), 3, 1.6);
+          A.play('hit', { heavy: e.heavy, slash: e.slash, kind: e.kind, part: e.part });
           if (this.arena) this.arena.cheer(e.heavy ? 0.4 : 0.15);
-          const v = this.vf[e.def]; if (v) { v.flash = 1; if (v.anim) v.anim.noteHit(e); }
+          const v = this.vf[e.def]; if (v) { v.flash = 1; if (v.anim) v.anim.noteHit({ ...e, dir }); }
           const va = this.vf[e.att]; if (va && va.anim) va.anim.smear = Math.max(va.anim.smear || 0, e.heavy ? 0.9 : 0.4);
-          if (e.counter) this.hud.message('CONTRA-ATAQUE!', 'small', 50);
+          if (e.counter) this.hud.feedback(e.att, 'CONTRA-ATAQUE!', 'counter', 50);
           if (e.combo >= 2) this.hud.combo(e.att, e.combo, match.fighters[e.def].comboDmg);
           break;
         }
         case 'block':
           B.spark(e.x, e.y, 0.2, e.perfect ? 22 : 10, e.perfect ? 0x60c0ff : 0xffd070, e.perfect ? 1.6 : 1);
-          A.play('block', { perfect: e.perfect });
-          if (e.perfect) this.hud.message('DEFESA PERFEITA', 'small', 50);
+          A.play('block', { perfect: e.perfect, heavy: e.heavy });
+          cam.punch(e.perfect ? 0.22 : e.heavy ? 0.12 : 0.06);
+          if (e.heavy) cam.shake(0.06);
+          const vb = this.vf[e.def]; if (vb && vb.anim) vb.anim.noteHit({ heavy: !!e.heavy, level: 'block', dir: 0, block: true, perfect: e.perfect });
+          if (e.perfect) this.hud.feedback(e.def, 'DEFESA PERFEITA', 'perfect', 50);
           break;
         case 'move': {
           const m = match.fighters[e.who].move;
@@ -198,7 +203,7 @@ export class GameView {
           A.play('land', { heavy: e.heavy });
           if (e.heavy) { cam.shake(0.12); const f = match.fighters[e.who]; if (f.hp < 500) B.pool(f.x, 0.1, 0.5 + (500 - f.hp) / 600); }
           break;
-        case 'breaker': this.hud.message('QUEBRA DE COMBO!', 'big', 60); B.spark(e.x, 1.2, 0.2, 40, 0x60c0ff, 2); A.play('clash'); break;
+        case 'breaker': this.hud.feedback(e.who, 'QUEBRA DE COMBO!', 'breaker', 70); this.hud.message('QUEBRA DE COMBO!', 'big', 60); B.spark(e.x, 1.2, 0.2, 40, 0x60c0ff, 2); A.play('clash'); break;
         case 'counterStance': { const ch = match.fighters[e.who].ch; this.hud.message((e.name || 'Véu Escarlate').toUpperCase() + '!', 'small', 50); B.aura(e.x, 1, 0, 50, ch.aura || 0xff1838, 1.2, 0.03); A.play(ch.magicSfx ? 'teleport' : 'clash'); break; }
         case 'armor': B.spark(e.x, e.y, 0.2, 18, 0xffc060, 1.6); A.play('block'); this.hud.message('SUPERARMADURA', 'small', 30); cam.shake(0.12); break;
         case 'quake': cam.shake(0.45); A.play('land', { heavy: true }); B.spark(e.x, 0.1, 0.2, 30, 0xff8040, 1.8); break;
@@ -208,6 +213,8 @@ export class GameView {
         case 'pull': A.play('chain'); break;
         case 'jump': A.play('jump'); break;
         case 'dodge': A.play('whoosh'); break;
+        case 'punish': this.hud.feedback(e.who, 'PUNIÇÃO', 'punish', 50); break;
+        case 'wall': B.spark(e.x, 1.2, 0.2, 18, 0xffc070, 1.4); cam.shake(0.14); A.play('land', { heavy: true }); break;
         case 'denied': this.hud.message(e.text, 'small', 50); break;
         case 'fatalHint': this.hud.message(e.text, 'small', 40); break;
         case 'superHit': this.cineCtx = this.newCtx('super', e.id); break;

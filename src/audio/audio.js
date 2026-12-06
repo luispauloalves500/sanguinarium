@@ -49,15 +49,29 @@ export class AudioSystem {
     switch (name) {
       case 'hit': {
         const h = o.heavy;
-        this.tone(h ? 95 : 150, h ? 0.25 : 0.12, h ? 0.9 : 0.6, 'sine', h ? 40 : 70);
-        this.noise(h ? 0.22 : 0.1, h ? 900 : 1600, 0.8, h ? 0.8 : 0.5, 'lowpass');
-        if (o.slash) this.noise(0.18, 3500, 2, 0.35, 'bandpass', 1200);
-        this.noise(0.25, 500, 1.5, h ? 0.35 : 0.15, 'bandpass', 200, 0.03); // respingo
+        const kind = o.kind || (o.slash ? 'weapon' : 'punch');
+        if (kind === 'kick') {
+          this.tone(h ? 80 : 130, h ? 0.22 : 0.11, h ? 0.85 : 0.55, 'sine', 45);
+          this.noise(h ? 0.2 : 0.1, h ? 700 : 1200, 0.9, h ? 0.7 : 0.4, 'lowpass');
+        } else if (kind === 'weapon' || o.slash) {
+          this.tone(h ? 110 : 190, h ? 0.2 : 0.1, 0.45, 'sawtooth', 60);
+          this.noise(0.2, 3500, 2, h ? 0.45 : 0.28, 'bandpass', 1100);
+          this.noise(h ? 0.18 : 0.08, 900, 0.8, 0.4, 'lowpass');
+        } else if (kind === 'power') {
+          this.tone(h ? 70 : 220, 0.28, 0.5, 'square', 90);
+          this.noise(0.24, 1800, 1.1, 0.45, 'bandpass', 400);
+        } else {
+          this.tone(h ? 95 : 150, h ? 0.25 : 0.12, h ? 0.9 : 0.6, 'sine', h ? 40 : 70);
+          this.noise(h ? 0.22 : 0.1, h ? 900 : 1600, 0.8, h ? 0.8 : 0.5, 'lowpass');
+        }
+        if (o.part === 'head') this.tone(240, 0.08, 0.2, 'triangle', 180);
+        this.noise(0.25, 500, 1.5, h ? 0.35 : 0.15, 'bandpass', 200, 0.03);
         break;
       }
       case 'block':
-        for (const f of [820, 1240, 1710]) this.tone(f * (o.perfect ? 1.3 : 1), 0.22, 0.12, 'square', f * 0.9);
-        this.noise(0.08, 3000, 1, 0.3);
+        for (const f of [820, 1240, 1710]) this.tone(f * (o.perfect ? 1.3 : 1) * (o.heavy ? 0.85 : 1), o.perfect ? 0.28 : 0.22, o.heavy ? 0.16 : 0.12, 'square', f * 0.9);
+        this.noise(o.heavy ? 0.12 : 0.08, o.perfect ? 4000 : 3000, 1, o.perfect ? 0.4 : 0.3);
+        if (o.perfect) this.tone(1480, 0.18, 0.12, 'sine', 980);
         break;
       case 'whoosh': this.noise(0.16, 600, 1.2, 0.18, 'bandpass', 2400); break;
       case 'heavyWhoosh': this.noise(0.28, 300, 1.2, 0.3, 'bandpass', 1400); break;

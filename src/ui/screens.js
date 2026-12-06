@@ -250,7 +250,14 @@ export class Screens {
     const w = r.winner >= 0 ? match.fighters[r.winner] : null;
     $('resTitle').textContent = w ? `${w.ch.name.toUpperCase()} VENCE` : 'EMPATE';
     $('resSub').textContent = r.fatality ? `SENTENÇA DE SANGUE: ${r.fatalityName}` : w ? 'Misericórdia… ou fraqueza?' : '';
-    $('resStats').innerHTML = match.fighters.map((f) => `<b>${f.ch.name}</b>: ${f.stats.hits} acertos · maior combo ${f.stats.maxCombo} · dano ${Math.round(f.stats.dmg / 10)}% · bloqueios ${f.stats.blocks}`).join('<br>');
+    $('resStats').innerHTML = match.fighters.map((f) => {
+      const s = f.stats;
+      return `<b>${f.ch.name}</b><div class="statline">${s.hits} acertos · maior combo ${s.maxCombo} · dano ${Math.round(s.dmg / 10)}%`
+        + ` · bloqueios ${s.blocks} · defesa perfeita ${s.perfects || 0} · contra-ataques ${s.counters || 0}`
+        + ` · punições ${s.punishes || 0} · quebras ${s.breakers || 0} · especiais ${s.specials || 0}`
+        + (s.maxComboTaken ? ` · maior combo sofrido ${s.maxComboTaken}` : '')
+        + `</div>`;
+    }).join('');
     this.show('results');
   }
 }

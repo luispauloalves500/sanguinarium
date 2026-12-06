@@ -179,7 +179,10 @@ export class Animator {
           out.spx += breathe * 0.3; speed = 16; break;
         case 'blockstun':
           set(f.crouching ? 'crouchBlock' : 'block');
-          stamp('block', 0.6); tilt = -0.08; speed = 32; break;
+          stamp('block', 0.6);
+          tilt = this.hitInfo && this.hitInfo.perfect ? -0.04 : this.hitInfo && this.hitInfo.heavy ? -0.14 : -0.08;
+          smear = this.hitInfo && this.hitInfo.heavy ? 0.2 : 0.08;
+          speed = 32; break;
         case 'vault': {
           const t = Math.min(1, f.sf / 38);
           if (f.swing) {
@@ -227,7 +230,9 @@ export class Animator {
           else set(low ? 'hitLow' : (f.comboHits % 2 ? 'hitHigh' : 'hitLow'));
           stamp('hit');
           stamp('stance', 0.2);
-          tilt = heavy ? -0.16 : -0.07;
+          const dir = (hi && hi.dir) || f.facing || 1;
+          tilt = (heavy ? -0.16 : -0.07) * (dir >= 0 ? 1 : -1);
+          zoff += (hi && hi.dir ? hi.dir : 0) * (heavy ? 0.04 : 0.02);
           smear = heavy ? 0.35 : 0.15;
           speed = (f.sf || 0) < 3 ? 70 : 11;
           break;
