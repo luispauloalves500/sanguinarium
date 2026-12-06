@@ -1,10 +1,12 @@
-// Lutadores: a Lilith usa o GLB do autor com retarget do animador; os demais ainda são placeholders procedurais.
+// Lutadores: Lilith, Pestilus, Nymera e Varkhan usam o GLB do autor com retarget do animador; os demais ainda são placeholders procedurais.
 import * as THREE from 'three';
 import { glowSprite } from '../render/textures.js';
 import { getCachedLilith, buildLilithGlb, applyGlbPose, preloadLilith } from './lilith-glb.js';
 import { getCachedPestilus, buildPestilusGlb, preloadPestilus } from './pestilus-glb.js';
+import { getCachedNymera, buildNymeraGlb, preloadNymera } from './nymera-glb.js';
+import { getCachedVarkhan, buildVarkhanGlb, preloadVarkhan } from './varkhan-glb.js';
 
-export { preloadLilith, preloadPestilus };
+export { preloadLilith, preloadPestilus, preloadNymera, preloadVarkhan };
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.08, ...o });
 
@@ -66,6 +68,14 @@ export function buildFighter(charId, alt = false) {
   if (charId === 'pestilus') {
     const gltf = getCachedPestilus();
     if (gltf) return buildPestilusGlb(gltf, alt);
+  }
+  if (charId === 'nymera') {
+    const gltf = getCachedNymera();
+    if (gltf) return buildNymeraGlb(gltf, alt);
+  }
+  if (charId === 'varkhan') {
+    const gltf = getCachedVarkhan();
+    if (gltf) return buildVarkhanGlb(gltf, alt);
   }
   const root = new THREE.Group();
   const body = new THREE.Group(); root.add(body);

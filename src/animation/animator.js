@@ -55,9 +55,13 @@ export class Animator {
     const introPhase = match && match.phase === 'intro' && (st === 'idle' || st === 'walk' || !st);
     if (introPhase) {
       const u = (match.pf || 0) / Math.max(1, C.INTRO_FRAMES);
-      if (u < 0.7) {
-        mix('stance', 'intro', easeOutCubic(Math.min(1, u / 0.2)));
-        stamp('stance'); stamp('intro');
+      if (u < 0.22) {
+        mix('stance', 'intro', easeOutCubic(u / 0.22));
+        stamp('stance'); stamp('intro', u / 0.22);
+      } else if (u < 0.7) {
+        set('intro'); stamp('stance'); stamp('intro');
+        out.nx += Math.sin((u - 0.22) * 6) * 0.04;
+        out.spy += Math.sin((u - 0.22) * 5) * 0.03;
       } else {
         mix('intro', 'stance', easeInOutCubic((u - 0.7) / 0.3));
         stamp('stance'); stamp('intro', 1 - (u - 0.7) / 0.3);
@@ -77,7 +81,11 @@ export class Animator {
       else { k0 = Math.min(10, m.frames * 0.3); k1 = m.frames * 0.7; }
       const wName = POSES[anim + '_w'] ? anim + '_w' : 'jab_w';
       const sName = POSES[anim + '_s'] ? anim + '_s' : 'jab_s';
+      const midName = POSES[anim + '_m'] ? anim + '_m' : null;
+      const rName = POSES[anim + '_r'] ? anim + '_r' : null;
       const wind = POSES[wName], strike = POSES[sName];
+      const midP = midName ? POSES[midName] : lerpPose(_w, wind, strike, 0.42);
+      const recP = rName ? POSES[rName] : lerpPose(_s, strike, POSES.stance, 0.45);
       const ov = (m.kind === 'super' ? 0.38 : (hits[0] && hits[0].heavy ? 0.32 : 0.22)) * (style.overshoot ?? 1);
       const follow = overshootPose(wind, strike, ov, _o);
       const base = st === 'air' ? 'jumpUp' : m.crouch ? 'crouch' : 'stance';
@@ -92,23 +100,27 @@ export class Animator {
           speed = 22 + snap * 0.3;
         } else {
           const mid = (f.mf - h.f0) / Math.max(1, h.f1 - h.f0);
-          mix(wName, follow, easeOutBack(Math.min(1, mid * 1.4)));
+          if (mid < 0.4) mix(wName, midP, easeOutCubic(mid / 0.4));
+          else mix(midP, follow, easeOutBack(Math.min(1, (mid - 0.4) / 0.6)));
           smear = 0.7 * (1 - mid);
           speed = 36 + snap * 0.4;
         }
       } else if (f.mf < k0) {
-        mix(base, wName, easeInBack(f.mf / Math.max(1, k0)));
+        const u = f.mf / Math.max(1, k0);
+        if (u < 0.72) mix(base, wName, easeInBack(u / 0.72));
+        else mix(wName, midP, easeInOutCubic((u - 0.72) / 0.28));
         speed = 22 + snap * 0.3;
       } else if (f.mf <= k1) {
         const u = (f.mf - k0) / Math.max(1, k1 - k0);
-        if (u < 0.35) mix(wName, follow, easeOutBack(u / 0.35));
-        else mix(follow, sName, easeOutCubic((u - 0.35) / 0.65));
+        if (u < 0.28) mix(wName, midP, easeOutCubic(u / 0.28));
+        else if (u < 0.62) mix(midP, follow, easeOutBack((u - 0.28) / 0.34));
+        else mix(follow, sName, easeOutCubic((u - 0.62) / 0.38));
         smear = (1 - u) * (m.kind === 'super' || (hits[0] && hits[0].heavy) ? 0.85 : 0.45);
         speed = 40 + snap * 0.4;
       } else {
         const r = (f.mf - k1) / Math.max(1, m.frames - k1);
-        if (r < 0.22) mix(sName, follow, easeOutCubic(r / 0.22));
-        else mix(follow, base, easeInOutCubic((r - 0.22) / 0.78));
+        if (r < 0.28) mix(sName, recP, easeOutCubic(r / 0.28));
+        else mix(recP, base, easeInOutCubic((r - 0.28) / 0.72));
         speed = recov;
       }
       stamp('stance', 0.35);
@@ -141,8 +153,18 @@ export class Animator {
           const ph = this.walkPhase;
           const s = Math.sin(ph), c = Math.cos(ph);
           const pass = POSES.walkPass || POSES.stance;
-          if (s >= 0) mix('walkA', pass, 0.5 - 0.5 * c);
-          else mix('walkB', pass, 0.5 + 0.5 * c);
+          const extA = POSES.walkExtA || POSES.walkA;
+          const extB = POSES.walkExtB || POSES.walkB;
+          // ciclo de 4 beats: pass -> extensão -> apoio -> pass
+          if (s >= 0) {
+            const t = 0.5 - 0.5 * c;
+            if (t < 0.5) mix('walkA', extA, easeInOutCubic(t / 0.5));
+            else mix(extA, pass, easeInOutCubic((t - 0.5) / 0.5));
+          } else {
+            const t = 0.5 + 0.5 * c;
+            if (t < 0.5) mix('walkB', extB, easeInOutCubic(t / 0.5));
+            else mix(extB, pass, easeInOutCubic((t - 0.5) / 0.5));
+          }
           out.py += Math.abs(s) * 0.045 * (style.walkBob ?? 1);
           out.spx += Math.abs(s) * 0.04 * (style.walkBob ?? 1);
           stamp('stance', 0.7);
@@ -173,7 +195,14 @@ export class Animator {
           speed = 14; break;
         }
         case 'jumpsquat': set('jumpSquat'); stamp('jump', 0.5); speed = 28; break;
-        case 'land': set('land'); stamp('jump', 0.3); out.py -= 0.02 * Math.max(0, 1 - (f.sf || 0) / 8); speed = 20; break;
+        case 'land': {
+          const u = Math.min(1, (f.sf || 0) / 8);
+          if (u < 0.4) mix('jumpDown', 'land', easeOutCubic(u / 0.4));
+          else mix('land', 'stance', easeOutCubic((u - 0.4) / 0.6));
+          stamp('jump', 0.3 * (1 - u));
+          out.py -= 0.025 * Math.max(0, 1 - u);
+          speed = 22; break;
+        }
         case 'air': {
           const vy = f.vy || 0;
           if (Math.abs(vy) < 0.045) set('jumpHang');
@@ -212,12 +241,22 @@ export class Animator {
           speed = 9; break;
         }
         case 'knockdown': case 'dead': {
-          const k = Math.min(1, f.sf / 12);
-          mix('tumble', 'lying', 0.6 + 0.4 * easeOutCubic(k));
-          lie = 1; lift = f.sf < 12 ? Math.sin(k * Math.PI) * 0.11 : 0;
+          const k = Math.min(1, f.sf / 16);
+          if (k < 0.4) mix('tumble', 'knockSit', easeOutCubic(k / 0.4));
+          else mix('knockSit', 'lying', easeInOutCubic((k - 0.4) / 0.6));
+          lie = 0.55 + 0.45 * easeOutCubic(k);
+          lift = f.sf < 12 ? Math.sin(Math.min(1, f.sf / 12) * Math.PI) * 0.11 : 0;
           speed = 13; break;
         }
-        case 'getup': mix('lying', 'crouch', easeInOutCubic(f.sf / C.GETUP_FRAMES)); lie = 1 - easeOutCubic(f.sf / C.GETUP_FRAMES); stamp('crouch', 0.4); speed = 16; break;
+        case 'getup': {
+          const u = Math.min(1, f.sf / C.GETUP_FRAMES);
+          if (u < 0.32) mix('lying', 'getupReach', easeOutCubic(u / 0.32));
+          else if (u < 0.68) mix('getupReach', 'getupRise', easeInOutCubic((u - 0.32) / 0.36));
+          else mix('getupRise', 'crouch', easeInOutCubic((u - 0.68) / 0.32));
+          lie = 1 - easeOutCubic(u);
+          stamp('crouch', 0.4 * Math.max(0, (u - 0.5) / 0.5));
+          speed = 16; break;
+        }
         case 'dodge': {
           set('dodge');
           const t = f.sf / C.DODGE_FRAMES;
@@ -228,11 +267,14 @@ export class Animator {
         case 'dizzy': set('dizzy'); tilt = Math.sin(time * 2.1) * 0.12; out.spz = Math.sin(time * 1.7) * 0.15; stamp('stance', 0.3); speed = 6; break;
         case 'win': {
           const ch = CHARACTERS[this.charId];
-          set(ch.winPose || 'winVarkhan');
-          stamp('stance', 0.2);
+          const wp = ch.winPose || 'winVarkhan';
+          const u = Math.min(1, (f.sf || 0) / 28);
+          if (u < 1) mix('stance', wp, easeOutBack(u));
+          else set(wp);
+          stamp('stance', 0.2 * (1 - u));
           if (ch.winLift) lift = ch.winLift + Math.sin(time * 2) * 0.06;
           else if (style.liftIdle) lift = style.liftIdle + Math.sin(time * 2) * 0.04;
-          speed = 6; break;
+          speed = 7; break;
         }
         case 'throw': set(f.sf < 30 ? 'grab_s' : 'overhead_s'); speed = 20; break;
         case 'thrown': set('thrown'); lift = f.sf < 30 ? Math.min(0.5, f.sf * 0.03) : 0; speed = 16; break;

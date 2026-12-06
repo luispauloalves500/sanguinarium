@@ -1,0 +1,59 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GLB preview</title>
+<script type="importmap">{ "imports": { "three": "/vendor/three.module.js" } }</script>
+<style>html,body{margin:0;background:#140c10;width:100%;height:100%;overflow:hidden}canvas{display:block}</style>
+<canvas id="c" width="1280" height="720"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from '/vendor/GLTFLoader.js';
+const src = new URLSearchParams(location.search).get('src') || '/assets/models/pending-new2.glb';
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setSize(1280, 720, false);
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1a1014);
+const cam = new THREE.PerspectiveCamera(28, 1280/720, 0.05, 50);
+scene.add(new THREE.HemisphereLight(0xffe8d0, 0x1a1018, 1.15));
+const key = new THREE.DirectionalLight(0xfff2e0, 1.5); key.position.set(2.2, 3.2, 4); scene.add(key);
+const fill = new THREE.DirectionalLight(0x88a0c8, 0.5); fill.position.set(-3, 1.5, 2); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffc8a0, 0.4); rim.position.set(0, 2, -3); scene.add(rim);
+scene.add(new THREE.GridHelper(4, 8, 0x3a2020, 0x2a1518));
+window.__PREVIEW = { ready: false };
+try {
+  const gltf = await new GLTFLoader().loadAsync(src);
+  const root = gltf.scene;
+  scene.add(root);
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  const h = Math.max(size.y, 1.6);
+  cam.position.set(center.x, center.y + h * 0.02, center.z + h * 2.2);
+  cam.lookAt(center.x, center.y + h * 0.02, center.z);
+  renderer.render(scene, cam);
+  const bones = [];
+  root.traverse((o) => {
+    if (o.isBone || /^Bone_\d+$/.test(o.name)) {
+      const p = o.getWorldPosition(new THREE.Vector3());
+      bones.push({ n: o.name, x: +p.x.toFixed(3), y: +p.y.toFixed(3), z: +p.z.toFixed(3) });
+    }
+  });
+  bones.sort((a,b) => b.y - a.y);
+  const top = bones[0];
+  window.__PREVIEW = {
+    ok: true, ready: true, src,
+    size: [+size.x.toFixed(3), +size.y.toFixed(3), +size.z.toFixed(3)],
+    min: [+box.min.x.toFixed(3), +box.min.y.toFixed(3), +box.min.z.toFixed(3)],
+    max: [+box.max.x.toFixed(3), +box.max.y.toFixed(3), +box.max.z.toFixed(3)],
+    topBones: bones.slice(0, 8),
+    hasHead: !!(top && top.y > box.min.y + size.y * 0.85 && Math.abs(top.x) < 0.2),
+  };
+} catch (err) {
+  window.__PREVIEW = { ok: false, ready: true, error: String(err && err.message || err) };
+}
+</script>

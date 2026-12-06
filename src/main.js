@@ -13,8 +13,10 @@ import { PerfGovernor } from './render/perf.js';
 import { buildLadder, ENDINGS } from './modes/arcade.js';
 import { preloadLilith } from './characters/lilith-glb.js';
 import { preloadPestilus } from './characters/pestilus-glb.js';
+import { preloadNymera } from './characters/nymera-glb.js';
+import { preloadVarkhan } from './characters/varkhan-glb.js';
 
-export const VERSION = '0.9.0';
+export const VERSION = '0.10.0';
 
 const SIM_DT = 1 / 60;
 const params = new URLSearchParams(location.search);
@@ -58,7 +60,7 @@ class App {
   async _boot() {
     const el = document.getElementById('loading');
     try {
-      await Promise.all([preloadLilith(), preloadPestilus()]);
+      await Promise.all([preloadLilith(), preloadPestilus(), preloadNymera(), preloadVarkhan()]);
     } catch (e) {
       console.warn('[sanguinarium] modelo GLB indisponível, usando placeholder', e);
       this.errors.push(String(e && e.message || e));

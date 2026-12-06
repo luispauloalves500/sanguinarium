@@ -1,4 +1,4 @@
-# SANGUINARIUM — Pacto de Sangue (v0.9.0)
+# SANGUINARIUM — Pacto de Sangue (v0.10.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
@@ -13,7 +13,12 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
-> **Lilith** e **Pestilus** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 10 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+> **Lilith**, **Pestilus**, **Nymera** e **Varkhan** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 8 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.10.0
+- **Nymera no modelo do autor:** o placeholder foi substituído pelo GLB rigged (`assets/models/nymera.glb`, texturas 1024, ~3,0 MB). Idle, andar, golpes, lança de gelo, transformação Coroa Glacial e fatalidades rodam pelo animador do jogo no esqueleto SmartRig, no estilo próprio da Rainha Glacial. As adagas de gelo (o mesh não as traz) ficam presas às mãos. A fúria usa um brilho ciano baixo para a textura de gelo não estourar. Se o arquivo não carregar, o jogo volta ao placeholder.
+- **Varkhan no modelo do autor:** o placeholder foi substituído pelo GLB rigged (`assets/models/varkhan.glb`, texturas 1024, ~3,0 MB). O mesh tem capuz, máscara, correntes no peito e uma cabeça (não é o Dullahan). O machado do Carrasco é procedural e fica preso à mão, porque o modelo veio de mãos vazias; as chamas da fúria "Carrasco do Inferno" acendem na lâmina, com emissive laranja baixo para a armadura continuar visível. Bone_001 (pai da coluna e das pernas) não é girado para pano. Fallback ao placeholder se o GLB falhar.
+- **Animações de todos os 12:** mais keyframes nos básicos, especiais, supers, reações, knockdown, getup, intro, vitória e fatalidades (poses intermediárias e de recuperação, passada com extensão, getup em três tempos), mantendo os estilos distintos da v0.9.
 
 ## Novidades da v0.9.0
 - **Cada lutador tem um estilo próprio** (GDD §4): postura de guarda, andar, ritmo dos golpes, pulo, reações, intro e vitória não reaproveitam a mesma pose. Kazuro luta baixo e corta rápido; Brakkor é pesado e lento; Fenrakk fica agachado e feral; Seraphis flutua; RX-99 é rígido e mecânico; Magnus é o Quebra-Ossos (guarda de boxe, luta colado — não é mago). Tabela em `CHECKPOINTS.md`.

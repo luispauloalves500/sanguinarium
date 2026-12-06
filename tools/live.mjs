@@ -11,7 +11,7 @@ page.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
 page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
 page.on('response', (r) => {
   if (r.status() >= 400) fails.push(r.status() + ' ' + r.url());
-  if (/(lilith|pestilus)\.glb/i.test(r.url())) glbHits.push({ status: r.status(), url: r.url(), bytes: Number(r.headers()['content-length'] || 0) });
+  if (/(lilith|pestilus|nymera|varkhan)\.glb/i.test(r.url())) glbHits.push({ status: r.status(), url: r.url(), bytes: Number(r.headers()['content-length'] || 0) });
 });
 await page.goto(URL + '?debug=1', { waitUntil: 'load' });
 await page.waitForFunction(() => window.SANG, null, { timeout: 60000 });
@@ -30,10 +30,11 @@ const s = await page.evaluate(() => {
     lilithGlb: !!(vf[1] && vf[1].id === 'lilith' && vf[1].model && vf[1].model.glb),
     p1: vf[0] && vf[0].id,
     p2: vf[1] && vf[1].id,
+    version: (window.SANG && SANG.version) || null,
   };
 });
 if (OUT) await page.screenshot({ path: OUT });
 const hit = (name) => glbHits.some((h) => new RegExp(name + '\\.glb', 'i').test(h.url) && h.status === 200);
-const glbOk = s.lilithGlb && s.pestilusGlb && hit('lilith') && hit('pestilus');
+const glbOk = s.lilithGlb && s.pestilusGlb && hit('lilith') && hit('pestilus') && hit('nymera') && hit('varkhan');
 console.log(JSON.stringify({ url: URL, version: ver, ...s, glbHits, consoleErrors: errs, httpFailures: fails, ok: !errs.length && !fails.length && !s.appErrors.length && s.frame > 100 && glbOk }));
 await b.close();
