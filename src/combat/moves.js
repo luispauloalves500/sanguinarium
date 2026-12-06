@@ -971,7 +971,7 @@ export const CHARACTERS = {
       { id: 'beijo_morte', name: 'Beijo da Morte', motion: [6, 6, 2], btn: 'lp', range: [0, 2.0], label: '→ → ↓ + J (perto)', simple: 'f', proposal: true },
       { id: 'chuva_final', name: 'Chuva de Lanças Final', motion: [4, 2, 4], btn: 'lk', range: [2.4, 99], label: '← ↓ ← + U (longe)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 3.4, zoning: 0.68, aggression: 0.42, feint: 0.14, pause: 0.22, jumpIn: 0.06, super: 0.16, fury: 0.18, specials: ['lanca', 'espinhos', 'chuva', 'garra', 'teleporte', 'clone', 'veu', 'regen'] },
+    ai: { preferred: 3.3, zoning: 0.64, aggression: 0.42, feint: 0.14, pause: 0.18, jumpIn: 0.06, super: 0.16, fury: 0.18, specials: ['lanca', 'espinhos', 'chuva', 'garra', 'teleporte', 'clone', 'veu', 'regen'] },
   },
   kazuro: {
     id: 'kazuro', name: 'Kazuro', title: 'o Samurai Amaldiçoado', proposalNames: true,
@@ -1045,7 +1045,7 @@ export const CHARACTERS = {
       { id: 'esmagamento_sismico', name: 'Esmagamento Sísmico', motion: [2, 6, 6], btn: 'lk', range: [1.2, 4.0], label: '↓ → → + U (média)', simple: 'f', proposal: true },
       { id: 'rasgo_duplo', name: 'Rasgo Duplo', motion: [6, 6, 4], btn: 'lp', range: [0, 1.6], label: '→ → ← + J (colado)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.35, zoning: 0.22, aggression: 0.68, feint: 0.08, pause: 0.14, jumpIn: 0.05, super: 0.14, fury: 0.18, specials: ['esmagamento', 'investida_touro', 'bola_fogo', 'terremoto', 'punho_magma', 'sopro', 'salto', 'devorar'],
+    ai: { preferred: 1.2, zoning: 0.22, aggression: 0.74, feint: 0.08, pause: 0.08, jumpIn: 0.05, super: 0.16, fury: 0.20, specials: ['esmagamento', 'investida_touro', 'bola_fogo', 'terremoto', 'punho_magma', 'sopro', 'salto', 'devorar'],
       close: ['punho_magma', 'sopro', 'terremoto', 'investida_touro'], long: ['bola_fogo', 'investida_touro', 'terremoto', 'salto', 'bola_fogo'], grabs: ['esmagamento', 'esmagamento', 'devorar'] },
   },
   nymera: {
@@ -1121,7 +1121,7 @@ export const CHARACTERS = {
       { id: 'enxame_faminto', name: 'Enxame Faminto', motion: [4, 4, 6], btn: 'lp', range: [2.2, 99], label: '← ← → + J (longe)', simple: 'f', proposal: true },
       { id: 'dissecacao', name: 'Dissecação', motion: [2, 2, 4], btn: 'lk', range: [0, 2.0], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 3.1, zoning: 0.46, aggression: 0.46, feint: 0.10, pause: 0.20, jumpIn: 0.05, super: 0.14, fury: 0.16, specials: ['bomba_toxica', 'nuvem', 'seringa', 'ratos', 'corvos', 'bisturi', 'frasco', 'miasma'],
+    ai: { preferred: 2.9, zoning: 0.58, aggression: 0.52, feint: 0.10, pause: 0.14, jumpIn: 0.05, super: 0.14, fury: 0.16, specials: ['bomba_toxica', 'nuvem', 'seringa', 'ratos', 'corvos', 'bisturi', 'frasco', 'miasma'],
       close: ['frasco', 'miasma', 'bisturi', 'nuvem'], long: ['seringa', 'bomba_toxica', 'ratos', 'corvos', 'nuvem'], antiAir: 'miasma' },
   },
   rx99: {
@@ -1236,7 +1236,7 @@ export const CHARACTERS = {
       { id: 'queda_do_ceu', name: 'Queda do Céu', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'crucifixao_luz', name: 'Crucifixão de Luz', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.0, zoning: 0.40, aggression: 0.60, feint: 0.12, pause: 0.10, jumpIn: 0.16, super: 0.16, fury: 0.20, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
+    ai: { preferred: 1.85, zoning: 0.38, aggression: 0.64, feint: 0.12, pause: 0.08, jumpIn: 0.22, super: 0.16, fury: 0.20, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
       close: ['asas_cortantes', 'investida_serafim', 'juizo_raio', 'asa_ascendente'], long: ['corte_alado', 'raio_celeste', 'mergulho_celeste', 'ascensao'], antiAir: 'asa_ascendente' },
   },
 
@@ -1314,7 +1314,7 @@ export const CHARACTERS = {
       { id: 'fogueira_negra', name: 'Fogueira Negra', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'corte_limiar', name: 'Corte do Limiar', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.7, zoning: 0.36, aggression: 0.72, feint: 0.08, pause: 0.10, jumpIn: 0.14, super: 0.20, fury: 0.22, specials: ['chama_negra', 'investida_cavalo', 'gume_espectral', 'arremesso_cabeca', 'cavalgada', 'pisoteio_fantasma', 'chamada_cavalaria', 'passo_umbral'],
+    ai: { preferred: 1.75, zoning: 0.36, aggression: 0.68, feint: 0.08, pause: 0.10, jumpIn: 0.14, super: 0.18, fury: 0.20, specials: ['chama_negra', 'investida_cavalo', 'gume_espectral', 'arremesso_cabeca', 'cavalgada', 'pisoteio_fantasma', 'chamada_cavalaria', 'passo_umbral'],
       close: ['cavalgada', 'investida_cavalo', 'chamada_cavalaria', 'pisoteio_fantasma'], long: ['chama_negra', 'gume_espectral', 'arremesso_cabeca', 'passo_umbral'], antiAir: 'pisoteio_fantasma' },
   },
 

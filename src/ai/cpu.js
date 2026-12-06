@@ -21,6 +21,8 @@ export class CpuController {
   constructor(idx, difficulty = 1, seed = 1234) {
     this.idx = idx; this.d = Math.max(0, Math.min(4, difficulty)); this.rng = makeRng(seed + idx * 7919);
     this.plan = []; this.wait = 0; this.hold = 0; this.lastDecision = -99; this.fatalTried = false;
+    this.obs = { jump: 0, block: 0, attack: 0, recover: 0, n: 0 };
+    this.recent = []; this.confirmGate = false; this.adapt = { antiAir: 1, grab: 1, block: 1, zone: 1 };
   }
   p(k) { return P[k][this.d]; }
 
@@ -28,7 +30,13 @@ export class CpuController {
     const me = match.fighters[this.idx], op = match.fighters[1 - this.idx];
     if (match.phase === 'finish') return this.finish(match, me, op);
     if (match.phase !== 'fight') { this.plan.length = 0; this.fatalTried = false; return 0; }
+    this.watch(op);
     if (this.plan.length) {
+      if (me.move) this.sawAttack = true;
+      if (this.confirmGate && this.sawAttack && (me.state === 'idle' || me.state === 'walk' || me.state === 'crouch') && !me.move && !me.hitConfirm && (me.comboHits || 0) === 0) {
+        this.plan.length = 0; this.confirmGate = false; this.sawAttack = false;
+        return 0;
+      }
       const step = this.plan[0];
       if (--step.n <= 0) this.plan.shift();
       return this.abs(me, step.bits);
@@ -65,16 +73,33 @@ export class CpuController {
     this.push(this.digitBits(seq[seq.length - 1]) | btnBits, 1);
     this.push(0, 3);
   }
-  special(me, id) {
+  special(me, id, dist = 0) {
+    if (this.repeated(id) && this.rng() < 0.7) {
+      const alt = (me.ch.ai.specials || []).find((x) => x !== id && !this.repeated(x));
+      if (alt) id = alt;
+    }
     const s = me.ch.specials.find((x) => x.move === id);
     if (!s) return;
+    const mv = me.ch.moves[id];
+    if (mv && dist > 0 && !mv.spawn && mv.hits && mv.hits[0] && mv.hits[0].box) {
+      const reach = mv.hits[0].box[2] + 0.85 + (mv.vel && mv.vel[0] ? mv.vel[0].vx * 12 : 0);
+      if (dist > reach) return false;
+    }
+    this.remember(id);
     const btn = s.cmd.btn === 'P' ? (this.rng() < 0.5 ? BTN.lp : BTN.hp) : (this.rng() < 0.5 ? BTN.lk : BTN.hk);
     this.motion(s.cmd.motion, btn);
     if (me.meter >= 100 && this.d >= 2 && this.rng() < 0.25) { this.push(BTN.lp | BTN.hp, 1); this.push(0, 2); }
+    return true;
   }
-  combo(me) {
-    const list = me.ch.combos.filter((c) => !c.seq.some((x) => me.ch.specials.find((s) => s.move === x)) || this.d >= 2);
+  combo(me, opDist = 1) {
+    const list = me.ch.combos.filter((c) => {
+      if (c.seq[0] && c.seq[0].startsWith('j')) return false;
+      if (c.seq[0] && (c.seq[0].startsWith('f') || c.seq[0].startsWith('b')) && opDist > 1.8) return false;
+      return !c.seq.some((x) => me.ch.specials.find((s) => s.move === x)) || this.d >= 2;
+    });
+    if (!list.length) { this.push(BTN.lp, 1); this.push(0, 8); return; }
     const c = this.rng.pick(list);
+    this.confirmGate = this.d >= 1; this.sawAttack = false;
     const full = this.rng() < this.p('combo');
     const n = full ? c.seq.length : 1;
     for (let i = 0; i < n; i++) {
@@ -90,11 +115,35 @@ export class CpuController {
     }
   }
 
+  remember(id) {
+    if (!id) return;
+    this.recent.push(id);
+    if (this.recent.length > 8) this.recent.shift();
+  }
+  repeated(id) { return this.recent.filter((x) => x === id).length >= 2; }
+
+  watch(op) {
+    this.obs.n++;
+    if (op.airborne) this.obs.jump++;
+    if (op.blocking || op.state === 'blockstun') this.obs.block++;
+    if (op.state === 'attack' && op.move) this.obs.attack++;
+    if (op.move && op.state === 'attack' && op.move.hits.length && op.mf > op.move.hits[op.move.hits.length - 1].f1) this.obs.recover++;
+    const n = Math.max(1, this.obs.n);
+    const w = 0.25 + 0.15 * this.d; // dificuldade alta adapta mais
+    this.adapt.antiAir = 1 + w * (this.obs.jump / n - 0.12);
+    this.adapt.grab = 1 + w * (this.obs.block / n - 0.2);
+    this.adapt.block = 1 + w * (this.obs.attack / n - 0.2);
+    this.adapt.zone = 1 + w * ((n && (this.obs.attack / n < 0.12) ? 0.2 : 0));
+  }
+
   decide(match, me, op) {
     const r = this.rng;
     const dist = Math.abs(op.x - me.x);
     const prof = me.ch.ai;
     this.hold = 0;
+    const tLeft = match.timer == null ? 99 : match.timer;
+    const losing = me.hp + 40 < op.hp;
+    const desperate = (tLeft <= 20 && losing) || me.hp < 280;
     // quebra de combo
     if (me.state === 'hitstun' && me.comboHits >= 2 && me.meter >= 200 && r() < this.p('breaker')) {
       this.push(BTN.dodge | BTN.block, 1); this.push(0, 2); return;
@@ -105,7 +154,7 @@ export class CpuController {
     const reach = opAtk ? op.move.hits[0].box[2] + 0.6 : 0;
     const proj = match.projectiles.find((p) => p.owner === op.idx && Math.sign(me.x - p.x) === Math.sign(p.vx || (me.x - p.x)) && Math.abs(me.x - p.x) < 3.2);
     if ((opAtk && dist < reach) || proj || (op.state === 'air' && op.move && dist < 2.2)) {
-      if (r() < this.p('block')) {
+      if (r() < Math.min(0.95, this.p('block') * this.adapt.block)) {
         const lvl = proj ? proj.hit.level : opAtk ? op.move.hits[0].level : 'overhead';
         const errorRoll = r() < 0.15 + 0.05 * (4 - this.d);
         let low = lvl === 'low';
@@ -114,16 +163,17 @@ export class CpuController {
         return;
       }
       if (proj && r() < 0.3) { this.push(BTN.up | BTN.right, 2); this.push(0, 30); return; }
+      if (opAtk && this.d >= 2 && r() < 0.08 * this.adapt.block) { this.push(BTN.dodge | (r() < 0.5 ? BTN.left : 0), 1); this.push(0, 8); return; }
       if (opAtk && prof.counter && r() < 0.05 * this.d) { this.special(me, prof.counter); return; }
     }
     // antiaéreo
-    if (op.airborne && op.vy < 0.08 && dist < 2.4 && prof.antiAir && r() < this.p('antiAir') * 0.5) { this.special(me, prof.antiAir); return; }
-    if (op.airborne && op.vy < 0.08 && dist < 2.4 && r() < this.p('antiAir')) {
+    if (op.airborne && op.vy < 0.08 && dist < 2.4 && prof.antiAir && r() < this.p('antiAir') * 0.5 * this.adapt.antiAir) { this.special(me, prof.antiAir); return; }
+    if (op.airborne && op.vy < 0.08 && dist < 2.4 && r() < this.p('antiAir') * this.adapt.antiAir) {
       this.push(BTN.down, 3); this.push(BTN.down | BTN.hp, 1); this.push(BTN.down, 6); return;
     }
     // punição de golpe em recuperação
     const recovering = op.move && op.state === 'attack' && op.move.hits.length && op.mf > op.move.hits[op.move.hits.length - 1].f1;
-    if (recovering && dist < 1.6 && r() < this.p('punish')) { this.combo(me); return; }
+    if (recovering && dist < 1.8 && r() < this.p('punish')) { this.combo(me, dist); return; }
     if (op.state === 'frozen' && dist < 1.6) { this.combo(me); return; }
     if (op.state === 'knockdown' || op.state === 'getup') { this.hold = dist > prof.preferred ? BTN.right : 0; return; }
     if (r() < this.p('idle')) { this.hold = 0; return; }
@@ -131,7 +181,7 @@ export class CpuController {
     const it = this.d >= 1 ? interactionFor(match.stage, me) : null;
     if (it && ((it.kind === 'vault' && dist < 2.4) || (it.kind === 'statue' && dist < 3.2 && !op.blocking) || (it.kind === 'swing' && dist < 2.8 && !op.blocking) || (it.kind === 'spirit' && dist > 1.6 && !op.blocking)) && r() < 0.3) { this.push(BTN.up | BTN.grab, 2); this.push(0, 8); return; }
     // supergolpe / fúria: taxas por arquétipo (antes 0.35 / 0.5, rítmicas demais)
-    if (me.meter >= 200 && dist < (me.ch.superRange || 2.4) && r() < (prof.super ?? 0.18)) { const alt = r() < 0.5; if (alt) this.push(BTN.down, 2); this.push(BTN.lk | BTN.hk | (alt ? BTN.down : 0), 1); this.push(0, 3); return; }
+    if (me.meter >= 200 && !(me.hp < 350 && me.meter < 250) && dist < (me.ch.superRange || 2.4) && r() < (prof.super ?? 0.18) * (desperate ? 1.4 : 1)) { const alt = r() < 0.5; if (alt) this.push(BTN.down, 2); this.push(BTN.lk | BTN.hk | (alt ? BTN.down : 0), 1); this.push(0, 3); return; }
     if (me.fury >= 100 && !me.furyActive && r() < (prof.fury ?? 0.22)) { this.push(BTN.block | BTN.grab, 1); this.push(0, 3); return; }
     if (me.charId === 'lilith' && me.hp < 450 && me.regenUses > 0 && dist > 3.5 && r() < 0.4) { this.special(me, 'regen'); return; }
     // finta: avança, para, às vezes guarda — quebra o ritmo de "sempre andar pra frente"
@@ -147,11 +197,11 @@ export class CpuController {
     if (dist > prof.preferred + 0.2 && dist < prof.preferred + 1.6 && r() < (prof.pause ?? 0.1)) {
       this.push(BTN.right, 8); this.push(0, 10); return;
     }
-    if (dist < 1.1 && (op.blocking || op.state === 'blockstun') && r() < 0.45) { this.push(BTN.grab, 1); this.push(0, 4); return; }
+    if (dist < 1.15 && (op.blocking || op.state === 'blockstun') && r() < Math.min(0.7, 0.45 * this.adapt.grab)) { this.push(BTN.grab, 1); this.push(0, 4); return; }
     if (prof.grabs && dist < 1.3 && r() < ((op.blocking || op.state === 'blockstun') ? 0.12 + 0.06 * this.d : 0.12)) { this.special(me, r.pick(prof.grabs)); return; }
     if (dist < 1.5) {
       const roll = r();
-      if (roll < 0.62) this.combo(me);
+      if (roll < 0.62) this.combo(me, dist);
       else if (roll < 0.72) { this.push(BTN.down | BTN.hk, 1); this.push(BTN.down, 10); }
       else if (roll < 0.8) { this.push(BTN.grab, 1); this.push(0, 4); }
       else if (roll < 0.9) { this.push(BTN.left, 14); }
@@ -164,10 +214,11 @@ export class CpuController {
       if (pick === 'corrente' && dist > 3.4) pick = 'machado';
       if (pick === 'garra' && dist > 2.6) pick = 'lanca';
       if (pick === 'espinhos' && Math.abs(dist - 2.3) > 0.8) pick = 'lanca';
-      this.special(me, pick); return;
+      this.special(me, pick, dist); return;
     }
     if (dist > prof.preferred + 0.4) {
-      if (r() < (prof.jumpIn ?? 0.12) * prof.aggression) { this.push(BTN.up | BTN.right, 2); this.push(0, 14); const b = r() < 0.5 ? BTN.hk : BTN.hp; this.push(b, 1); this.push(0, 20); return; }
+      const agr = prof.aggression * (losing || desperate ? 1.25 : 1);
+      if (r() < (prof.jumpIn ?? 0.12) * agr) { this.push(BTN.up | BTN.right, 2); this.push(0, 14); const b = r() < 0.5 ? BTN.hk : BTN.hp; this.push(b, 1); this.push(0, 20); return; }
       this.hold = BTN.right; return;
     }
     if (dist < prof.preferred - 0.8 && prof.zoning > 0.5 && r() < 0.5) { this.hold = BTN.left; return; }

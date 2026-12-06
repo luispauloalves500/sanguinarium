@@ -1,8 +1,11 @@
 // v0.11 — serialização, replay, divergência, placar W/L/D/abortado
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { Match } from '../src/combat/match.js';
 import { CpuController } from '../src/ai/cpu.js';
+import { PerfGovernor } from '../src/render/perf.js';
 import { BTN, fightReady, run, place } from './helpers.mjs';
 import {
   serializeMatch, restoreMatch, replayMatch, checkDivergence, matchOutcome,
@@ -339,4 +342,54 @@ test('treino: gravação reproduz comandos no boneco (espelhados) e desafios exi
   assert.equal(DUMMY_MODES.length, 6);
   assert.ok(tr.currentTrial(m));
   assert.ok(formatBits(BTN.block | BTN.down).includes('DEF'));
+});
+
+
+test('IA não consulta a fila de comandos do oponente e registra padrões observáveis', () => {
+  const src = readFileSync(fileURLToPath(new URL('../src/ai/cpu.js', import.meta.url)), 'utf8');
+  assert.equal(/op\.inp/.test(src), false);
+  assert.equal(/fighters\[1 - this\.idx\]\.inp/.test(src), false);
+  const m = fightReady({ p1: 'fenrakk', p2: 'pestilus' });
+  const cpu = new CpuController(1, 3, 42);
+  for (let i = 0; i < 40; i++) {
+    m.fighters[0].state = 'air'; m.fighters[0].airborne = true; m.fighters[0].vy = -0.02;
+    cpu.next(m);
+  }
+  assert.ok(cpu.obs.jump >= 10, 'observa pulos');
+  assert.ok(cpu.adapt.antiAir > 1, 'adapta antiaéreo');
+});
+
+test('IA interrompe o plano de combo se o primeiro golpe não confirma acerto', () => {
+  const m = fightReady({ p1: 'varkhan', p2: 'lilith' });
+  place(m, -4, 4); // longe, soco não alcança
+  const cpu = new CpuController(0, 3, 7);
+  cpu.combo(m.fighters[0], 8);
+  assert.ok(cpu.plan.length > 2, 'plano com vários passos');
+  cpu.confirmGate = true; cpu.sawAttack = true;
+  m.fighters[0].state = 'idle'; m.fighters[0].move = null; m.fighters[0].hitConfirm = false; m.fighters[0].comboHits = 0;
+  cpu.next(m);
+  assert.equal(cpu.plan.length, 0, 'cancela o resto após erro');
+});
+
+test('governador de desempenho mede 1% low e restaura sombras depois de folga', () => {
+  const calls = { scale: [], shadows: [] };
+  const view = { setResolutionScale: (s) => calls.scale.push(s), setShadows: (on) => calls.shadows.push(on) };
+  const g = new PerfGovernor(view, { enabled: true, minScale: 0.5, maxScale: 1 });
+  // quadro lento o bastante para cortar escala até o mínimo e então sombras
+  for (let i = 0; i < 8; i++) { g.scale = 0.5; g.tick(1.0, true); } // 1 qps em janelas de 1s
+  // force the 1s window: tick 1s once from min scale
+  g.scale = 0.5; g.shadowsCut = false; g.acc = 0; g.n = 0;
+  g.tick(1 / 30, true); // accumulate
+  // fill to 1s at 30fps
+  for (let i = 0; i < 30; i++) g.tick(1 / 30, true);
+  assert.equal(g.shadowsCut, true);
+  assert.ok(calls.shadows.includes(false));
+  // folga a 60 qps por 8 segundos
+  for (let s = 0; s < 10; s++) {
+    for (let i = 0; i < 60; i++) g.tick(1 / 60, true);
+  }
+  assert.equal(g.shadowsCut, false);
+  assert.ok(calls.shadows.includes(true), 'restaura sombras');
+  const st = g.stats();
+  assert.ok(st.avgFps > 0 && st.low1Fps > 0 && st.frameMs > 0);
 });
