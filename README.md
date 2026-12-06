@@ -1,4 +1,4 @@
-# SANGUINARIUM — Pacto de Sangue (v0.8.0)
+# SANGUINARIUM — Pacto de Sangue (v0.9.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
@@ -14,6 +14,12 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
 > **Lilith** e **Pestilus** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 10 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.9.0
+- **Cada lutador tem um estilo próprio** (GDD §4): postura de guarda, andar, ritmo dos golpes, pulo, reações, intro e vitória não reaproveitam a mesma pose. Kazuro luta baixo e corta rápido; Brakkor é pesado e lento; Fenrakk fica agachado e feral; Seraphis flutua; RX-99 é rígido e mecânico; Magnus é o Quebra-Ossos (guarda de boxe, luta colado — não é mago). Tabela em `CHECKPOINTS.md`.
+- **Animações mais naturais:** blends por estado (sem o "pop" da troca), IK dos pés que solta aos poucos no andar, pulo com agachamento e hang no ápice, intro visível, reações que viram ou tropeçam conforme o golpe.
+- **Jogabilidade:** buffer de ataque de 6 quadros (vale no quadro da recuperação), especiais com janela de comando mais tolerante, IA com fintas e pausas (não só andar para frente), pulo/andar/agachamento de pulo distintos por arquétipo. Balanceamento CPU×CPU na dif. 2: todos entre 45% e 55%.
+- **GLB:** palma/ombro da Lilith e do Pestilus viram um pouco para baixo no soco; o sobretudo do Pestilus balança atrasado na coluna/peito (sem girar o osso que move as pernas).
 
 ## Novidades da v0.8.0
 - **Lilith:** a fúria "Rainha do Sangue" deixou de estourar numa silhueta vermelha (a textura continua visível); vestido e cabelo balançam mais; as clavículas acompanham o soco para ele não parecer guarda.

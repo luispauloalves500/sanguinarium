@@ -1210,12 +1210,14 @@ export function applyPose(fm, p, extra) {
   const ground = Math.max(hA, hB) + d.foot;
   const lift = extra.lift || 0, lie = extra.lie || 0;
   r.pelvis.position.y = ground + p.py + lift;
-  const canPlant = !extra.air && lift < 0.05 && lie < 0.3 && extra.plant !== false;
+  const plantW = (!extra.air && lift < 0.05 && lie < 0.3)
+    ? (extra.plantAmount != null ? extra.plantAmount : (extra.plant === false ? 0 : 1))
+    : 0;
   const H = ground - d.foot + p.py;
-  let plantA = false, plantB = false;
-  if (canPlant) {
-    if (H - hA < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lAx, kA), H); lAx = s.lx; kA = s.k; plantA = true; }
-    if (H - hB < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lBx, kB), H); lBx = s.lx; kB = s.k; plantB = true; }
+  let plantA = 0, plantB = 0;
+  if (plantW > 0.001) {
+    if (H - hA < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lAx, kA), H); lAx += (s.lx - lAx) * plantW; kA += (s.k - kA) * plantW; plantA = plantW; }
+    if (H - hB < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lBx, kB), H); lBx += (s.lx - lBx) * plantW; kB += (s.k - kB) * plantW; plantB = plantW; }
   }
   r.spine.rotation.set(p.spx, p.spy, p.spz);
   r.neck.rotation.set(p.nx, 0, 0);
@@ -1229,8 +1231,8 @@ export function applyPose(fm, p, extra) {
   r.knB.rotation.set(kB, 0, 0);
   // pé plano no chão quando apoiado; no ar acompanha parcialmente a canela (ponta esticada)
   if (r.ankleA) {
-    r.ankleA.rotation.x = -(lAx + kA) * (plantA ? 1 : 0.35);
-    r.ankleB.rotation.x = -(lBx + kB) * (plantB ? 1 : 0.35);
+    r.ankleA.rotation.x = -(lAx + kA) * (0.35 + 0.65 * plantA);
+    r.ankleB.rotation.x = -(lBx + kB) * (0.35 + 0.65 * plantB);
   }
   const flip = extra.flip || 0; // cambalhota (Corrente do Muro) girando em torno do quadril
   r.body.rotation.set(-lie * Math.PI / 2 - flip, extra.spin || 0, extra.tilt || 0);

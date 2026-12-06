@@ -142,9 +142,9 @@ export class Match {
       case 'vault': updateVault(this, f); break;
       case 'jumpsquat':
         if (f.sf <= 3 && tryInteract(this, f, o)) break;
-        if (f.sf >= C.JUMP_SQUAT) {
+        if (f.sf >= (f.ch.jumpSquat ?? C.JUMP_SQUAT)) {
           f.state = 'air'; f.sf = 0; f.airborne = true; f.airUsed = false;
-          f.vy = C.JUMP_VY; f.vx = f.jumpDir * f.ch.jumpVX;
+          f.vy = f.ch.jumpVY ?? C.JUMP_VY; f.vx = f.jumpDir * f.ch.jumpVX;
           this.emit({ type: 'jump', who: f.idx });
         }
         break;
@@ -169,6 +169,11 @@ export class Match {
     f.move = null; f.hidden = false; f.vx = 0; f.hitstun = 0; f.blockstun = 0;
     if (f.comboHits > 0) f.stats.maxComboTaken = Math.max(f.stats.maxComboTaken || 0, f.comboHits);
     f.comboHits = 0; f.comboDmg = 0; f.juggle = 0; f.juggleProt = false;
+    // v0.9: o buffer de ataque vale no quadro em que o lutador recupera (hitstun/queda/aterrissagem)
+    if (this.phase === 'fight' || this.phase === 'finish') {
+      const o = this.fighters[1 - f.idx];
+      if (o) this.tryActions(f, o);
+    }
   }
 
   neutral(f, o) {
@@ -194,9 +199,9 @@ export class Match {
   }
 
   // pressionamento com buffer (ignora entradas já consumidas por uma ação)
-  pb(f, name, n = 4) { return f.inp.pressedBuf(name, n, f.used); }
+  pb(f, name, n = C.INPUT_BUFFER) { return f.inp.pressedBuf(name, n, f.used); }
   consume(f) { f.used = f.inp.total - 1; }
-  pressedAttack(f, n = 4) {
+  pressedAttack(f, n = C.INPUT_BUFFER) {
     for (const b of BTN_ORDER) if (this.pb(f, b, n)) return b;
     return null;
   }
@@ -243,7 +248,7 @@ export class Match {
     return false;
   }
 
-  findSpecial(f, n = 4) {
+  findSpecial(f, n = C.INPUT_BUFFER) {
     const I = f.inp;
     if (this.pb(f, 'special', n)) {
       const d = I.heldDigit();
@@ -255,13 +260,13 @@ export class Match {
     if (!p && !k) return null;
     for (const s of f.ch.specials) {
       if ((s.cmd.btn === 'P' && p) || (s.cmd.btn === 'K' && k)) {
-        if (I.motion(s.cmd.motion, 18 + n, 7 + n)) return s;
+        if (I.motion(s.cmd.motion, C.MOTION_WINDOW + n, C.MOTION_LATENESS + n)) return s;
       }
     }
     return null;
   }
 
-  trySpecial(f, o, n = 4) {
+  trySpecial(f, o, n = C.INPUT_BUFFER) {
     const s = this.findSpecial(f, n);
     if (!s) return false;
     if (s.move === 'regen' && f.regenUses <= 0) { this.emit({ type: 'denied', who: f.idx, text: 'Regeneração esgotada' }); return false; }
@@ -325,7 +330,7 @@ export class Match {
     if (m.kind === 'normal' && f.mf <= 3 && !f.connected && (m.id === 'lk' || m.id === 'hk' || m.id === 'clk' || m.id === 'chk') && this.trySuper(f)) return;
     // cancelamentos (só após acerto/bloqueio, dentro da janela autorizada)
     if (f.connected && m.cancel.length && m.hits.length) {
-      const w0 = m.hits[0].f0, w1 = m.hits[m.hits.length - 1].f1 + 14;
+      const w0 = m.hits[0].f0, w1 = m.hits[m.hits.length - 1].f1 + 16;
       if (f.mf >= w0 && f.mf <= w1) {
         if (m.cancel.includes('super') && this.trySuper(f)) return;
         if (m.cancel.includes('special') && this.trySpecial(f, o, 10)) return;
@@ -623,7 +628,7 @@ export class Match {
       def.meter = Math.min(C.METER_MAX, def.meter + (perfect ? 14 : 5));
       def.stats.blocks++;
       this.emit({ type: 'block', att: att.idx, def: def.idx, x: ix, y: iy, perfect, chip, heavy: !!h.heavy });
-      this.hitstop = perfect ? 8 : 5;
+      this.hitstop = perfect ? 10 : 6;
       return;
     }
     const counter = !!(def.move && def.move.hits.length && def.mf <= def.move.hits[def.move.hits.length - 1].f1) && !proj;
@@ -667,7 +672,7 @@ export class Match {
     def.meter = Math.min(C.METER_MAX, def.meter + Math.round(dmg * 0.3));
     if (!att.furyActive) att.fury = Math.min(C.FURY_MAX, att.fury + dmg * 0.03);
     if (!def.furyActive) def.fury = Math.min(C.FURY_MAX, def.fury + dmg * 0.07);
-    this.hitstop = h.hitstop || (dmg >= 60 ? 9 : 6);
+    this.hitstop = (h.hitstop || (dmg >= 60 ? 9 : 6)) + (counter ? 3 : 0);
     this.emit({ type: 'hit', att: att.idx, def: def.idx, x: ix, y: iy, dmg, heavy: !!h.heavy || dmg >= 60, slash: !!h.slash,
       counter, combo: def.comboHits, level: h.level, proj: proj ? proj.kind : null, hpAfter: def.hp });
     afterHit(this, att, def, h, proj);

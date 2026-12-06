@@ -1,4 +1,4 @@
-# CHECKPOINTS — SANGUINARIUM v0.8.0
+# CHECKPOINTS — SANGUINARIUM v0.9.0
 
 Regra do GDD (§21): nada é marcado "Concluído" sem implementação real, testes de regressão **e validação nas
 plataformas-alvo**. Esta build foi validada em Chromium headless (SwiftShader, sem GPU), no site publicado
@@ -96,6 +96,49 @@ hidráulicos, sobrecarga elétrica / garras, mordidas, saltos, transformação l
 - Magnus — especiais: Soco em Cruz, Investida de Ombro, Quebra-Ossos, Contra-Punho, Rajada de Punhos, Martelo Brutal, Gancho Devastador, Pisão do Carrasco; supergolpes Tempestade de Punhos e Quebra-Coluna; transformação Fúria do Carrasco; Sentenças Jaula de Costelas e Esmagamento de Crânio; agarrão Suplex do Carrasco; final "O Trono é de Carne".
 - Arcade: títulos "o pacto alado", "o pacto da areia", "o pacto da estrada", "o pacto de osso"; escada de 12 lutas.
 - Visual: aparência dos 4 (o GDD não descreve).
+
+
+## Estilos de luta (v0.9) — propostas de identidade visual e de jogabilidade, segundo o GDD §4
+
+Os offsets de pose e o ritmo estão em `src/animation/styles.js`. Andar, pulo (`jumpVY`, `jumpSquat`), alcance preferido e perfil de IA estão nos dados de cada lutador. Magnus segue o GDD: especialista humano de combate corporal (Quebra-Ossos), não um mago à distância.
+
+| Lutador | Estilo (animação) | Arquétipo (jogabilidade) |
+|---|---|---|
+| Varkhan | Carrasco de média distância, machado recuado, passo firme | Bruiser / controle de mid (pref. ~2,1) |
+| Lilith | Feiticeira, um braço em guarda de conjuração, leve flutuação | Zoner (pref. ~3,4) |
+| Kazuro | Samurai veloz, postura baixa, cortes rápidos, passadas curtas | Rushdown (andar 0,068, squat 3) |
+| Brakkor | Demônio gigante, braços abertos, passo pesado e lento | Grappler (andar 0,044, squat 6) |
+| Nymera | Assassina ágil, quadril virado, acrobática | Mixup / armadilhas (pref. ~2,7) |
+| Pestilus | Alquimista curvado, passo curto, sobretudo com balanço atrasado (GLB) | Keepaway / área (andar 0,042) |
+| RX-99 | Máquina rígida, quase sem respiração, passos travados | Mid-range mecânico (squat 6, poucas fintas) |
+| Fenrakk | Licantropo feral, guarda baixa, garras à frente | Rushdown feral (andar 0,067, squat 3) |
+| Azrael | Guerreiro celestial, peito aberto, pulo alto | Aerial (jumpVY 0,232) |
+| Seraphis | Rainha graciosa, um braço erguido, flutua no idle | Zoner graciosa (lift no idle) |
+| Dullahan | Cavaleiro rígido, guarda alta de espada espectral | Mid-range cavaleiresco |
+| Magnus | Guarda de boxe, peso na frente, luta colado | Striker / grappler (pref. ~1,25, zoning baixo) |
+
+Folha comparativa das 12 posturas: `/workspace/sanguinarium-shots/v09-stances-idle.png`.
+
+### Balanceamento CPU × CPU (v0.9, `tools/balance.mjs`, 12 partidas por confronto, dificuldade 2)
+
+Alvo 45–55%. Amostra menor que a da v0.6 (ruído ~±4 pontos). Pares que na v0.8 saíam da faixa (Brakkor/Pestilus ~59%, Dullahan/Magnus ~41%) foram reajustados por andar, pulo e perfil de IA.
+
+| Lutador | Taxa |
+|---|---|
+| Varkhan | 53,8% |
+| Lilith | 45,5% |
+| Kazuro | 51,5% |
+| Brakkor | 48,1% |
+| Nymera | 51,5% |
+| Pestilus | 45,5% |
+| RX-99 | 51,1% |
+| Fenrakk | 53,4% |
+| Azrael | 46,2% |
+| Seraphis | 50,8% |
+| Dullahan | 48,5% |
+| Magnus | 54,2% |
+
+Todos dentro de 45–55% nesta amostra. Ainda é balanceamento entre CPUs; falta teste com jogadores reais.
 
 ### Balanceamento CPU × CPU (v0.6, `tools/balance.mjs`, todos os confrontos não espelhados)
 **Antes** (12 lutadores recém-entrados, 80 partidas por confronto, só com ajustes leves de domínio no teste):
@@ -216,9 +259,9 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 
 ## Problemas conhecidos
 - Desempenho só medido em SwiftShader (sem GPU, ~10–30 qps); a meta de 60 qps estáveis não pôde ser comprovada aqui.
-- As poses continuam procedurais. **v0.7:** curvas no animador (antecipação, impacto, recuperação); a Lilith recebe essas poses por retarget no GLB (ainda sem clips autorais). **v0.3:** cambalhota da Corrente do Muro e quedas melhoradas, ainda não é animação autoral.
-- **Lilith (GLB):** v0.8 reduziu o estouro da fúria (emissive baixo e fixo, textura visível) e aumentou o balanço de vestido/cabelo; clavículas acompanham o soco. O twist das palmas ainda é aproximado. Fatalidades que destacam membros esticam a pele do mesh único.
-- **Pestilus (GLB):** retarget procedural no SmartRig (sem clips); o sobretudo não tem ossos de tecido (não balança como o vestido da Lilith). Fatalidades que destacam membros podem esticar a pele do mesh único.
+- As poses continuam procedurais. **v0.9:** cada lutador tem offsets de estilo (guarda, andar, pulo, intro, reações) e o animador faz blends por estado, plant fade, hang/squat e intro; ainda não há clips autorais. **v0.7:** curvas no animador (antecipação, impacto, recuperação); a Lilith e o Pestilus recebem essas poses por retarget no GLB.
+- **Lilith (GLB):** v0.8 reduziu o estouro da fúria (emissive baixo e fixo, textura visível) e aumentou o balanço de vestido/cabelo; clavículas acompanham o soco. **v0.9:** twist extra da palma/ombro no soco estendido (ainda aproximado). Fatalidades que destacam membros esticam a pele do mesh único.
+- **Pestilus (GLB):** retarget procedural no SmartRig (sem clips). **v0.9:** o sobretudo ganhou um balanço atrasado na coluna/peito (não há ossos de tecido; Bone_001 não é girado, para não mover as pernas). Fatalidades que destacam membros podem esticar a pele do mesh único.
 - **v0.3 — corrigido:** estátua atravessando o oponente; lista de golpes/dicas com teclas padrão após remapear.
 - **v0.4 — corrigido:** a estátua deitada passava por cima de quem a derrubou (agora tomba atrás dos lutadores);
   dica do HUD do J2 com tecla fixa (Num6); cabeça do Brakkor saindo do quadro em planos fechados de cinemáticas
@@ -234,7 +277,7 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 ```bash
 npm install                      # playwright-core (testes de navegador)
 npx playwright-core install chromium
-npm test                         # 90 testes da simulação
+npm test                         # 107 testes da simulação (inclui v0.9)
 node tools/balance.mjs 150 2     # taxa de vitória CPU×CPU nos 132 confrontos (12×11)
 python3 -m http.server 8090 --bind 127.0.0.1 &
 node tools/qa.mjs                # QA headless, prints em /workspace/sanguinarium-shots

@@ -130,11 +130,23 @@ export class CpuController {
     // elementos da arena quando encurralado (Corrente do Muro / Estátua do Carrasco)
     const it = this.d >= 1 ? interactionFor(match.stage, me) : null;
     if (it && ((it.kind === 'vault' && dist < 2.4) || (it.kind === 'statue' && dist < 3.2 && !op.blocking) || (it.kind === 'swing' && dist < 2.8 && !op.blocking) || (it.kind === 'spirit' && dist > 1.6 && !op.blocking)) && r() < 0.3) { this.push(BTN.up | BTN.grab, 2); this.push(0, 8); return; }
-    // supergolpe
-    if (me.meter >= 200 && dist < (me.ch.superRange || 2.4) && r() < 0.35) { const alt = r() < 0.5; if (alt) this.push(BTN.down, 2); this.push(BTN.lk | BTN.hk | (alt ? BTN.down : 0), 1); this.push(0, 3); return; }
-    // fúria
-    if (me.fury >= 100 && !me.furyActive && r() < 0.5) { this.push(BTN.block | BTN.grab, 1); this.push(0, 3); return; }
+    // supergolpe / fúria: taxas por arquétipo (antes 0.35 / 0.5, rítmicas demais)
+    if (me.meter >= 200 && dist < (me.ch.superRange || 2.4) && r() < (prof.super ?? 0.18)) { const alt = r() < 0.5; if (alt) this.push(BTN.down, 2); this.push(BTN.lk | BTN.hk | (alt ? BTN.down : 0), 1); this.push(0, 3); return; }
+    if (me.fury >= 100 && !me.furyActive && r() < (prof.fury ?? 0.22)) { this.push(BTN.block | BTN.grab, 1); this.push(0, 3); return; }
     if (me.charId === 'lilith' && me.hp < 450 && me.regenUses > 0 && dist > 3.5 && r() < 0.4) { this.special(me, 'regen'); return; }
+    // finta: avança, para, às vezes guarda — quebra o ritmo de "sempre andar pra frente"
+    if (dist > 1.8 && dist < 4.2 && r() < (prof.feint ?? 0.12)) {
+      this.push(BTN.right, 6 + (r() < 0.5 ? 4 : 0));
+      this.push(0, 8 + (r() < 0.5 ? 6 : 0));
+      if (r() < 0.4) this.push(BTN.block, 8);
+      else if (r() < 0.3) this.push(BTN.lp, 1);
+      this.push(0, 4);
+      return;
+    }
+    // aproximar e pausar (zoners / mid-range)
+    if (dist > prof.preferred + 0.2 && dist < prof.preferred + 1.6 && r() < (prof.pause ?? 0.1)) {
+      this.push(BTN.right, 8); this.push(0, 10); return;
+    }
     if (dist < 1.1 && (op.blocking || op.state === 'blockstun') && r() < 0.45) { this.push(BTN.grab, 1); this.push(0, 4); return; }
     if (prof.grabs && dist < 1.3 && r() < ((op.blocking || op.state === 'blockstun') ? 0.12 + 0.06 * this.d : 0.12)) { this.special(me, r.pick(prof.grabs)); return; }
     if (dist < 1.5) {
@@ -155,7 +167,7 @@ export class CpuController {
       this.special(me, pick); return;
     }
     if (dist > prof.preferred + 0.4) {
-      if (r() < 0.12 * prof.aggression) { this.push(BTN.up | BTN.right, 2); this.push(0, 14); const b = r() < 0.5 ? BTN.hk : BTN.hp; this.push(b, 1); this.push(0, 20); return; }
+      if (r() < (prof.jumpIn ?? 0.12) * prof.aggression) { this.push(BTN.up | BTN.right, 2); this.push(0, 14); const b = r() < 0.5 ? BTN.hk : BTN.hp; this.push(b, 1); this.push(0, 20); return; }
       this.hold = BTN.right; return;
     }
     if (dist < prof.preferred - 0.8 && prof.zoning > 0.5 && r() < 0.5) { this.hold = BTN.left; return; }

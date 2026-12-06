@@ -38,6 +38,7 @@ export const PESTILUS_BONES = {
 
 const DIMS = { hip: 0.94, thigh: 0.379, shin: 0.372, foot: 0.06, torso: 0.55, shoulder: 0.25, uarm: 0.14, farm: 0.16, armR: 0.07, legR: 0.09, hipW: 0.13 };
 
+const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
 const _axis = new THREE.Vector3();
 
@@ -239,6 +240,19 @@ export function buildPestilusGlb(gltf, alt = false) {
     },
     update(dt, time, info = {}) {
       dt = Math.min(dt, 0.05);
+      // balanço do sobretudo: rotação atrasada em spine/chest (já posados).
+      // NÃO gira Bone_001 — ele é pai da coluna e das pernas.
+      const fwd = info.fwdSpeed || 0;
+      this._coatX = (this._coatX ?? 0) + (((Math.sin(time * 1.85) * 0.055 + fwd * 0.07) - (this._coatX ?? 0)) * Math.min(1, dt * 5.5));
+      this._coatZ = (this._coatZ ?? 0) + (((Math.cos(time * 1.35) * 0.03) - (this._coatZ ?? 0)) * Math.min(1, dt * 4.5));
+      const sway = (restBone, x, z) => {
+        if (!restBone || !restBone.bone) return;
+        restBone.bone.quaternion
+          .multiply(_q2.setFromAxisAngle(_axis.set(1, 0, 0), x))
+          .multiply(_q.setFromAxisAngle(_axis.set(0, 0, 1), z));
+      };
+      sway(rig.rest && rig.rest.spine, this._coatX * 0.55, this._coatZ * 0.4);
+      sway(rig.rest && rig.rest.chest, this._coatX * 0.85, this._coatZ * 0.65);
       if (rig.orbs) {
         const sp = this.furyOn ? 5.2 : 2.2, r = this.furyOn ? 0.5 : 0.38;
         rig.orbs.children.forEach((o) => {

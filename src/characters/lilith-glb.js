@@ -388,12 +388,14 @@ export function applyGlbPose(fm, p, extra = {}) {
   const hA = legReach(lAx, kA), hB = legReach(lBx, kB);
   const ground = Math.max(hA, hB) + d.foot;
   const lift = extra.lift || 0, lie = extra.lie || 0;
-  const canPlant = !extra.air && lift < 0.05 && lie < 0.3 && extra.plant !== false;
+  const plantW = (!extra.air && lift < 0.05 && lie < 0.3)
+    ? (extra.plantAmount != null ? extra.plantAmount : (extra.plant === false ? 0 : 1))
+    : 0;
   const H = ground - d.foot + p.py;
-  let plantA = false, plantB = false;
-  if (canPlant) {
-    if (H - hA < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lAx, kA), H); lAx = s.lx; kA = s.k; plantA = true; }
-    if (H - hB < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lBx, kB), H); lBx = s.lx; kB = s.k; plantB = true; }
+  let plantA = 0, plantB = 0;
+  if (plantW > 0.001) {
+    if (H - hA < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lAx, kA), H); lAx += (s.lx - lAx) * plantW; kA += (s.k - kA) * plantW; plantA = plantW; }
+    if (H - hB < PLANT_GAP) { const s = legIK(d.thigh, d.shin, legFwd(lBx, kB), H); lBx += (s.lx - lBx) * plantW; kB += (s.k - kB) * plantW; plantB = plantW; }
   }
 
   // o mesh já tem os pés no chão no bind: só sobe com py/lift (sem somar o comprimento da perna)
@@ -425,13 +427,22 @@ export function applyGlbPose(fm, p, extra = {}) {
   aimInSpace(rest.shB, dirFromHang(p.aBx, p.aBz, dB), space);
   aimInSpace(rest.elA, dirFromHang(p.aAx + extA, p.aAz, dA), space);
   aimInSpace(rest.elB, dirFromHang(p.aBx + extB, p.aBz, dB), space);
+  // palma para baixo e ombro mais firme quando o braço vai à frente (soco/golpe)
+  const punchTwist = (sh, el, ext, ax) => {
+    const amt = Math.max(0, 0.55 - Math.abs(ext)) * Math.max(0, -ax - 0.7);
+    if (amt < 0.02 || !el || !el.bone) return;
+    el.bone.quaternion.multiply(_q.setFromAxisAngle(_axis.set(0, 1, 0), amt * 0.85));
+    if (sh && sh.bone) sh.bone.quaternion.multiply(_q.setFromAxisAngle(_axis.set(0, 1, 0), amt * 0.28));
+  };
+  punchTwist(rest.shA, rest.elA, extA, p.aAx);
+  punchTwist(rest.shB, rest.elB, extB, p.aBx);
   aimInSpace(rest.hipA, dirFromHang(lAx, p.lAz, dA), space);
   aimInSpace(rest.hipB, dirFromHang(lBx, p.lBz, dB), space);
   aimInSpace(rest.knA, dirFromHang(lAx + kA, p.lAz, dA), space);
   aimInSpace(rest.knB, dirFromHang(lBx + kB, p.lBz, dB), space);
 
-  const ankA = -(lAx + kA) * (plantA ? 1 : 0.35);
-  const ankB = -(lBx + kB) * (plantB ? 1 : 0.35);
+  const ankA = -(lAx + kA) * (0.35 + 0.65 * plantA);
+  const ankB = -(lBx + kB) * (0.35 + 0.65 * plantB);
   deltaEuler(rest.ankleA, ankA, 0, 0);
   deltaEuler(rest.ankleB, ankB, 0, 0);
 }

@@ -14,7 +14,7 @@ import { buildLadder, ENDINGS } from './modes/arcade.js';
 import { preloadLilith } from './characters/lilith-glb.js';
 import { preloadPestilus } from './characters/pestilus-glb.js';
 
-export const VERSION = '0.8.0';
+export const VERSION = '0.9.0';
 
 const SIM_DT = 1 / 60;
 const params = new URLSearchParams(location.search);

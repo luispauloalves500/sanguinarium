@@ -267,17 +267,17 @@ const brakkorProj = {
 // Assassina de controle: congelamento, espinhos, armadilhas e clones congelados (GDD §4). Nomes de golpes: propostas.
 const ICE = { ice: true };
 const nymeraMoves = {
-  lp: mv('lp', 'Corte de Adaga', 15, [hit(5, 7, [0.25, 1.15, 1.0, 1.55], 24, 'high', { hs: 14, bs: 10, slash: true })],
+  lp: mv('lp', 'Corte de Adaga', 15, [hit(5, 7, [0.25, 1.15, 1.0, 1.55], 28, 'high', { hs: 14, bs: 10, slash: true })],
     { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'jab' }),
-  lp2: mv('lp2', 'Corte de Adaga (2)', 16, [hit(4, 6, [0.25, 1.1, 1.05, 1.55], 24, 'high', { hs: 15, bs: 10, slash: true })],
+  lp2: mv('lp2', 'Corte de Adaga (2)', 16, [hit(4, 6, [0.25, 1.1, 1.05, 1.55], 28, 'high', { hs: 15, bs: 10, slash: true })],
     { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
-  hp: mv('hp', 'Estocada Gélida', 28, [hit(9, 11, [0.25, 0.9, 1.35, 1.6], 52, 'mid', { hs: 18, bs: 13, push: 0.09, slash: true })],
+  hp: mv('hp', 'Estocada Gélida', 28, [hit(9, 11, [0.25, 0.9, 1.35, 1.6], 58, 'mid', { hs: 18, bs: 13, push: 0.09, slash: true })],
     { cancel: ['hk', ...STD_CANCEL], anim: 'lunge' }),
   lk: mv('lk', 'Chute Cristalino', 18, [hit(5, 7, [0.25, 0.4, 1.2, 0.95], 32, 'mid', { hs: 15, bs: 10 })],
     { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
   lk2: mv('lk2', 'Chute Cristalino (2)', 19, [hit(5, 7, [0.25, 0.9, 1.25, 1.55], 32, 'high', { hs: 16, bs: 10 })],
     { cancel: ['hp', ...STD_CANCEL], anim: 'kickHigh', chainOnly: true }),
-  hk: mv('hk', 'Chute da Nevasca', 31, [hit(10, 13, [0.25, 0.9, 1.45, 1.7], 62, 'high', { hs: 20, bs: 14, push: 0.11, heavy: true })],
+  hk: mv('hk', 'Chute da Nevasca', 31, [hit(10, 13, [0.25, 0.9, 1.45, 1.7], 70, 'high', { hs: 20, bs: 14, push: 0.11, heavy: true })],
     { cancel: STD_CANCEL, anim: 'kickHigh' }),
   clp: mv('clp', 'Adaga Baixa', 15, [hit(4, 6, [0.25, 0.5, 1.05, 0.95], 22, 'mid', { hs: 13, bs: 9, slash: true })],
     { crouch: true, cancel: ['clp', 'chp', ...STD_CANCEL], anim: 'cjab' }),
@@ -324,9 +324,9 @@ nymeraMoves.lp.chainName = 'Adagas Gêmeas';
 
 const nymeraProj = {
   icelance: { vx: 0.22, y: 1.25, box: [-0.45, -0.15, 0.45, 0.15], life: 60, clash: true, fx: 'icelance',
-    hit: hit(0, 0, null, 50, 'mid', { hs: 20, bs: 12, push: 0.08 }), ex: { vx: 0.27, dmg: 70, effect: 'freeze', freeze: 60, ice: true } },
+    hit: hit(0, 0, null, 62, 'mid', { hs: 20, bs: 12, push: 0.08 }), ex: { vx: 0.27, dmg: 82, effect: 'freeze', freeze: 60, ice: true } },
   icespikes: { vx: 0, y: 0, delay: 16, box: [-0.55, 0, 0.55, 1.5], life: 12, clash: false, fx: 'icespikes', ground: true,
-    hit: hit(0, 0, null, 62, 'mid', { kd: true, launch: 0.16, hs: 30, bs: 14, push: 0.04, heavy: true }), ex: { dmg: 100, wide: 1.0 } },
+    hit: hit(0, 0, null, 74, 'mid', { kd: true, launch: 0.16, hs: 30, bs: 14, push: 0.04, heavy: true }), ex: { dmg: 110, wide: 1.0 } },
   trap: { vx: 0, y: 0, delay: 24, box: [-0.4, 0, 0.4, 0.25], life: 260, clash: false, fx: 'trap', ground: true, maxActive: 1,
     hit: hit(0, 0, null, 35, 'unblockable', { effect: 'freeze', freeze: 36, ice: true, hs: 20, push: 0 }), ex: { dmg: 50, freeze: 80, wide: 0.6 } },
 };
@@ -794,7 +794,7 @@ export const CHARACTERS = {
   varkhan: {
     id: 'varkhan', name: 'Varkhan', title: 'o Carrasco',
     bio: 'Morto-vivo com machado. Controle de média distância, força sobrenatural.',
-    height: 1.95, walkF: 0.055, walkB: 0.046, jumpVX: 0.066,
+    height: 1.95, walkF: 0.055, walkB: 0.046, jumpVX: 0.066, jumpVY: 0.205, jumpSquat: 4,
     moves: varkhanMoves, projectiles: varkhanProj,
     specials: [
       { move: 'machado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -823,12 +823,12 @@ export const CHARACTERS = {
       { id: 'correntes_suplicio', name: 'Correntes do Suplício', motion: [6, 4, 6], btn: 'lp', range: [1.4, 3.8], label: '→ ← → + J (média)', simple: 'f', proposal: true },
       { id: 'ruptura_infernal', name: 'Ruptura Infernal', motion: [2, 2, 2], btn: 'lk', range: [0, 2.3], label: '↓ ↓ ↓ + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.1, zoning: 0.45, aggression: 0.62, specials: ['machado', 'corrente', 'ruptura', 'passo', 'julgamento', 'tormenta', 'ira', 'prisao'], close: ['tormenta', 'julgamento', 'ira', 'tormenta', 'passo'] },
+    ai: { preferred: 2.1, zoning: 0.45, aggression: 0.62, feint: 0.10, pause: 0.12, jumpIn: 0.10, super: 0.16, fury: 0.20, specials: ['machado', 'corrente', 'ruptura', 'passo', 'julgamento', 'tormenta', 'ira', 'prisao'], close: ['tormenta', 'julgamento', 'ira', 'tormenta', 'passo'] },
   },
   lilith: {
     id: 'lilith', name: 'Lilith', title: 'a Bruxa Carmesim',
     bio: 'Feiticeira de controle de espaço: lanças, teletransporte, clones e regeneração limitada.',
-    height: 1.8, walkF: 0.053, walkB: 0.046, jumpVX: 0.07,
+    height: 1.8, walkF: 0.052, walkB: 0.046, jumpVX: 0.070, jumpVY: 0.200, jumpSquat: 4,
     moves: lilithMoves, projectiles: lilithProj,
     specials: [
       { move: 'lanca', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -857,12 +857,12 @@ export const CHARACTERS = {
       { id: 'beijo_morte', name: 'Beijo da Morte', motion: [6, 6, 2], btn: 'lp', range: [0, 2.0], label: '→ → ↓ + J (perto)', simple: 'f', proposal: true },
       { id: 'chuva_final', name: 'Chuva de Lanças Final', motion: [4, 2, 4], btn: 'lk', range: [2.4, 99], label: '← ↓ ← + U (longe)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 3.4, zoning: 0.65, aggression: 0.45, specials: ['lanca', 'espinhos', 'chuva', 'garra', 'teleporte', 'clone', 'veu', 'regen'] },
+    ai: { preferred: 3.4, zoning: 0.68, aggression: 0.42, feint: 0.14, pause: 0.22, jumpIn: 0.06, super: 0.16, fury: 0.18, specials: ['lanca', 'espinhos', 'chuva', 'garra', 'teleporte', 'clone', 'veu', 'regen'] },
   },
   kazuro: {
     id: 'kazuro', name: 'Kazuro', title: 'o Samurai Amaldiçoado', proposalNames: true,
     bio: 'Espadachim veloz possuído por uma entidade demoníaca. Cortes espectrais, contra-ataques, investidas e duplicatas.',
-    height: 1.85, walkF: 0.063, walkB: 0.051, jumpVX: 0.078,
+    height: 1.85, walkF: 0.068, walkB: 0.054, jumpVX: 0.086, jumpVY: 0.220, jumpSquat: 3,
     moves: kazuroMoves, projectiles: kazuroProj,
     specials: [
       { move: 'corte_espectral', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -891,13 +891,13 @@ export const CHARACTERS = {
       { id: 'corte_fantasma', name: 'Corte Fantasma', motion: [2, 4, 2], btn: 'lp', range: [0, 2.5], label: '↓ ← ↓ + J (perto)', simple: 'f', proposal: true },
       { id: 'possessao_oni', name: 'Possessão Oni', motion: [6, 2, 6], btn: 'lk', range: [2.5, 99], label: '→ ↓ → + U (longe)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.0, zoning: 0.35, aggression: 0.74, specials: ['investida', 'corte_espectral', 'iaijutsu', 'mil_laminas', 'lamina_ascendente', 'duplicata', 'passo_sombras', 'reflexo'],
+    ai: { preferred: 1.75, zoning: 0.28, aggression: 0.80, feint: 0.10, pause: 0.05, jumpIn: 0.12, super: 0.20, fury: 0.24, specials: ['investida', 'corte_espectral', 'iaijutsu', 'mil_laminas', 'lamina_ascendente', 'duplicata', 'passo_sombras', 'reflexo'],
       close: ['mil_laminas', 'iaijutsu', 'lamina_ascendente', 'investida'], long: ['corte_espectral', 'investida', 'duplicata', 'passo_sombras', 'corte_espectral'], counter: 'reflexo', antiAir: 'lamina_ascendente' },
   },
   brakkor: {
     id: 'brakkor', name: 'Brakkor', title: 'o Devorador', proposalNames: true,
     bio: 'Demônio gigante e lento que esmaga com agarrões, fogo infernal, terremotos e investidas que não se detêm.',
-    height: 2.35, width: 1.2, walkF: 0.049, walkB: 0.036, jumpVX: 0.058,
+    height: 2.35, width: 1.2, walkF: 0.044, walkB: 0.033, jumpVX: 0.052, jumpVY: 0.172, jumpSquat: 6,
     moves: brakkorMoves, projectiles: brakkorProj,
     specials: [
       { move: 'bola_fogo', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -925,13 +925,13 @@ export const CHARACTERS = {
       { id: 'esmagamento_sismico', name: 'Esmagamento Sísmico', motion: [2, 6, 6], btn: 'lk', range: [1.2, 4.0], label: '↓ → → + U (média)', simple: 'f', proposal: true },
       { id: 'rasgo_duplo', name: 'Rasgo Duplo', motion: [6, 6, 4], btn: 'lp', range: [0, 1.6], label: '→ → ← + J (colado)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.4, zoning: 0.3, aggression: 0.75, specials: ['esmagamento', 'investida_touro', 'bola_fogo', 'terremoto', 'punho_magma', 'sopro', 'salto', 'devorar'],
+    ai: { preferred: 1.35, zoning: 0.22, aggression: 0.68, feint: 0.08, pause: 0.14, jumpIn: 0.05, super: 0.14, fury: 0.18, specials: ['esmagamento', 'investida_touro', 'bola_fogo', 'terremoto', 'punho_magma', 'sopro', 'salto', 'devorar'],
       close: ['punho_magma', 'sopro', 'terremoto', 'investida_touro'], long: ['bola_fogo', 'investida_touro', 'terremoto', 'salto', 'bola_fogo'], grabs: ['esmagamento', 'esmagamento', 'devorar'] },
   },
   nymera: {
     id: 'nymera', name: 'Nymera', title: 'a Rainha Glacial', proposalNames: true,
     bio: 'Assassina de gelo que controla o espaço: lanças e espinhos glaciais, armadilhas que congelam e clones de gelo que punem quem ataca.',
-    height: 1.78, walkF: 0.057, walkB: 0.05, jumpVX: 0.074,
+    height: 1.78, walkF: 0.063, walkB: 0.053, jumpVX: 0.084, jumpVY: 0.218, jumpSquat: 3,
     moves: nymeraMoves, projectiles: nymeraProj,
     specials: [
       { move: 'lanca_gelo', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -960,13 +960,13 @@ export const CHARACTERS = {
       { id: 'coracao_gelo', name: 'Coração de Gelo', motion: [6, 6, 4], btn: 'lp', range: [0, 1.7], label: '→ → ← + J (colado)', simple: 'f', proposal: true },
       { id: 'prisao_cristalina', name: 'Prisão Cristalina', motion: [2, 2, 6], btn: 'lk', range: [1.2, 4.0], label: '↓ ↓ → + U (média)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.8, zoning: 0.55, aggression: 0.55, specials: ['lanca_gelo', 'espinhos_gelo', 'armadilha', 'deslize', 'garra_inverno', 'nevasca', 'clone_gelo', 'passo_glacial'],
+    ai: { preferred: 2.7, zoning: 0.64, aggression: 0.52, feint: 0.14, pause: 0.16, jumpIn: 0.10, super: 0.18, fury: 0.20, specials: ['lanca_gelo', 'espinhos_gelo', 'armadilha', 'deslize', 'garra_inverno', 'nevasca', 'clone_gelo', 'passo_glacial'],
       close: ['nevasca', 'deslize', 'garra_inverno', 'clone_gelo'], long: ['lanca_gelo', 'espinhos_gelo', 'armadilha', 'lanca_gelo'], counter: 'clone_gelo', antiAir: 'garra_inverno' },
   },
   pestilus: {
     id: 'pestilus', name: 'Pestilus', title: 'o Médico da Peste', proposalNames: true,
     bio: 'Alquimista corrompido que domina a área: bombas tóxicas, nuvens corrosivas, veneno que consome aos poucos e enxames de ratos e corvos.',
-    height: 1.9, walkF: 0.044, walkB: 0.040, jumpVX: 0.064,
+    height: 1.9, walkF: 0.042, walkB: 0.038, jumpVX: 0.060, jumpVY: 0.185, jumpSquat: 5,
     moves: pestilusMoves, projectiles: pestilusProj,
     specials: [
       { move: 'bomba_toxica', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -995,13 +995,13 @@ export const CHARACTERS = {
       { id: 'enxame_faminto', name: 'Enxame Faminto', motion: [4, 4, 6], btn: 'lp', range: [2.2, 99], label: '← ← → + J (longe)', simple: 'f', proposal: true },
       { id: 'dissecacao', name: 'Dissecação', motion: [2, 2, 4], btn: 'lk', range: [0, 2.0], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 3.0, zoning: 0.54, aggression: 0.5, specials: ['bomba_toxica', 'nuvem', 'seringa', 'ratos', 'corvos', 'bisturi', 'frasco', 'miasma'],
+    ai: { preferred: 3.1, zoning: 0.46, aggression: 0.46, feint: 0.10, pause: 0.20, jumpIn: 0.05, super: 0.14, fury: 0.16, specials: ['bomba_toxica', 'nuvem', 'seringa', 'ratos', 'corvos', 'bisturi', 'frasco', 'miasma'],
       close: ['frasco', 'miasma', 'bisturi', 'nuvem'], long: ['seringa', 'bomba_toxica', 'ratos', 'corvos', 'nuvem'], antiAir: 'miasma' },
   },
   rx99: {
     id: 'rx99', name: 'RX-99', title: 'a Máquina de Extermínio', proposalNames: true,
     bio: 'Experimento militar consciente: mísseis teleguiados, laser de corte, punhos hidráulicos com superarmadura e sobrecarga elétrica que paralisa.',
-    height: 2.12, walkF: 0.047, walkB: 0.04, jumpVX: 0.06, width: 1.05,
+    height: 2.12, walkF: 0.045, walkB: 0.038, jumpVX: 0.055, jumpVY: 0.178, jumpSquat: 6, width: 1.05,
     moves: rx99Moves, projectiles: rx99Proj,
     specials: [
       { move: 'missil', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1030,13 +1030,13 @@ export const CHARACTERS = {
       { id: 'sucata_humana', name: 'Sucata Humana', motion: [6, 6, 4], btn: 'lp', range: [0, 1.6], label: '→ → ← + J (colado)', simple: 'f', proposal: true },
       { id: 'eletrocucao', name: 'Eletrocussão Total', motion: [2, 2, 6], btn: 'lk', range: [1.0, 3.6], label: '↓ ↓ → + U (média)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.6, zoning: 0.58, aggression: 0.52, specials: ['missil', 'laser', 'barragem', 'punho_hidraulico', 'investida_pistao', 'sobrecarga', 'canhao', 'propulsao'],
+    ai: { preferred: 2.55, zoning: 0.48, aggression: 0.46, feint: 0.04, pause: 0.18, jumpIn: 0.05, super: 0.14, fury: 0.12, specials: ['missil', 'laser', 'barragem', 'punho_hidraulico', 'investida_pistao', 'sobrecarga', 'canhao', 'propulsao'],
       close: ['punho_hidraulico', 'investida_pistao', 'sobrecarga', 'canhao'], long: ['missil', 'laser', 'barragem', 'missil'], antiAir: 'canhao' },
   },
   fenrakk: {
     id: 'fenrakk', name: 'Fenrakk', title: 'a Besta Lunar', proposalNames: true,
     bio: 'Licantropo rápido e agressivo: garras em sequência, mordidas que roubam vida, saltos predadores e o uivo da lua.',
-    height: 1.92, walkF: 0.062, walkB: 0.053, jumpVX: 0.08,
+    height: 1.92, walkF: 0.067, walkB: 0.055, jumpVX: 0.088, jumpVY: 0.225, jumpSquat: 3,
     moves: fenrakkMoves, projectiles: fenrakkProj,
     specials: [
       { move: 'corte_lunar', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1065,14 +1065,14 @@ export const CHARACTERS = {
       { id: 'lua_vermelha', name: 'Lua Vermelha', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'despedacamento', name: 'Despedaçamento', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.7, zoning: 0.28, aggression: 0.72, specials: ['corte_lunar', 'salto_predador', 'mordida', 'danca_garras', 'investida_besta', 'garra_ceu', 'uivo', 'salto_sombra'],
+    ai: { preferred: 1.55, zoning: 0.22, aggression: 0.82, feint: 0.10, pause: 0.04, jumpIn: 0.22, super: 0.20, fury: 0.26, specials: ['corte_lunar', 'salto_predador', 'mordida', 'danca_garras', 'investida_besta', 'garra_ceu', 'uivo', 'salto_sombra'],
       close: ['mordida', 'danca_garras', 'corte_lunar', 'investida_besta'], long: ['uivo', 'salto_predador', 'investida_besta', 'salto_sombra'], antiAir: 'garra_ceu' },
   },
 
   azrael: {
     id: 'azrael', name: 'Azrael', title: 'o Anjo Caído', proposalNames: true,
     bio: 'Guerreiro celestial exilado: cortes de asas, raios que caem do céu, mergulhos aéreos e o juízo da luz invertida.',
-    height: 1.95, walkF: 0.05, walkB: 0.044, jumpVX: 0.076,
+    height: 1.95, walkF: 0.054, walkB: 0.046, jumpVX: 0.086, jumpVY: 0.232, jumpSquat: 3,
     moves: azraelMoves, projectiles: azraelProj,
     specials: [
       { move: 'corte_alado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1101,14 +1101,14 @@ export const CHARACTERS = {
       { id: 'queda_do_ceu', name: 'Queda do Céu', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'crucifixao_luz', name: 'Crucifixão de Luz', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.9, zoning: 0.42, aggression: 0.62, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
+    ai: { preferred: 2.0, zoning: 0.40, aggression: 0.60, feint: 0.12, pause: 0.10, jumpIn: 0.16, super: 0.16, fury: 0.20, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
       close: ['asas_cortantes', 'investida_serafim', 'juizo_raio', 'asa_ascendente'], long: ['corte_alado', 'raio_celeste', 'mergulho_celeste', 'ascensao'], antiAir: 'asa_ascendente' },
   },
 
   seraphis: {
     id: 'seraphis', name: 'Seraphis', title: 'a Imperatriz das Serpentes', proposalNames: true,
     bio: 'Rainha ancestral ressuscitada: serpentes venenosas, tempestades de areia, maldições que paralisam e um ninho que espera no chão.',
-    height: 1.82, walkF: 0.051, walkB: 0.044, jumpVX: 0.067,
+    height: 1.82, walkF: 0.050, walkB: 0.044, jumpVX: 0.065, jumpVY: 0.198, jumpSquat: 5,
     moves: seraphisMoves, projectiles: seraphisProj,
     specials: [
       { move: 'serpente', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1137,14 +1137,14 @@ export const CHARACTERS = {
       { id: 'coroa_vipera', name: 'Coroa de Víboras', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'enterro_areia', name: 'Enterro de Areia', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.2, zoning: 0.48, aggression: 0.52, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
+    ai: { preferred: 2.4, zoning: 0.55, aggression: 0.48, feint: 0.14, pause: 0.18, jumpIn: 0.08, super: 0.16, fury: 0.18, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
       close: ['danca_serpente', 'constricao', 'deslize_areia', 'picada_ceu'], long: ['serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras'], antiAir: 'picada_ceu' },
   },
 
   dullahan: {
     id: 'dullahan', name: 'Dullahan', title: 'o Cavaleiro Sem Cabeça', proposalNames: true,
     bio: 'Entidade espiritual da estrada: chamas negras, espada espectral, a cabeça arremessada e a cavalgada fantasma que não perdoa.',
-    height: 1.98, walkF: 0.053, walkB: 0.044, jumpVX: 0.07,
+    height: 1.98, walkF: 0.057, walkB: 0.046, jumpVX: 0.076, jumpVY: 0.210, jumpSquat: 4,
     moves: dullahanMoves, projectiles: dullahanProj,
     specials: [
       { move: 'chama_negra', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1173,14 +1173,14 @@ export const CHARACTERS = {
       { id: 'fogueira_negra', name: 'Fogueira Negra', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'corte_limiar', name: 'Corte do Limiar', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.8, zoning: 0.4, aggression: 0.64, specials: ['chama_negra', 'investida_cavalo', 'gume_espectral', 'arremesso_cabeca', 'cavalgada', 'pisoteio_fantasma', 'chamada_cavalaria', 'passo_umbral'],
+    ai: { preferred: 1.7, zoning: 0.36, aggression: 0.72, feint: 0.08, pause: 0.10, jumpIn: 0.14, super: 0.20, fury: 0.22, specials: ['chama_negra', 'investida_cavalo', 'gume_espectral', 'arremesso_cabeca', 'cavalgada', 'pisoteio_fantasma', 'chamada_cavalaria', 'passo_umbral'],
       close: ['cavalgada', 'investida_cavalo', 'chamada_cavalaria', 'pisoteio_fantasma'], long: ['chama_negra', 'gume_espectral', 'arremesso_cabeca', 'passo_umbral'], antiAir: 'pisoteio_fantasma' },
   },
 
   magnus: {
     id: 'magnus', name: 'Magnus', title: 'o Quebra-Ossos', proposalNames: true,
     bio: 'Humano especialista em combate corporal: socos com superarmadura, contra-ataques, agarrões que quebram o corpo e a fúria do carrasco.',
-    height: 1.9, walkF: 0.056, walkB: 0.044, jumpVX: 0.080,
+    height: 1.9, walkF: 0.060, walkB: 0.048, jumpVX: 0.082, jumpVY: 0.205, jumpSquat: 4,
     moves: magnusMoves, projectiles: {},
     specials: [
       { move: 'soco_cruzado', cmd: SPECIAL_CMDS.qcfP, simple: 'n' },
@@ -1209,7 +1209,7 @@ export const CHARACTERS = {
       { id: 'jaula_costelas', name: 'Jaula de Costelas', motion: [6, 6, 4], btn: 'lp', range: [2.0, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'esmagamento_cranio', name: 'Esmagamento de Crânio', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.4, zoning: 0.15, aggression: 0.78, specials: ['soco_cruzado', 'investida_ombro', 'quebra_ossos', 'contra_punho', 'rajada_punhos', 'martelo_brutal', 'gancho_devastador', 'pisao_carrasco'],
+    ai: { preferred: 1.25, zoning: 0.12, aggression: 0.84, feint: 0.14, pause: 0.08, jumpIn: 0.12, super: 0.20, fury: 0.24, specials: ['soco_cruzado', 'investida_ombro', 'quebra_ossos', 'contra_punho', 'rajada_punhos', 'martelo_brutal', 'gancho_devastador', 'pisao_carrasco'],
       close: ['quebra_ossos', 'rajada_punhos', 'soco_cruzado', 'contra_punho'], long: ['investida_ombro', 'martelo_brutal', 'pisao_carrasco', 'soco_cruzado'], antiAir: 'gancho_devastador' },
   },
 
