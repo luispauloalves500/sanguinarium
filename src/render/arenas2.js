@@ -32,7 +32,7 @@ function samuraiStatue(mat, dark) {
 
 // ---------------- elementos interativos do Templo
 // Altar dos Ancestrais (Espírito Ancestral): lanterna de pedra com chama azul; apaga quando o espírito é usado
-function edgeAltars(g, updaters, stone) {
+export function edgeAltars(g, updaters, stone) {
   const flameMat = () => glow('#6aa0ff');
   const altars = {};
   for (const side of [-1, 1]) {
@@ -65,7 +65,7 @@ function edgeAltars(g, updaters, stone) {
   };
 }
 // Estátua do Guardião (perigo destrutível): quebra ao receber o oponente derrubado, uma vez por lado/round
-function edgeGuardians(g, updaters, stone, dark) {
+export function edgeGuardians(g, updaters, stone, dark) {
   const guards = {};
   const shardGeo = new THREE.BoxGeometry(0.22, 0.26, 0.2), shardMat = stone;
   for (const side of [-1, 1]) {

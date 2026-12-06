@@ -69,3 +69,23 @@ test('sombra de contato existe e não depende do shadow map', () => {
   assert.equal(m.material.depthWrite, false);
   m.geometry.dispose();
 });
+
+import { ARENAS } from '../src/combat/moves.js';
+import { ARENA_RULES, createStage } from '../src/combat/arena.js';
+import { themeOf, THEMES } from '../src/render/backdrop.js';
+import { GDD_ARENA_IDS } from '../src/render/arenas3.js';
+
+test('v0.12 C: arenas do GDD têm regras, duas áreas e tema de fundo', () => {
+  const added = ['manicomio', 'navio', 'laboratorio', 'cemiterio_congelado', 'tumba', 'floresta', 'castelo', 'trono'];
+  assert.deepEqual(GDD_ARENA_IDS, added);
+  for (const id of added) {
+    assert.ok(ARENAS[id], id);
+    const r = ARENA_RULES[id];
+    assert.equal(r.areas.length, 2, id);
+    const st = createStage(id, true);
+    assert.equal(st.enabled, true);
+    assert.equal(st.rules.interact, r.interact);
+    assert.ok(THEMES[themeOf(id, 0)], 'tema 0 ' + id);
+    assert.ok(THEMES[themeOf(id, 1)], 'tema 1 ' + id);
+  }
+});

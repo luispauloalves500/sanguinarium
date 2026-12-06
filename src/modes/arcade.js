@@ -6,7 +6,7 @@ export function buildLadder(charId, difficulty = 1) {
   const ids = Object.keys(CHARACTERS);
   const start = ids.indexOf(charId);
   const rivals = ids.map((_, k) => ids[(start + k + 1) % ids.length]).filter((id) => id !== charId);
-  const arenas = ['coliseu', 'catedral', 'templo', 'forja'];
+  const arenas = ['coliseu', 'catedral', 'templo', 'forja', 'manicomio', 'navio', 'laboratorio', 'cemiterio_congelado', 'tumba', 'floresta', 'castelo', 'trono'];
   const d = (k) => Math.max(0, Math.min(4, difficulty + k));
   const titles = ['o primeiro pacto', 'o pacto de gelo', 'o pacto quebrado', 'o pacto profano', 'o pacto de aço', 'o pacto da lua', 'o pacto alado', 'o pacto da areia', 'o pacto da estrada', 'o pacto de osso', 'o pacto final'];
   const ramp = [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1];

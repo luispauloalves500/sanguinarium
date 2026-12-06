@@ -43,6 +43,54 @@ export const ARENA_RULES = {
     hazard: 'lava', hazardName: 'Boca da Fornalha',
     transitionName: 'Queda no Cadinho',
   },
+  manicomio: {
+    areas: ['Manicômio Abandonado', 'Ala das Celas'],
+    interact: 'statue', interactName: 'Estátua do Interno',
+    hazard: 'lava', hazardName: 'Charco Pútrido',
+    transitionName: 'Portão da Ala',
+  },
+  navio: {
+    areas: ['Navio dos Condenados', 'Porão Alagado'],
+    interact: 'vault', interactName: 'Corda do Mastro',
+    hazard: 'lava', hazardName: 'Mar dos Condenados',
+    transitionName: 'Queda no Porão',
+  },
+  laboratorio: {
+    areas: ['Laboratório RX', 'Câmara de Testes'],
+    interact: 'spirit', interactName: 'Resíduo de Energia',
+    hazard: 'shatter', hazardName: 'Cápsula de Experimento',
+    transitionName: 'Porta de Contenção',
+  },
+  cemiterio_congelado: {
+    areas: ['Cemitério Congelado', 'Cripta de Gelo'],
+    interact: 'spirit', interactName: 'Vulto Gélido',
+    hazard: 'shatter', hazardName: 'Lápide Gélida',
+    transitionName: 'Degelo da Cripta',
+  },
+  tumba: {
+    areas: ['Tumba das Serpentes', 'Câmara do Sarcófago'],
+    interact: 'statue', interactName: 'Guardião de Uraeus',
+    hazard: 'lava', hazardName: 'Areia Movediça',
+    transitionName: 'Queda no Sarcófago',
+  },
+  floresta: {
+    areas: ['Floresta da Lua Sangrenta', 'Clareira Maldita'],
+    interact: 'spirit', interactName: 'Sussurro da Lua',
+    hazard: 'shatter', hazardName: 'Totem Ancestral',
+    transitionName: 'Trilha da Clareira',
+  },
+  castelo: {
+    areas: ['Castelo dos Imortais', 'Salão do Sangue'],
+    interact: 'vault', interactName: 'Candelabro Império',
+    hazard: 'lava', hazardName: 'Fosso do Castelo',
+    transitionName: 'Queda no Salão',
+  },
+  trono: {
+    areas: ['Trono do Abismo', 'Fenda do Vazio'],
+    interact: 'statue', interactName: 'Sentinela do Abismo',
+    hazard: 'lava', hazardName: 'Fenda do Vazio',
+    transitionName: 'Queda na Fenda',
+  },
 };
 const fresh = () => ({ '-1': 'up', '1': 'up' });
 

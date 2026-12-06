@@ -1,6 +1,7 @@
 // Arenas: Coliseu Carmesim e Catedral Profana (geometria procedural).
 import * as THREE from 'three';
 import { templo, cemiterio, forja, coracao } from './arenas2.js';
+import { buildGddArena, GDD_ARENA_IDS } from './arenas3.js';
 import { attachBackdrop } from './backdrop.js';
 import { sandTexture, stoneWallTexture, tileTexture, stainedGlassTexture, lavaTexture, glowSprite } from './textures.js';
 
@@ -16,6 +17,7 @@ export function buildArena(id, scene, quality, area = 0) {
   if (id === 'catedral') a = area ? cripta(scene, quality) : catedral(scene, quality);
   else if (id === 'templo') a = area ? cemiterio(scene, quality) : templo(scene, quality);
   else if (id === 'forja') a = area ? coracao(scene, quality) : forja(scene, quality);
+  else if (GDD_ARENA_IDS.includes(id)) a = buildGddArena(id, scene, quality, area);
   else a = area ? fosso(scene, quality) : coliseu(scene, quality);
   a.area = area;
   return a;
@@ -205,7 +207,7 @@ export function edgeVents(g, updaters, kind) {
 }
 
 // Estátua do Carrasco (Catedral/Cripta): tomba em direção ao centro quando ativada.
-function edgeStatues(g, updaters, baseMat, stoneMat) {
+export function edgeStatues(g, updaters, baseMat, stoneMat) {
   const statues = {};
   const THETA = 1.72;
   for (const side of [-1, 1]) {

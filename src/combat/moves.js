@@ -1386,6 +1386,14 @@ export const ARENAS = {
   catedral: { id: 'catedral', name: 'Catedral Profana', desc: 'Estátuas, vitrais e altares ritualísticos.' },
   templo: { id: 'templo', name: 'Templo dos Samurais Mortos', desc: 'Estátuas destrutíveis e espíritos ancestrais.' },
   forja: { id: 'forja', name: 'Forja Infernal', desc: 'Lava, correntes e fornalhas.' },
+  manicomio: { id: 'manicomio', name: 'Manicômio Abandonado', desc: 'Celas enferrujadas e a estátua do interno.' },
+  navio: { id: 'navio', name: 'Navio dos Condenados', desc: 'Convés, velas rasgadas e o mar dos afogados.' },
+  laboratorio: { id: 'laboratorio', name: 'Laboratório RX', desc: 'Cápsulas, resíduos de energia e contenção.' },
+  cemiterio_congelado: { id: 'cemiterio_congelado', name: 'Cemitério Congelado', desc: 'Lápides de gelo e vultos no nevoeiro.' },
+  tumba: { id: 'tumba', name: 'Tumba das Serpentes', desc: 'Colunas de areia e o poço do sarcófago.' },
+  floresta: { id: 'floresta', name: 'Floresta da Lua Sangrenta', desc: 'Troncos, névoa e o totem da lua vermelha.' },
+  castelo: { id: 'castelo', name: 'Castelo dos Imortais', desc: 'Colunas, estandartes e o salão de sangue.' },
+  trono: { id: 'trono', name: 'Trono do Abismo', desc: 'O assento vazio sobre a fenda do vazio.' },
 };
 
 // golpes genéricos compartilhados (transformação)

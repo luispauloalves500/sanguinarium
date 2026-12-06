@@ -7,8 +7,10 @@ import { ARENA_RULES } from '../src/combat/arena.js';
 
 const U = BTN.up, D = BTN.down;
 
-test('4 arenas selecionáveis, cada uma com elemento interativo, perigo e transição', () => {
-  assert.deepEqual(Object.keys(ARENAS), ['coliseu', 'catedral', 'templo', 'forja']);
+test('arenas selecionáveis, cada uma com elemento interativo, perigo e transição', () => {
+  const original = ['coliseu', 'catedral', 'templo', 'forja'];
+  for (const id of original) assert.ok(ARENAS[id], id);
+  assert.ok(Object.keys(ARENAS).length >= 12, 'GDD traz 12 arenas');
   for (const id of Object.keys(ARENAS)) {
     const r = ARENA_RULES[id];
     assert.ok(r && r.areas.length === 2 && r.interact && r.hazard && r.transitionName, id);

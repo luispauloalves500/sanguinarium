@@ -99,10 +99,10 @@ body.touch .pause-btn { display: block; }
 .row { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; justify-content: center; }
 .row b { min-width: 90px; text-align: center; color: var(--gold); }
 .arenas { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
-.arena { width: 300px; padding: 18px; border: 2px solid #4a2a1a; background: rgba(10,0,2,.75); cursor: pointer; }
+.arena { width: 240px; padding: 14px; border: 2px solid #4a2a1a; background: rgba(10,0,2,.75); cursor: pointer; }
 .arena.sel { border-color: var(--red2); box-shadow: 0 0 20px rgba(255,40,40,.5); }
 .arena h4 { margin: 0 0 8px; color: #f0d8a8; letter-spacing: 2px; }
-.arena .sw { height: 110px; margin-bottom: 10px; border: 1px solid #333; }
+.arena .sw { height: 86px; margin-bottom: 10px; border: 1px solid #333; }
 .opts { display: grid; grid-template-columns: auto auto; gap: 12px 24px; align-items: center; max-width: 640px; width: 100%; }
 .opts label { color: #e0c8a8; }
 .opts select, .opts input { font: 15px Georgia, serif; background: #1a0306; color: #eee; border: 1px solid #6a5022; padding: 4px; }

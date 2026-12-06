@@ -251,7 +251,158 @@ function paintCoracao(g, w, h) {
   g.beginPath(); g.ellipse(w / 2, h * 0.82, w * 0.28, h * 0.1, 0, 0, Math.PI * 2); g.fill();
 }
 
-const THEMES = {
+
+function paintManicomio(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#0c0c10'], [0.5, '#1a1a22'], [1, '#2a2430']]);
+  g.fillRect(0, 0, w, h);
+  // corredor de celas
+  for (let i = 0; i < 7; i++) {
+    const x = i * (w / 7);
+    g.fillStyle = i % 2 ? '#16141c' : '#121018';
+    g.fillRect(x, h * 0.28, w / 7 - 6, h * 0.72);
+    g.fillStyle = '#0a0a0e';
+    g.fillRect(x + 16, h * 0.38, w / 7 - 38, h * 0.4);
+    g.strokeStyle = '#3a3a48'; g.lineWidth = 3;
+    for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(x + 20 + k * 10, h * 0.38); g.lineTo(x + 20 + k * 10, h * 0.78); g.stroke(); }
+  }
+  g.fillStyle = '#201018';
+  g.fillRect(0, h * 0.22, w, 18);
+}
+
+function paintNavio(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#0a1020'], [0.45, '#1a2038'], [0.7, '#3a2030'], [1, '#1a1018']]);
+  g.fillRect(0, 0, w, h);
+  // lua e tempestade
+  g.fillStyle = '#d8d0c0'; g.beginPath(); g.arc(w * 0.8, h * 0.18, 36, 0, Math.PI * 2); g.fill();
+  noiseDots(g, w, h * 0.5, 40, ['#ffffff'], 0.5, 1, 0.4);
+  // mar
+  g.fillStyle = '#0a1528';
+  g.fillRect(0, h * 0.62, w, h * 0.38);
+  g.fillStyle = '#1a3048';
+  for (let i = 0; i < 8; i++) {
+    g.beginPath(); g.moveTo(0, h * 0.62 + i * 12); g.quadraticCurveTo(w / 2, h * 0.58 + i * 12, w, h * 0.64 + i * 12); g.strokeStyle = '#2a4868'; g.lineWidth = 3; g.stroke();
+  }
+  // casco / velas
+  g.fillStyle = '#2a1a14';
+  g.fillRect(0, h * 0.45, w, h * 0.18);
+  g.fillStyle = '#c8bca8';
+  sil(g, [w * 0.3, h * 0.5, w * 0.45, h * 0.12, w * 0.48, h * 0.5], '#c8bca8');
+  sil(g, [w * 0.52, h * 0.5, w * 0.7, h * 0.18, w * 0.72, h * 0.5], '#b0a490');
+}
+
+function paintLab(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#061018'], [1, '#0c1c24']]);
+  g.fillRect(0, 0, w, h);
+  // painéis e tubos
+  for (let i = 0; i < 5; i++) {
+    const x = 30 + i * (w / 5);
+    g.fillStyle = '#152830';
+    g.fillRect(x, h * 0.3, 90, h * 0.55);
+    g.fillStyle = i % 2 ? '#30e0ff' : '#80ff40';
+    g.globalAlpha = 0.35;
+    g.fillRect(x + 10, h * 0.38, 70, 50);
+    g.globalAlpha = 1;
+  }
+  g.strokeStyle = '#3a6070'; g.lineWidth = 8;
+  g.beginPath(); g.moveTo(0, h * 0.22); g.lineTo(w, h * 0.22); g.stroke();
+  g.fillStyle = '#082028';
+  g.fillRect(0, h * 0.85, w, h * 0.15);
+}
+
+function paintGelido(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#0a1420'], [0.5, '#1a3048'], [1, '#c8e0f0']]);
+  g.fillRect(0, 0, w, h);
+  // lua fria
+  g.fillStyle = '#e8f0ff'; g.beginPath(); g.arc(w * 0.78, h * 0.18, 44, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.25; g.beginPath(); g.arc(w * 0.78, h * 0.18, 80, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  // túmulos e pinheiros
+  for (let i = 0; i < 12; i++) {
+    const x = 20 + i * (w / 12);
+    g.fillStyle = '#c8d8e8';
+    g.fillRect(x, h * 0.62, 16, 36);
+    g.fillRect(x - 3, h * 0.6, 22, 8);
+  }
+  for (const x of [w * 0.1, w * 0.35, w * 0.9]) {
+    g.fillStyle = '#0e2230';
+    g.beginPath(); g.moveTo(x, h * 0.35); g.lineTo(x + 28, h * 0.8); g.lineTo(x - 28, h * 0.8); g.fill();
+  }
+  g.fillStyle = 'rgba(220,235,255,0.35)';
+  g.fillRect(0, h * 0.7, w, h * 0.3);
+}
+
+function paintTumba(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#1a1008'], [0.5, '#3a2410'], [1, '#c8a050']]);
+  g.fillRect(0, 0, w, h);
+  // colunas e uraeus
+  for (let i = 0; i < 6; i++) {
+    const x = 40 + i * (w / 6);
+    g.fillStyle = '#8a6a30';
+    g.fillRect(x, h * 0.3, 28, h * 0.7);
+    g.fillStyle = '#c8a048';
+    g.fillRect(x - 6, h * 0.28, 40, 16);
+  }
+  g.fillStyle = '#5a4018';
+  g.fillRect(0, h * 0.2, w, 20);
+  // olho / disco
+  g.fillStyle = '#e8c060';
+  g.beginPath(); g.arc(w / 2, h * 0.18, 28, 0, Math.PI * 2); g.fill();
+}
+
+function paintFloresta(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#0a0610'], [0.45, '#2a0818'], [1, '#4a1020']]);
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = '#c02020';
+  g.beginPath(); g.arc(w * 0.5, h * 0.2, 54, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.3; g.beginPath(); g.arc(w * 0.5, h * 0.2, 110, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  // árvores
+  for (let i = 0; i < 16; i++) {
+    const x = i * (w / 16) + (i % 2) * 10;
+    g.fillStyle = '#0a0808';
+    g.fillRect(x + 18, h * 0.4, 10, h * 0.6);
+    g.fillStyle = '#14080c';
+    g.beginPath(); g.ellipse(x + 23, h * 0.4, 30, 50, 0, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = 'rgba(80,10,20,0.35)';
+  g.fillRect(0, h * 0.7, w, h * 0.3);
+}
+
+function paintCastelo(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#08060c'], [0.5, '#1a1420'], [1, '#2a2030']]);
+  g.fillRect(0, 0, w, h);
+  noiseDots(g, w, h * 0.4, 70, ['#e8e0ff'], 0.5, 1.1, 0.5);
+  // torres
+  g.fillStyle = '#1a1620';
+  g.fillRect(0, h * 0.28, w, h * 0.72);
+  for (const x of [w * 0.12, w * 0.5, w * 0.85]) {
+    g.fillStyle = '#221c2a';
+    g.fillRect(x - 40, h * 0.15, 80, h * 0.85);
+    g.fillStyle = '#0c0a10';
+    for (let i = 0; i < 4; i++) g.fillRect(x - 24, h * 0.25 + i * 40, 16, 22);
+  }
+  g.fillStyle = '#c8a048';
+  g.fillRect(w * 0.48, h * 0.55, 40, 70);
+}
+
+function paintTrono(g, w, h) {
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#100018'], [0.5, '#2a0830'], [1, '#4a1048']]);
+  g.fillRect(0, 0, w, h);
+  // fenda
+  g.fillStyle = grad(g, w * 0.4, 0, w * 0.6, 0, [[0, '#0000'], [0.5, '#ff40c0'], [1, '#0000']]);
+  g.fillRect(w * 0.42, 0, w * 0.16, h);
+  g.fillStyle = '#1a0a20';
+  g.fillRect(0, h * 0.35, w * 0.4, h * 0.65);
+  g.fillRect(w * 0.6, h * 0.35, w * 0.4, h * 0.65);
+  // trono
+  g.fillStyle = '#3a2048';
+  g.fillRect(w / 2 - 50, h * 0.45, 100, h * 0.4);
+  g.fillStyle = '#a040ff';
+  g.globalAlpha = 0.5;
+  g.beginPath(); g.arc(w / 2, h * 0.42, 24, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+}
+
+
+export const THEMES = {
   coliseu: {
     bg: 0x1a0505, fog: 0x2a0806, fogNear: 18, fogFar: 52, ember: 0xff6a20,
     layers: [
@@ -301,6 +452,38 @@ const THEMES = {
       { key: 'sky-coracao', tw: 1024, th: 512, draw: paintCoracao, width: 42, height: 18, y: 7, z: -18, k: 0.05 },
     ],
   },
+  manicomio: { bg: 0x0c0c10, fog: 0x1a1a22, fogNear: 14, fogFar: 38, ember: 0xa0a0c0,
+    layers: [{ key: 'sky-manicomio', tw: 1024, th: 512, draw: paintManicomio, width: 46, height: 18, y: 7.5, z: -20, k: 0.05 }] },
+  manicomio2: { bg: 0x0a0a0e, fog: 0x100c14, fogNear: 12, fogFar: 32, ember: 0x8060a0,
+    layers: [{ key: 'sky-manicomio', tw: 1024, th: 512, draw: paintManicomio, width: 46, height: 16, y: 6.5, z: -18, k: 0.04 }] },
+  navio: { bg: 0x0a1020, fog: 0x1a2038, fogNear: 14, fogFar: 40, ember: 0x80a0c0,
+    layers: [{ key: 'sky-navio', tw: 1024, th: 512, draw: paintNavio, width: 48, height: 20, y: 8, z: -22, k: 0.07 }] },
+  navio2: { bg: 0x080c14, fog: 0x101820, fogNear: 12, fogFar: 34, ember: 0x406080,
+    layers: [{ key: 'sky-navio', tw: 1024, th: 512, draw: paintNavio, width: 46, height: 18, y: 7, z: -18, k: 0.05 }] },
+  laboratorio: { bg: 0x061018, fog: 0x0c1c24, fogNear: 14, fogFar: 40, ember: 0x30e0ff,
+    layers: [{ key: 'sky-lab', tw: 1024, th: 512, draw: paintLab, width: 46, height: 18, y: 7.5, z: -20, k: 0.05 }] },
+  laboratorio2: { bg: 0x040c10, fog: 0x082028, fogNear: 12, fogFar: 32, ember: 0x80ff40,
+    layers: [{ key: 'sky-lab', tw: 1024, th: 512, draw: paintLab, width: 44, height: 16, y: 6.5, z: -18, k: 0.04 }] },
+  cemiterio_congelado: { bg: 0x0a1420, fog: 0x8ab0c8, fogNear: 14, fogFar: 40, ember: 0xc8e0ff,
+    layers: [{ key: 'sky-gelido', tw: 1024, th: 512, draw: paintGelido, width: 48, height: 20, y: 8, z: -22, k: 0.06 }] },
+  cemiterio_congelado2: { bg: 0x081018, fog: 0x4a6880, fogNear: 12, fogFar: 32, ember: 0xa0c0e0,
+    layers: [{ key: 'sky-gelido', tw: 1024, th: 512, draw: paintGelido, width: 44, height: 16, y: 6.5, z: -18, k: 0.04 }] },
+  tumba: { bg: 0x1a1008, fog: 0x3a2410, fogNear: 14, fogFar: 40, ember: 0xe8c060,
+    layers: [{ key: 'sky-tumba', tw: 1024, th: 512, draw: paintTumba, width: 46, height: 20, y: 8, z: -22, k: 0.05 }] },
+  tumba2: { bg: 0x120c06, fog: 0x2a1a0c, fogNear: 12, fogFar: 32, ember: 0xc8a040,
+    layers: [{ key: 'sky-tumba', tw: 1024, th: 512, draw: paintTumba, width: 44, height: 16, y: 6.5, z: -18, k: 0.04 }] },
+  floresta: { bg: 0x0a0610, fog: 0x2a0818, fogNear: 12, fogFar: 36, ember: 0xff3040,
+    layers: [{ key: 'sky-floresta', tw: 1024, th: 512, draw: paintFloresta, width: 48, height: 20, y: 8, z: -20, k: 0.08 }] },
+  floresta2: { bg: 0x080410, fog: 0x1a0610, fogNear: 10, fogFar: 30, ember: 0xc02030,
+    layers: [{ key: 'sky-floresta', tw: 1024, th: 512, draw: paintFloresta, width: 46, height: 16, y: 6.5, z: -16, k: 0.06 }] },
+  castelo: { bg: 0x08060c, fog: 0x1a1420, fogNear: 14, fogFar: 40, ember: 0xc8a048,
+    layers: [{ key: 'sky-castelo', tw: 1024, th: 512, draw: paintCastelo, width: 46, height: 20, y: 8, z: -22, k: 0.05 }] },
+  castelo2: { bg: 0x06040a, fog: 0x120e18, fogNear: 12, fogFar: 32, ember: 0xa08040,
+    layers: [{ key: 'sky-castelo', tw: 1024, th: 512, draw: paintCastelo, width: 44, height: 16, y: 6.5, z: -18, k: 0.04 }] },
+  trono: { bg: 0x100018, fog: 0x2a0830, fogNear: 14, fogFar: 38, ember: 0xa040ff,
+    layers: [{ key: 'sky-trono', tw: 1024, th: 512, draw: paintTrono, width: 46, height: 20, y: 8, z: -22, k: 0.05 }] },
+  trono2: { bg: 0x0c0014, fog: 0x1a0420, fogNear: 12, fogFar: 30, ember: 0xff40c0,
+    layers: [{ key: 'sky-trono', tw: 1024, th: 512, draw: paintTrono, width: 44, height: 16, y: 6.5, z: -18, k: 0.04 }] },
 };
 
 export function attachBackdrop(scene, group, updaters, theme, quality) {
@@ -337,5 +520,6 @@ export function themeOf(id, area) {
   if (id === 'templo') return area ? 'cemiterio' : 'templo';
   if (id === 'forja') return area ? 'coracao' : 'forja';
   if (id === 'coliseu') return area ? 'fosso' : 'coliseu';
+  if (area) return id + '2';
   return id;
 }
