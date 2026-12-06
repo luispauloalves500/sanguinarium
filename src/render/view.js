@@ -173,6 +173,8 @@ export class GameView {
           cam.punch(e.cinematic ? 0.85 : e.heavy ? 0.45 : 0.16);
           if (e.heavy) B.decals.add(e.x + dir * 0.6, (Math.random() - 0.5) * 0.6, 0.12 + e.dmg * 0.002, new THREE.Color(0x3a0000), 3, 1.6);
           A.play('hit', { heavy: e.heavy, slash: e.slash, kind: e.kind, part: e.part });
+          A.bark(match.fighters[e.def].charId, 'hurt', { heavy: !!e.heavy });
+          if (e.combo === 3 || e.combo === 5) A.announce('Combo!');
           if (this.arena) this.arena.cheer(e.heavy ? 0.4 : 0.15);
           const v = this.vf[e.def]; if (v) { v.flash = 1; if (v.anim) v.anim.noteHit({ ...e, dir }); }
           const va = this.vf[e.att]; if (va && va.anim) va.anim.smear = Math.max(va.anim.smear || 0, e.heavy ? 0.9 : 0.4);
@@ -190,18 +192,20 @@ export class GameView {
           break;
         case 'move': {
           const m = match.fighters[e.who].move;
+          const chId = match.fighters[e.who].charId;
           if (e.kind === 'normal') A.play(m && m.hits[0] && m.hits[0].heavy ? 'heavyWhoosh' : 'whoosh');
           else if (e.kind === 'special') A.play(e.who !== undefined && match.fighters[e.who].ch.magicSfx ? 'magic' : 'heavyWhoosh');
           if (e.id === 'corrente' || e.id === 'prisao') A.play('chain');
+          if (e.kind === 'special' || e.kind === 'super' || (m && m.hits[0] && m.hits[0].heavy)) A.bark(chId, 'attack', { heavy: true });
           break;
         }
         case 'proj': A.play('proj', { kind: e.kind }); if (e.kind === 'quake') { cam.shake(0.5); A.play('land', { heavy: true }); } break;
         case 'clash': B.spark(e.x, e.y, 0.2, 30, 0xff8040, 2); A.play('clash'); cam.shake(0.15); break;
         case 'teleport': { const f = match.fighters[e.who]; B.aura(f.x, 1, 0, 40, f.ch.aura || 0xff1838, 1.2, 0.03); A.play('teleport'); break; }
         case 'heal': { const f = match.fighters[e.who]; if (e.frame % 3 === 0) B.aura(f.x, 1, 0, 3, 0xff4060, 0.9, 0.03); if (e.frame % 15 === 0) A.play('heal'); break; }
-        case 'fury': { const f = match.fighters[e.who]; B.aura(f.x, 1, 0, 80, 0xff5010, 1.6, 0.05); A.play('fury'); this.hud.message(e.name.toUpperCase() + '!', 'big', 80); cam.shake(0.2); cam.punch(0.7); break; }
+        case 'fury': { const f = match.fighters[e.who]; B.aura(f.x, 1, 0, 80, 0xff5010, 1.6, 0.05); A.play('fury'); A.bark(f.charId, 'attack', { heavy: true, gain: 1.2 }); this.hud.message(e.name.toUpperCase() + '!', 'big', 80); cam.shake(0.2); cam.punch(0.7); break; }
         case 'furyEnd': break;
-        case 'super': this.hud.message(e.name.toUpperCase(), 'big', 70); A.play('super'); this.hud.flash(0.25); cam.punch(0.9); cam.shake(0.15); break;
+        case 'super': this.hud.message(e.name.toUpperCase(), 'big', 70); A.play('super'); A.bark(match.fighters[e.who].charId, 'attack', { heavy: true, gain: 1.15 }); this.hud.flash(0.25); cam.punch(0.9); cam.shake(0.15); break;
         case 'ex': this.hud.message('POTENCIALIZADO', 'small', 40); { const f = match.fighters[e.who]; B.spark(f.x, 1.2, 0.2, 20, 0xffb030, 1.4); } break;
         case 'special': break;
         case 'throw': A.play('throw'); break;

@@ -285,6 +285,22 @@ permite continuar a mesma luta; vencer a última mostra o final do personagem.
 ### Treinamento (atalhos)
 No modo Treinamento: **R** reinicia as posições, **H** liga/desliga as caixas, **F** troca o comportamento do boneco, **B** auto-defesa, **T** configura a energia, **G** grava ou reproduz comandos, **Y** passa o desafio de combo, **V** alterna prática de combate / supergolpes / fatalidades.
 
+
+## Áudio e vozes
+
+O locutor usa amostras `.ogg`/`.mp3` em `assets/audio/announcer/`, geradas offline
+com [Piper](https://github.com/rhasspy/piper) (MIT) e a voz **pt_BR-edresson-low**
+treinada no [TTS-Portuguese-Corpus](https://github.com/Edresson/TTS-Portuguese-Corpus)
+de Edresson Casanova (**CC BY 4.0**; modelo afinado a partir da voz Ryan, inglês).
+O tom foi abaixado e processado com ffmpeg (compressão e eco de arena). A voz
+pt-BR do navegador (`speechSynthesis`) permanece como fallback. As vocalizações
+dos 12 lutadores são sintéticas (Web Audio: formantes e ruído filtrado; RX-99
+robótico, Fenrakk com rosnado, Dullahan com eco espectral, Seraphis com sibilo),
+com variação aleatória e limite de vozes simultâneas. Volumes: **Voz do locutor**
+e **Vozes** nas opções. Nenhuma amostra de Mortal Kombat foi usada. Para
+regenerar os clips: `tools/gen-announcer.sh` (requer o binário Piper e o modelo,
+não versionados). Licença completa em `assets/audio/announcer/LICENSE.txt`.
+
 ## Desenvolvimento
 
 ```bash

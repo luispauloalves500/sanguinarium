@@ -22,7 +22,7 @@ export const VERSION = '0.11.0';
 const SIM_DT = 1 / 60;
 const params = new URLSearchParams(location.search);
 const isTouch = ('ontouchstart' in window || navigator.maxTouchPoints > 0) && matchMedia('(pointer: coarse)').matches;
-const DEFAULTS = { vol_master: 0.8, vol_music: 0.45, vol_sfx: 0.9, vol_voice: 0.8, bloodLevel: '1', bloodPersist: '1', quality: 'auto', showFps: '0', reduceShake: '0', reduceFlash: '0', touchMode: 'auto', touchAlpha: '0', difficulty: 1, hazards: '1', keymap1: '', keymap2: '', padmap1: '', padmap2: '' };
+const DEFAULTS = { vol_master: 0.8, vol_music: 0.45, vol_sfx: 0.9, vol_voice: 0.8, vol_voices: 0.85, bloodLevel: '1', bloodPersist: '1', quality: 'auto', showFps: '0', reduceShake: '0', reduceFlash: '0', touchMode: 'auto', touchAlpha: '0', difficulty: 1, hazards: '1', keymap1: '', keymap2: '', padmap1: '', padmap2: '' };
 
 class App {
   constructor() {
@@ -76,7 +76,7 @@ class App {
   touchEnabled() { return this.settings.touchMode === 'on' || (this.settings.touchMode === 'auto' && isTouch); }
   applyAudio() {
     const s = this.settings;
-    Object.assign(this.audio.vol, { master: +s.vol_master, music: +s.vol_music, sfx: +s.vol_sfx, voice: +s.vol_voice });
+    Object.assign(this.audio.vol, { master: +s.vol_master, music: +s.vol_music, sfx: +s.vol_sfx, voice: +s.vol_voice, voices: +s.vol_voices || 0.85 });
     this.audio.applyVolumes();
   }
   setOption(k, v) {
@@ -145,7 +145,7 @@ class App {
     this.screens.show(null);
     this.state = 'fight'; this.resultShown = false; this.lastPhase = null; this.annFlags = {};
     this.acc = 0;
-    this.audio.init(); this.audio.startMusic(cfg.arena);
+    this.audio.init(); this.audio.preloadClips(); this.audio.startMusic(cfg.arena);
   }
   previewArena(id) { this.view.loadArena(id); }
   // ---------------- modo Arcade: escada de lutas contra a CPU com final por personagem
@@ -199,22 +199,32 @@ class App {
     const key = m.phase + ':' + m.round;
     if (this.lastPhase !== key) {
       this.lastPhase = key;
-      if (m.phase === 'intro') { this.hud.announce(`ROUND ${m.round}`, m.round === 1 ? `${F[0].ch.name} × ${F[1].ch.name}` : '', 60); this.audio.announce(`Round ${m.round}`); }
+      if (m.phase === 'intro') { this.hud.announce(`ROUND ${m.round}`, m.round === 1 ? `${F[0].ch.name} × ${F[1].ch.name}` : '', 60); this.audio.announce(m.round >= 3 ? 'Round final' : `Round ${m.round}`); }
       if (m.phase === 'ko') {
         const to = m.timer <= 0;
         this.hud.announce(to ? 'TEMPO!' : 'NOCAUTE', '', 90, !to); this.audio.announce(to ? 'Tempo!' : 'Nocaute!');
+        const loser = to ? null : (m.koLoser >= 0 ? F[m.koLoser] : null);
+        if (loser) this.audio.bark(loser.charId, 'defeat');
       }
-      if (m.phase === 'roundEnd') { const w = m.koLoser >= 0 ? F[1 - m.koLoser] : null; this.hud.announce(w ? `${w.ch.name.toUpperCase()} VENCE` : 'EMPATE', 'o round', 100); }
+      if (m.phase === 'roundEnd') {
+        const w = m.koLoser >= 0 ? F[1 - m.koLoser] : null;
+        const perfect = w && w.hp >= 1000;
+        this.hud.announce(w ? `${w.ch.name.toUpperCase()} VENCE` : 'EMPATE', perfect ? 'PERFEITO' : 'o round', 100);
+        if (w) {
+          this.audio.bark(w.charId, 'victory');
+          if (perfect) this.audio.announce('Perfeito!');
+        } else this.audio.announce('Empate!');
+      }
       if (m.phase === 'finish') { this.hud.announce('FINALIZE-O!', 'Sentença de Sangue disponível', 120, true); this.audio.announce('Finalize-o!'); }
       if (m.phase === 'fatality') this.hud.clearAnnounce();
       if (m.phase === 'matchEnd') {
         const r = m.result;
-        if (r.fatality) { this.hud.announce('SENTENÇA DE SANGUE', r.fatalityName, 240, true); this.audio.announce('Sentença de sangue'); }
-        else if (r.winner >= 0) { this.hud.announce(`${F[r.winner].ch.name.toUpperCase()} VENCE`, '', 200); this.audio.announce(`${F[r.winner].ch.name} vence`); }
-        else this.hud.announce('EMPATE', '', 200);
+        if (r.fatality) { this.hud.announce('FATALIDADE', r.fatalityName || 'Sentença de Sangue', 240, true); this.audio.announce('Fatalidade!'); }
+        else if (r.winner >= 0) { this.hud.announce(`${F[r.winner].ch.name.toUpperCase()} VENCE`, '', 200); this.audio.announce(`${F[r.winner].ch.name} vence`); this.audio.bark(F[r.winner].charId, 'victory'); }
+        else { this.hud.announce('EMPATE', '', 200); this.audio.announce('Empate!'); }
       }
     }
-    if (m.phase === 'intro' && m.pf >= 62 && !this.annFlags['lute' + m.round]) { this.annFlags['lute' + m.round] = true; this.hud.announce('LUTE!', '', 50); this.audio.announce('Lute!'); }
+    if (m.phase === 'intro' && m.pf >= 62 && !this.annFlags['lute' + m.round]) { this.annFlags['lute' + m.round] = true; this.hud.announce('LUTEM!', '', 50); this.audio.announce('Lutem!'); }
   }
 
   readInputs(m) {

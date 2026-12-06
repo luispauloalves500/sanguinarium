@@ -151,7 +151,7 @@ export class Screens {
   buildOptions() {
     const s = this.app.settings;
     const opts = [
-      ['Volume geral', 'range', 'vol_master'], ['Música', 'range', 'vol_music'], ['Efeitos', 'range', 'vol_sfx'], ['Voz do locutor', 'range', 'vol_voice'],
+      ['Volume geral', 'range', 'vol_master'], ['Música', 'range', 'vol_music'], ['Efeitos', 'range', 'vol_sfx'], ['Voz do locutor', 'range', 'vol_voice'], ['Vozes', 'range', 'vol_voices'],
       ['Intensidade do sangue', 'select', 'bloodLevel', [['0', 'Desligado'], ['0.5', 'Baixa'], ['1', 'Normal'], ['2', 'Extrema']]],
       ['Persistência do sangue entre rounds', 'select', 'bloodPersist', [['1', 'Sim'], ['0', 'Não']]],
       ['Perigos e transições de arena', 'select', 'hazards', [['1', 'Ativados'], ['0', 'Desativados (competitivo)']]],

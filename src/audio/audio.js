@@ -1,26 +1,79 @@
-// Áudio procedural (Web Audio API): efeitos, locução sintetizada e trilha ambiente original.
+// Áudio procedural (Web Audio API): efeitos, locutor pré-gravado (Piper) com fallback do navegador, vozes de lutadores.
+import { FighterVoices } from './voices.js';
+
+export const ANNOUNCER_CLIPS = [
+  'round_1', 'round_2', 'round_3', 'round_final',
+  'lutem', 'finalize', 'fatalidade', 'sentenca',
+  'vitoria', 'nocaute', 'tempo', 'empate', 'perfeito', 'combo', 'vence',
+  'name_varkhan', 'name_lilith', 'name_kazuro', 'name_brakkor', 'name_nymera', 'name_pestilus',
+  'name_rx99', 'name_fenrakk', 'name_azrael', 'name_seraphis', 'name_dullahan', 'name_magnus',
+];
+
+const CLIP_BASE = new URL('../../assets/audio/announcer/', import.meta.url).href;
+
+const NAME_IDS = {
+  varkhan: 'name_varkhan', lilith: 'name_lilith', kazuro: 'name_kazuro', brakkor: 'name_brakkor',
+  nymera: 'name_nymera', pestilus: 'name_pestilus', 'rx-99': 'name_rx99', rx99: 'name_rx99',
+  fenrakk: 'name_fenrakk', azrael: 'name_azrael', seraphis: 'name_seraphis', dullahan: 'name_dullahan',
+  magnus: 'name_magnus',
+};
+
+// Mapeia o texto do locutor (ou um código) para um ou mais clips. Sem amostras de terceiros.
+export function announcerPlan(text) {
+  const raw = String(text || '').trim();
+  const s = raw.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[!?.]/g, '').trim();
+  if (s === 'lutem' || s === 'lute') return ['lutem'];
+  if (s === 'finalize-o' || s === 'finalize o' || s === 'finalize') return ['finalize'];
+  if (s === 'fatalidade' || s === 'fatality') return ['fatalidade'];
+  if (s.includes('sentenca')) return ['fatalidade'];
+  if (s === 'vitoria' || s === 'vence') return ['vitoria'];
+  if (s === 'nocaute') return ['nocaute'];
+  if (s === 'tempo') return ['tempo'];
+  if (s === 'empate') return ['empate'];
+  if (s === 'perfeito') return ['perfeito'];
+  if (s === 'combo') return ['combo'];
+  const rm = s.match(/^round\s*(\d+|final)$/);
+  if (rm) return [rm[1] === 'final' ? 'round_final' : 'round_' + rm[1]];
+  const vm = s.match(/^(.+?)\s+vence$/);
+  if (vm) {
+    const id = NAME_IDS[vm[1].replace(/\s+/g, '')] || NAME_IDS[vm[1]];
+    return id ? [id, 'vitoria'] : ['vitoria'];
+  }
+  const nid = NAME_IDS[s.replace(/\s+/g, '')];
+  if (nid) return [nid];
+  return null;
+}
+
 export class AudioSystem {
   constructor() {
-    this.ctx = null; this.vol = { master: 0.8, music: 0.5, sfx: 0.9, voice: 0.9 };
+    this.ctx = null; this.vol = { master: 0.8, music: 0.5, sfx: 0.9, voice: 0.8, voices: 0.85 };
     this.musicOn = false; this.voiceOn = true; this.log = [];
+    this.clips = {}; this.fighter = new FighterVoices(this);
   }
   init() {
-    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
-    const AC = window.AudioContext || window.webkitAudioContext;
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); this.preloadClips(); return; }
+    const AC = (typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext));
     if (!AC) return;
     this.ctx = new AC();
     const c = this.ctx;
     this.master = c.createGain(); this.master.connect(c.destination);
     this.sfx = c.createGain(); this.sfx.connect(this.master);
     this.music = c.createGain(); this.music.connect(this.master);
+    this.voiceBus = c.createGain(); this.voiceBus.connect(this.master);
+    this.voices = c.createGain(); this.voices.connect(this.master);
     const comp = c.createDynamicsCompressor(); this.sfx.disconnect(); this.sfx.connect(comp); comp.connect(this.master);
     this.noiseBuf = c.createBuffer(1, c.sampleRate * 1.5, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     this.applyVolumes();
+    this.preloadClips();
   }
   applyVolumes() {
     if (!this.ctx) return;
-    this.master.gain.value = this.vol.master; this.sfx.gain.value = this.vol.sfx; this.music.gain.value = this.vol.music * 0.5;
+    this.master.gain.value = this.vol.master;
+    this.sfx.gain.value = this.vol.sfx;
+    this.music.gain.value = this.vol.music * 0.5;
+    if (this.voiceBus) this.voiceBus.gain.value = this.vol.voice;
+    if (this.voices) this.voices.gain.value = this.vol.voices ?? 0.85;
   }
   get ok() { return !!this.ctx && this.ctx.state !== 'closed'; }
   t() { return this.ctx.currentTime; }
@@ -102,11 +155,78 @@ export class AudioSystem {
     }
   }
 
-  // locução: sintetizador de voz do navegador (pt-BR) + acorde grave
+  // locutor: clips Piper pré-processados, com speechSynthesis do navegador como fallback
   announce(text) {
     this.play('gong');
+    const plan = announcerPlan(text);
+    if (plan && plan.every((k) => this.clips[k]) && this.voiceOn && this.vol.voice > 0) {
+      this._stopAnnouncer();
+      let t = 0;
+      for (const k of plan) { this._playClip(k, t); t += Math.max(0.28, (this.clips[k].duration || 0.6) * 0.86); }
+      return;
+    }
+    this._speakFallback(text);
+  }
+
+  announceKeys(keys) {
+    this.play('gong');
+    const plan = (keys || []).filter((k) => this.clips[k]);
+    if (plan.length && this.voiceOn && this.vol.voice > 0) {
+      this._stopAnnouncer();
+      let t = 0;
+      for (const k of plan) { this._playClip(k, t); t += Math.max(0.28, (this.clips[k].duration || 0.6) * 0.86); }
+      return true;
+    }
+    return false;
+  }
+
+  bark(charId, kind, o = {}) { this.fighter.bark(charId, kind, o); }
+
+  preloadClips() {
+    if (this._preload) return this._preload;
+    this._preload = this._loadClips();
+    return this._preload;
+  }
+
+  async _loadClips() {
+    if (!this.ctx) return;
+    await Promise.all(ANNOUNCER_CLIPS.map((key) => this._loadOne(key)));
+  }
+
+  async _loadOne(key) {
+    if (this.clips[key]) return;
+    for (const ext of ['ogg', 'mp3']) {
+      try {
+        const res = await fetch(CLIP_BASE + key + '.' + ext);
+        if (!res.ok) continue;
+        const buf = await res.arrayBuffer();
+        this.clips[key] = await this.ctx.decodeAudioData(buf.slice(0));
+        return;
+      } catch (e) { /* tenta o próximo formato */ }
+    }
+  }
+
+  _playClip(key, when = 0) {
+    if (!this.ok || !this.clips[key] || !this.voiceBus) return;
+    const c = this.ctx, t0 = this.t() + when;
+    const src = c.createBufferSource(); src.buffer = this.clips[key];
+    const g = c.createGain(); g.gain.value = 1;
+    src.connect(g); g.connect(this.voiceBus);
+    src.start(t0);
+    if (!this._annSrc) this._annSrc = [];
+    this._annSrc.push(src);
+    src.onended = () => { this._annSrc = (this._annSrc || []).filter((s) => s !== src); };
+  }
+
+  _stopAnnouncer() {
+    for (const s of this._annSrc || []) { try { s.stop(); } catch (e) {} }
+    this._annSrc = [];
+    try { if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  _speakFallback(text) {
     try {
-      if (this.voiceOn && window.speechSynthesis && this.vol.voice > 0) {
+      if (this.voiceOn && typeof window !== 'undefined' && window.speechSynthesis && this.vol.voice > 0) {
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'pt-BR'; u.pitch = 0.3; u.rate = 0.82; u.volume = this.vol.voice * this.vol.master;
         window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);

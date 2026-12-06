@@ -89,3 +89,46 @@ test('v0.12 C: arenas do GDD têm regras, duas áreas e tema de fundo', () => {
     assert.ok(THEMES[themeOf(id, 1)], 'tema 1 ' + id);
   }
 });
+
+import { announcerPlan, ANNOUNCER_CLIPS } from '../src/audio/audio.js';
+import { VOICE_PROFILES, MAX_FIGHTER_VOICES, FIGHTER_IDS } from '../src/audio/voices.js';
+import { existsSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+test('v0.12 E: locutor mapeia falas de luta e há clips leves no repo', () => {
+  assert.deepEqual(announcerPlan('Round 1'), ['round_1']);
+  assert.deepEqual(announcerPlan('Round final'), ['round_final']);
+  assert.deepEqual(announcerPlan('Lutem!'), ['lutem']);
+  assert.deepEqual(announcerPlan('Lute!'), ['lutem']);
+  assert.deepEqual(announcerPlan('Finalize-o!'), ['finalize']);
+  assert.deepEqual(announcerPlan('Fatalidade!'), ['fatalidade']);
+  assert.deepEqual(announcerPlan('Sentença de sangue'), ['fatalidade']);
+  assert.deepEqual(announcerPlan('Vitória!'), ['vitoria']);
+  assert.deepEqual(announcerPlan('Nocaute!'), ['nocaute']);
+  assert.deepEqual(announcerPlan('Perfeito!'), ['perfeito']);
+  assert.deepEqual(announcerPlan('Combo!'), ['combo']);
+  assert.deepEqual(announcerPlan('Varkhan vence'), ['name_varkhan', 'vitoria']);
+  assert.deepEqual(announcerPlan('RX-99 vence'), ['name_rx99', 'vitoria']);
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'audio', 'announcer');
+  for (const k of ANNOUNCER_CLIPS) {
+    const ogg = join(dir, k + '.ogg');
+    const mp3 = join(dir, k + '.mp3');
+    assert.ok(existsSync(ogg), k + '.ogg');
+    assert.ok(existsSync(mp3), k + '.mp3');
+    assert.ok(statSync(ogg).size < 40000, k + ' ogg leve');
+  }
+});
+
+test('v0.12 E: os 12 lutadores têm perfil de voz e limite de simultâneas', () => {
+  for (const id of Object.keys(CHARACTERS)) {
+    const p = VOICE_PROFILES[id];
+    assert.ok(p && p.pitch > 0 && p.formant > 0 && p.style, id);
+  }
+  assert.equal(FIGHTER_IDS.length, 12);
+  assert.equal(MAX_FIGHTER_VOICES, 3);
+  assert.equal(VOICE_PROFILES.rx99.style, 'robot');
+  assert.equal(VOICE_PROFILES.fenrakk.style, 'growl');
+  assert.equal(VOICE_PROFILES.dullahan.style, 'spectral');
+  assert.equal(VOICE_PROFILES.seraphis.style, 'hiss');
+});

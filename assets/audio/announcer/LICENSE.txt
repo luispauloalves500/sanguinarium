@@ -1,0 +1,14 @@
+Locutor de SANGUINARIUM — amostras geradas neste repositório.
+
+- Síntese: Piper (https://github.com/rhasspy/piper), licença MIT.
+- Voz: pt_BR-edresson-low (https://huggingface.co/rhasspy/piper-voices),
+  treinada com o TTS-Portuguese-Corpus de Edresson Casanova
+  (https://github.com/Edresson/TTS-Portuguese-Corpus), licença CC BY 4.0.
+  O modelo foi afinado a partir da voz Ryan (inglês, qualidade baixa) do Piper.
+- Processamento (tom mais grave, compressão, eco de arena): ffmpeg, com
+  librubberband e filtros livres.
+- Textos: falas originais do jogo (pt-BR). Nenhuma amostra de Mortal Kombat
+  ou de outro jogo comercial foi usada.
+
+Atribuição: “Voz pt-BR Edresson (TTS-Portuguese-Corpus, CC BY 4.0), sintetizada
+com Piper e processada para SANGUINARIUM — Pacto de Sangue.”
