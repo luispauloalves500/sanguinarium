@@ -135,7 +135,13 @@ export class Match {
         break;
       case 'blockstun':
         f.crouching = f.inp.heldDigit() <= 3 && f.inp.held('block') ? true : f.crouching;
-        if (--f.blockstun <= 0) this.toNeutral(f);
+        if (--f.blockstun <= 0) {
+          const atk = o && o.move && o.state === 'attack' ? o : null;
+          if (atk && atk.mf < atk.move.frames && atk.move.frames - atk.mf >= 6) {
+            this.emit({ type: 'punish', who: f.idx, frames: atk.move.frames - atk.mf, move: atk.move.id });
+          }
+          this.toNeutral(f);
+        }
         break;
       case 'frozen':
         if (--f.frozen <= 0) this.toNeutral(f);
@@ -143,8 +149,25 @@ export class Match {
       case 'knockdown':
         if (--f.kdTimer <= 0) { f.state = 'getup'; f.sf = 0; }
         break;
-      case 'getup': if (f.sf >= C.GETUP_FRAMES) this.toNeutral(f); break;
-      case 'dodge': if (f.sf >= C.DODGE_FRAMES) this.toNeutral(f); else if (f.sf >= C.DODGE_INVULN[0] && f.sf <= C.DODGE_INVULN[1]) f.invuln = Math.max(f.invuln, 1); break;
+      case 'getup':
+        if (f.ch.moves.getup_atk && this.pressedAttack(f, 5) && f.sf >= 6) {
+          this.startMove(f, 'getup_atk');
+          f.invuln = Math.max(f.invuln, 8);
+          this.emit({ type: 'getupAttack', who: f.idx });
+          break;
+        }
+        if (f.sf >= C.GETUP_FRAMES) {
+          if (f.inp.heldDigit() === 4) { f.vx = -f.facing * 0.09; this.emit({ type: 'getupRetreat', who: f.idx }); }
+          this.toNeutral(f);
+        }
+        break;
+      case 'dodge':
+        if (f.sf >= C.DODGE_FRAMES) this.toNeutral(f);
+        else {
+          if (f.sf >= C.DODGE_INVULN[0] && f.sf <= C.DODGE_INVULN[1]) f.invuln = Math.max(f.invuln, 1);
+          if (f.retreatDodge && f.sf <= 12) f.vx = -f.facing * 0.11;
+        }
+        break;
       case 'vault': updateVault(this, f); break;
       case 'jumpsquat':
         if (f.sf <= 3 && tryInteract(this, f, o)) break;
@@ -174,7 +197,7 @@ export class Match {
     f.state = down ? 'crouch' : 'idle'; f.crouching = down; f.sf = 0;
     f.move = null; f.hidden = false; f.vx = 0; f.hitstun = 0; f.blockstun = 0;
     if (f.comboHits > 0) f.stats.maxComboTaken = Math.max(f.stats.maxComboTaken || 0, f.comboHits);
-    f.comboHits = 0; f.comboDmg = 0; f.juggle = 0; f.juggleProt = false;
+    f.comboHits = 0; f.comboDmg = 0; f.juggle = 0; f.juggleProt = false; f.wallUsed = false;
     // v0.9: o buffer de ataque vale no quadro em que o lutador recupera (hitstun/queda/aterrissagem)
     if (this.phase === 'fight' || this.phase === 'finish') {
       const o = this.fighters[1 - f.idx];
@@ -249,11 +272,20 @@ export class Match {
     }
     if (this.pb(f, 'dodge')) {
       this.consume(f);
-      f.state = 'dodge'; f.sf = 0; f.vx = 0; f.crouching = false;
-      this.emit({ type: 'dodge', who: f.idx }); return true;
+      f.state = 'dodge'; f.sf = 0; f.crouching = false;
+      f.retreatDodge = I.heldDigit() === 4;
+      f.vx = f.retreatDodge ? -f.facing * 0.11 : 0;
+      this.emit({ type: 'dodge', who: f.idx, retreat: !!f.retreatDodge }); return true;
     }
     const btn = this.pressedAttack(f);
-    if (btn) { this.startMove(f, (I.heldDigit() <= 3 ? 'c' : '') + btn); return true; }
+    if (btn) {
+      const d = I.heldDigit();
+      let id = (d <= 3 ? 'c' : '') + btn;
+      if (d === 6 && f.ch.moves['f' + btn]) id = 'f' + btn;
+      else if (d === 4 && f.ch.moves['b' + btn]) id = 'b' + btn;
+      this.startMove(f, id);
+      return true;
+    }
     return false;
   }
 
@@ -290,9 +322,13 @@ export class Match {
     return null;
   }
 
-  trySpecial(f, o, n = C.INPUT_BUFFER) {
+  trySpecial(f, o, n = C.INPUT_BUFFER, opts = {}) {
     const s = this.findSpecial(f, n);
     if (!s) return false;
+    if (opts.confirm && !f.hitConfirm) {
+      const mv = getMove(f.charId, s.move);
+      if (mv && (mv.confirmCancel || mv.cmdGrab || mv.frames >= 50)) return false;
+    }
     if (s.move === 'regen' && f.regenUses <= 0) { this.emit({ type: 'denied', who: f.idx, text: 'Regeneração esgotada' }); return false; }
     this.startMove(f, s.move);
     f.stats.specials++;
@@ -304,7 +340,7 @@ export class Match {
   startMove(f, id) {
     const m = getMove(f.charId, id);
     this.consume(f);
-    f.move = m; f.mf = 0; f.hitsDone = 0; f.connected = false; f.ex = false; f.healAcc = 0; f.armorUsed = false;
+    f.move = m; f.mf = 0; f.hitsDone = 0; f.connected = false; f.hitConfirm = false; f.ex = false; f.healAcc = 0; f.armorUsed = false;
     if (!m.air) {
       f.state = 'attack'; f.crouching = !!m.crouch;
       if (f.dashing) { f.dashLunge = Math.min(0.085, (f.ch.walkF || 0.05) * 1.45); f.dashing = false; }
@@ -363,7 +399,7 @@ export class Match {
       const w0 = m.hits[0].f0, w1 = m.hits[m.hits.length - 1].f1 + 16;
       if (f.mf >= w0 && f.mf <= w1) {
         if (m.cancel.includes('super') && this.trySuper(f)) return;
-        if (m.cancel.includes('special') && this.trySpecial(f, o, 10)) return;
+        if (m.cancel.includes('special') && this.trySpecial(f, o, 10, { confirm: true })) return;
         const btn = this.pressedAttack(f, 10);
         if (btn) {
           const down = I.heldDigit() <= 3;
@@ -663,16 +699,19 @@ export class Match {
       def.hp = Math.max(this.opts.training ? 1 : 0, def.hp - chip);
       def.state = 'blockstun'; def.sf = 0; def.blockstun = perfect ? Math.round((h.bs || 10) * 0.6) : h.bs || 10;
       def.move = null; def.vx = 0;
-      this.applyPush(att, def, (h.push || 0.07) * 0.9, proj);
+      const retreat = def.inp.heldDigit() === 4 || perfect;
+      this.applyPush(att, def, (h.push || 0.07) * (retreat ? 1.2 : 0.9) * (perfect ? 1.1 : 1), proj);
       att.meter = Math.min(C.METER_MAX, att.meter + 4);
       def.meter = Math.min(C.METER_MAX, def.meter + (perfect ? 14 : 5));
       def.stats.blocks++;
-      this.emit({ type: 'block', att: att.idx, def: def.idx, x: ix, y: iy, perfect, chip, heavy: !!h.heavy });
+      this.emit({ type: 'block', att: att.idx, def: def.idx, x: ix, y: iy, perfect, chip, heavy: !!h.heavy, retreat });
       this.hitstop = perfect ? 10 : 6;
       return;
     }
+    att.hitConfirm = true;
     const counter = !!(def.move && def.move.hits.length && def.mf <= def.move.hits[def.move.hits.length - 1].f1) && !proj;
-    const scale = Math.max(0.35, 1 - 0.1 * def.comboHits);
+    const wasAir = def.airborne || def.state === 'juggle';
+    const scale = Math.max(0.32, 1 - 0.09 * def.comboHits) * (wasAir ? Math.max(0.7, 1 - 0.05 * (def.juggle || 0)) : 1);
     let dmg = h.dmg * scale * (counter ? 1.2 : 1) * (att.furyActive ? 1.2 : 1) * (proj ? 1 : att.ex ? 1.4 : 1);
     if (proj && proj.ex) dmg *= 1; // dano potencializado do projétil já vem do template
     dmg = Math.max(1, Math.round(dmg));
@@ -686,7 +725,6 @@ export class Match {
     if (h.heal) { att.hp = Math.min(C.MAX_HP, att.hp + h.heal); this.emit({ type: 'heal', who: att.idx, amount: h.heal }); }
     def.comboHits++; def.comboDmg += dmg;
     att.stats.hits++; att.stats.dmg += dmg; att.stats.maxCombo = Math.max(att.stats.maxCombo, def.comboHits);
-    const wasAir = def.airborne || def.state === 'juggle';
     def.move = null; def.hidden = false; def.blocking = false;
     if (wasAir || h.launch || h.kd) {
       def.state = 'juggle'; def.sf = 0; def.airborne = true; def.y = Math.max(def.y, 0.01);
@@ -701,6 +739,14 @@ export class Match {
       def.state = 'hitstun'; def.sf = 0; def.vx = 0;
       def.hitstun = Math.round((h.hs || 14) * Math.max(0.55, 1 - 0.04 * (def.comboHits - 1))) + (counter ? 4 : 0);
       if (!def.crouching) def.crouching = false;
+    }
+    const atWall = Math.abs(def.x) >= C.STAGE_HALF - 0.35;
+    if (atWall && !def.wallUsed && (h.kd || h.launch || def.comboHits >= 2) && def.state !== 'frozen') {
+      def.wallUsed = true;
+      def.state = 'juggle'; def.sf = 0; def.airborne = true; def.y = Math.max(def.y, 0.04);
+      def.vy = Math.max(def.vy || 0, 0.12);
+      def.vx = -Math.sign(def.x || att.facing) * 0.07;
+      this.emit({ type: 'wall', att: att.idx, def: def.idx, x: def.x });
     }
     if (h.effect === 'pull') {
       def.x = clamp(att.x + att.facing * 1.0, -C.STAGE_HALF, C.STAGE_HALF);

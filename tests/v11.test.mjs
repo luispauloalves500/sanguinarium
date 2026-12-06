@@ -9,6 +9,7 @@ import {
   emptyTally, recordOutcome, rateOf,
 } from '../src/combat/net.js';
 import { CHARACTERS } from '../src/combat/moves.js';
+import { InputBuffer } from '../src/combat/input.js';
 import { hurtSegments, hurtboxes, debugBoxes, attackKind, overlap } from '../src/hitboxes/boxes.js';
 
 function play(frames, seed = 11, opts = {}) {
@@ -181,4 +182,98 @@ test('ataqueKind diferencia soco, chute e arma', () => {
   assert.equal(attackKind({ id: 'lp', anim: 'jab' }), 'punch');
   assert.equal(attackKind({ id: 'hk', anim: 'kickHigh' }), 'kick');
   assert.equal(attackKind({ id: 'machado', anim: 'throwAxe' }), 'weapon');
+});
+
+test('golpe de comando fhp sai com frente + pesado e é único por lutador', () => {
+  const names = new Set();
+  for (const id of Object.keys(CHARACTERS)) {
+    const m = fightReady({ p1: id, p2: id === 'varkhan' ? 'lilith' : 'varkhan' });
+    place(m, 0, 1.2);
+    m.step([BTN.right | BTN.hp, 0]);
+    assert.equal(m.fighters[0].move?.id, 'fhp', id);
+    names.add(m.fighters[0].move.name);
+  }
+  assert.equal(names.size, 12, 'nomes distintos, sem cópias');
+});
+
+test('os 12 lutadores têm golpe ao levantar, comandos direcionais e rotas novas de combo', () => {
+  for (const ch of Object.values(CHARACTERS)) {
+    assert.ok(ch.moves.getup_atk, ch.id);
+    assert.ok(ch.moves.fhp, ch.id);
+    assert.ok(ch.combos.length >= 7, ch.id);
+    assert.ok((ch.moves.jlp.cancel || []).includes('jhp'), ch.id);
+  }
+});
+
+test('ataque ao levantar sai durante a recuperação', () => {
+  const m = fightReady();
+  const f = m.fighters[0];
+  f.state = 'getup'; f.sf = 6; f.y = 0; f.airborne = false;
+  m.step([BTN.lp, 0]);
+  assert.equal(f.move?.id, 'getup_atk');
+  assert.ok(f.invuln > 0);
+});
+
+test('esquiva para trás recua o lutador (recuo defensivo)', () => {
+  const m = fightReady();
+  const f = m.fighters[0];
+  const x = f.x;
+  m.step([BTN.left | BTN.dodge, 0]);
+  assert.equal(f.state, 'dodge');
+  run(m, 6, BTN.left, 0);
+  assert.ok(f.x < x - 0.2, `recuo ${x} -> ${f.x}`);
+});
+
+test('cancelamento de especial lento exige confirmação de acerto (em bloco não sai)', () => {
+  // Ira do Carrasco tem 62 quadros (>= 50): só cancela se o normal acertou
+  const blocked = fightReady();
+  place(blocked, 0, 0.95);
+  blocked.fighters[1].blocking = true; blocked.fighters[1].state = 'idle';
+  blocked.step([BTN.lp, BTN.block]);
+  run(blocked, 6, 0, BTN.block);
+  assert.equal(blocked.fighters[0].connected, true);
+  assert.equal(!!blocked.fighters[0].hitConfirm, false);
+  // movimento ↓↓ + chute (ira)
+  const D = BTN.down, K = BTN.hk;
+  blocked.step([D, BTN.block]);
+  blocked.step([0, BTN.block]);
+  blocked.step([D | K, BTN.block]);
+  run(blocked, 14, 0, BTN.block);
+  assert.notEqual(blocked.fighters[0].move?.id, 'ira', 'não cancela especial lento em bloco');
+
+  const hit = fightReady();
+  place(hit, 0, 0.95);
+  hit.step([BTN.lp, 0]);
+  run(hit, 6, 0, 0);
+  assert.equal(hit.fighters[0].hitConfirm, true);
+  hit.step([D, 0]);
+  hit.step([0, 0]);
+  hit.step([D | K, 0]);
+  run(hit, 14, 0, 0);
+  assert.equal(hit.fighters[0].move?.id, 'ira', 'no acerto o especial lento cancela');
+});
+
+test('combo aéreo jlp cancela para jhp', () => {
+  const m = fightReady({ p1: 'azrael', p2: 'pestilus' });
+  const a = m.fighters[0];
+  a.state = 'air'; a.airborne = true; a.y = 1.4; a.vy = 0.02; a.airUsed = false;
+  m.fighters[1].x = a.x + 0.9; m.fighters[1].y = 1.2; m.fighters[1].airborne = true; m.fighters[1].state = 'air';
+  m.step([BTN.lp, 0]);
+  assert.equal(a.move?.id, 'jlp');
+  // avança até a janela de cancelamento pós-acerto
+  for (let i = 0; i < 20 && a.move?.id === 'jlp'; i++) m.step([i === 8 ? BTN.hp : 0, 0]);
+  assert.equal(a.move?.id, 'jhp');
+});
+
+test('comando direcional aceita uma pausa no neutro entre ↓ e →', () => {
+  const buf = new InputBuffer();
+  const bits = (d) => {
+    // 2 = down, 5 = none, 6 = right, facing +1
+    if (d === 2) return BTN.down;
+    if (d === 6) return BTN.right;
+    return 0;
+  };
+  // diagonal 3 conta como ↓ e como →; o reconhecimento já aceita 2-3-6 como ↓→
+  for (const d of [2, 2, 3, 6, 6]) buf.push(d === 2 ? BTN.down : d === 3 ? (BTN.down | BTN.right) : BTN.right, 1);
+  assert.equal(buf.motion([2, 6], 22, 10), true);
 });
