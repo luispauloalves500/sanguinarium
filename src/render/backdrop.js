@@ -349,21 +349,21 @@ function paintTumba(g, w, h) {
 }
 
 function paintFloresta(g, w, h) {
-  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#0a0610'], [0.45, '#2a0818'], [1, '#4a1020']]);
+  g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#2a1020'], [0.4, '#6a2030'], [0.72, '#8a3040'], [1, '#5a2830']]);
   g.fillRect(0, 0, w, h);
-  g.fillStyle = '#c02020';
-  g.beginPath(); g.arc(w * 0.5, h * 0.2, 54, 0, Math.PI * 2); g.fill();
-  g.globalAlpha = 0.3; g.beginPath(); g.arc(w * 0.5, h * 0.2, 110, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-  // árvores
+  g.fillStyle = '#e83838';
+  g.beginPath(); g.arc(w * 0.62, h * 0.16, 62, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.35; g.fillStyle = '#ff6060'; g.beginPath(); g.arc(w * 0.62, h * 0.16, 120, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  // árvores em silhueta, mas o chão pintado é claro o bastante para ler o piso
   for (let i = 0; i < 16; i++) {
     const x = i * (w / 16) + (i % 2) * 10;
-    g.fillStyle = '#0a0808';
-    g.fillRect(x + 18, h * 0.4, 10, h * 0.6);
-    g.fillStyle = '#14080c';
-    g.beginPath(); g.ellipse(x + 23, h * 0.4, 30, 50, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#1a0c10';
+    g.fillRect(x + 18, h * 0.42, 10, h * 0.38);
+    g.fillStyle = '#241014';
+    g.beginPath(); g.ellipse(x + 23, h * 0.36, 30, 48, 0, 0, Math.PI * 2); g.fill();
   }
-  g.fillStyle = 'rgba(80,10,20,0.35)';
-  g.fillRect(0, h * 0.7, w, h * 0.3);
+  g.fillStyle = 'rgba(140,70,60,0.28)';
+  g.fillRect(0, h * 0.78, w, h * 0.22);
 }
 
 function paintCastelo(g, w, h) {
@@ -472,7 +472,7 @@ export const THEMES = {
     layers: [{ key: 'sky-tumba', tw: 1024, th: 512, draw: paintTumba, width: 46, height: 20, y: 8, z: -22, k: 0.05 }] },
   tumba2: { bg: 0x120c06, fog: 0x2a1a0c, fogNear: 12, fogFar: 32, ember: 0xc8a040,
     layers: [{ key: 'sky-tumba', tw: 1024, th: 512, draw: paintTumba, width: 44, height: 16, y: 6.5, z: -18, k: 0.04 }] },
-  floresta: { bg: 0x0a0610, fog: 0x2a0818, fogNear: 12, fogFar: 36, ember: 0xff3040,
+  floresta: { bg: 0x3a1824, fog: 0x6a3040, fogNear: 22, fogFar: 60, ember: 0xff6070,
     layers: [{ key: 'sky-floresta', tw: 1024, th: 512, draw: paintFloresta, width: 48, height: 20, y: 8, z: -20, k: 0.08 }] },
   floresta2: { bg: 0x080410, fog: 0x1a0610, fogNear: 10, fogFar: 30, ember: 0xc02030,
     layers: [{ key: 'sky-floresta', tw: 1024, th: 512, draw: paintFloresta, width: 46, height: 16, y: 6.5, z: -16, k: 0.06 }] },

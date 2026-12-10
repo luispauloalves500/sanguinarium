@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { add, std, setupShadow, edgeChains, edgeVents, edgeStatues } from './arenas.js';
 import { edgeAltars, edgeGuardians } from './arenas2.js';
 import { attachBackdrop } from './backdrop.js';
-import { sandTexture, stoneWallTexture, tileTexture, lavaTexture, glowSprite } from './textures.js';
+import { sandTexture, iceTexture, forestFloorTexture, stoneWallTexture, tileTexture, lavaTexture, glowSprite } from './textures.js';
 
 export const GDD_ARENA_IDS = [
   'manicomio', 'navio', 'laboratorio', 'cemiterio_congelado',
@@ -14,9 +14,9 @@ const CFG = {
   manicomio: { theme: 'manicomio', hemi: [0xc0b8c8, 0x1a1018, 0.7], key: [0xe0d0c0, 1.8, 3, 10, 6], rim: [0x8060a0, 1.0, -5, 4, -6], interact: 'statue', hazard: 'lava' },
   navio: { theme: 'navio', hemi: [0xa0b8d0, 0x081018, 0.8], key: [0xc8d8f0, 2.0, 4, 9, 7], rim: [0x406080, 1.2, -6, 4, -7], interact: 'vault', hazard: 'lava' },
   laboratorio: { theme: 'laboratorio', hemi: [0x80c0d0, 0x061018, 0.7], key: [0xa0e0ff, 1.9, 3, 10, 6], rim: [0x30e0ff, 1.3, -4, 5, -6], interact: 'spirit', hazard: 'shatter' },
-  cemiterio_congelado: { theme: 'cemiterio_congelado', hemi: [0xc8e0f0, 0x102028, 0.85], key: [0xe8f0ff, 2.1, 5, 10, 6], rim: [0x80b0d0, 1.2, -5, 5, -7], interact: 'spirit', hazard: 'shatter' },
+  cemiterio_congelado: { theme: 'cemiterio_congelado', hemi: [0xe0f0ff, 0x203040, 1.1], key: [0xf4fbff, 2.6, 5, 11, 7], rim: [0xa0d0f0, 1.5, -5, 5, -7], interact: 'spirit', hazard: 'shatter' },
   tumba: { theme: 'tumba', hemi: [0xe8c080, 0x2a1808, 0.8], key: [0xffe0a0, 2.2, 4, 11, 6], rim: [0xc89030, 1.2, -6, 4, -6], interact: 'statue', hazard: 'lava' },
-  floresta: { theme: 'floresta', hemi: [0xc06070, 0x100810, 0.75], key: [0xff8090, 1.9, 3, 10, 7], rim: [0xff3040, 1.3, -5, 5, -7], interact: 'spirit', hazard: 'shatter' },
+  floresta: { theme: 'floresta', hemi: [0xffd0c8, 0x6a3840, 1.7], key: [0xffe0d0, 3.2, 2, 12, 9], rim: [0xff6070, 1.4, -5, 5, -7], interact: 'spirit', hazard: 'shatter' },
   castelo: { theme: 'castelo', hemi: [0xc8b8d0, 0x100c14, 0.75], key: [0xe8d8c0, 2.0, 4, 10, 6], rim: [0xc8a048, 1.1, -6, 5, -6], interact: 'vault', hazard: 'lava' },
   trono: { theme: 'trono', hemi: [0xc080e0, 0x140018, 0.7], key: [0xe0a0ff, 2.0, 3, 10, 6], rim: [0xff40c0, 1.4, -5, 5, -7], interact: 'statue', hazard: 'lava' },
 };
@@ -42,7 +42,7 @@ function floorOf(g, id) {
     return;
   }
   if (id === 'cemiterio_congelado') {
-    add(g, new THREE.PlaneGeometry(40, 18), std(0xc8dce8, { map: sandTexture(), roughness: 0.7 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
+    add(g, new THREE.PlaneGeometry(40, 18), std(0xffffff, { map: iceTexture(), roughness: 0.28, metalness: 0.22, color: 0xeaf4fa }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
     return;
   }
   if (id === 'tumba') {
@@ -50,7 +50,7 @@ function floorOf(g, id) {
     return;
   }
   if (id === 'floresta') {
-    add(g, new THREE.PlaneGeometry(40, 18), std(0x2a1810, { map: sandTexture(), roughness: 0.95 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
+    add(g, new THREE.PlaneGeometry(40, 18), std(0xffffff, { map: forestFloorTexture(), roughness: 0.85, color: 0xffffff, emissive: 0x3a1814, emissiveIntensity: 0.35 }), [0, 0, -2], [-Math.PI / 2, 0, 0]).name = 'floor';
     return;
   }
   if (id === 'manicomio') {

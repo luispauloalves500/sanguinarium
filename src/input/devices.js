@@ -39,9 +39,22 @@ export class InputDevices {
     this.twoPlayers = false;
     this.map1 = { ...KEYMAP_P1 }; this.map2 = { ...KEYMAP_P2 };
     this.pad = [clonePad(PAD_DEFAULT), clonePad(PAD_DEFAULT)];
+    this.padLatch = [0, 0];
+    this.padPrev = [0, 0];
+    this.curPadLatch = [0, 0];
     this.padCapture = null;
     this.capture = null; // remapeamento: próxima tecla vai para este callback
     this.listeners = [];
+    this._padPoll = () => {
+      // captura bordas de subida mesmo entre passos lentos (SwiftShader/headless)
+      for (let i = 0; i < 2; i++) {
+        const cur = this.rawGamepadBits(i);
+        this.padLatch[i] |= (cur & ~this.padPrev[i]);
+        this.padPrev[i] = cur;
+      }
+      if (typeof requestAnimationFrame === 'function') this._padRaf = requestAnimationFrame(this._padPoll);
+    };
+    this._padRaf = requestAnimationFrame(this._padPoll);
     window.addEventListener('keydown', (e) => {
       if (this.capture) { e.preventDefault(); const cb = this.capture; this.capture = null; cb(e.code); return; }
       if (e.repeat) { if (this.isGameKey(e.code)) e.preventDefault(); return; }
@@ -51,7 +64,7 @@ export class InputDevices {
       for (const l of this.listeners) l(e.code, e);
     });
     window.addEventListener('keyup', (e) => { if (this.keys.delete(e.code) && (this.isGameKey(e.code) || e.code in ARROWS_P1)) this.snap(); });
-    window.addEventListener('blur', () => { this.keys.clear(); this.queue.length = 0; });
+    window.addEventListener('blur', () => { this.keys.clear(); this.queue.length = 0; this.padLatch = [0, 0]; this.padPrev = [0, 0]; });
   }
   snap() {
     // teclas apertadas juntas (< 12 ms) viram um único instantâneo, para U+I, J+K etc. caírem no mesmo quadro
@@ -60,7 +73,17 @@ export class InputDevices {
     this.lastSnap = now;
     this.queue.push(new Set(this.keys)); if (this.queue.length > 12) this.queue.splice(0, this.queue.length - 12); }
   // chamado uma vez por passo de simulação, antes de read()
-  beginStep() { this.cur = this.queue.length ? this.queue.shift() : this.keys; this.curLatch = this.touchLatch; this.touchLatch = 0; }
+  beginStep() {
+    this.cur = this.queue.length ? this.queue.shift() : this.keys;
+    this.curLatch = this.touchLatch; this.touchLatch = 0;
+    for (let i = 0; i < 2; i++) {
+      const cur = this.rawGamepadBits(i);
+      this.padLatch[i] |= (cur & ~this.padPrev[i]);
+      this.padPrev[i] = cur;
+      this.curPadLatch[i] = this.padLatch[i];
+      this.padLatch[i] = 0;
+    }
+  }
   clearQueue() { this.queue.length = 0; this.cur = this.keys; }
   onKey(fn) { this.listeners.push(fn); }
   isGameKey(code) { return code in this.map1 || code in this.map2; }
@@ -123,8 +146,8 @@ export class InputDevices {
     for (const code of this.cur) { const a = map[code]; if (a) b |= BTN[a]; }
     return b;
   }
-  gamepadBits(index) {
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  rawGamepadBits(index) {
+    const pads = (typeof navigator !== 'undefined' && navigator.getGamepads) ? navigator.getGamepads() : [];
     const gp = pads && pads[index];
     if (!gp) return 0;
     let b = 0;
@@ -135,6 +158,7 @@ export class InputDevices {
     for (const a of PAD_ACTIONS) if (m[a].some(bt)) b |= BTN[a];
     return b;
   }
+  gamepadBits(index) { return this.rawGamepadBits(index) | (this.curPadLatch[index] || 0); }
   read(player) {
     if (player === 0) {
       let b = this.bitsFromMap(this.map1) | this.touchBits | this.curLatch | this.gamepadBits(0);

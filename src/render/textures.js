@@ -25,6 +25,32 @@ export function sandTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
   return t;
 }
+export function iceTexture() {
+  const t = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = '#d8eaf4'; g.fillRect(0, 0, w, h);
+    noise(g, w, h, 2800, ['#f4fbff', '#e4f0f8', '#c8deea', '#eef6fc'], 1, 6, 0.5);
+    noise(g, w, h, 80, ['#b8d0e0', '#9cb8cc'], 8, 28, 0.22);
+    g.strokeStyle = 'rgba(150, 180, 200, 0.35)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 18; i++) {
+      g.beginPath();
+      let x = Math.random() * w, y = Math.random() * h;
+      g.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += (Math.random() - 0.5) * 80; y += (Math.random() - 0.5) * 80; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5);
+  return t;
+}
+export function forestFloorTexture() {
+  const t = canvas(512, 512, (g, w, h) => {
+    g.fillStyle = '#8a5a48'; g.fillRect(0, 0, w, h);
+    noise(g, w, h, 2200, ['#a06a52', '#7a4a3a', '#c08068', '#6a4030'], 1, 6, 0.45);
+    noise(g, w, h, 90, ['#b04048', '#8a3040', '#c86858'], 4, 14, 0.28);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(5, 5);
+  return t;
+}
 export function stoneWallTexture(base = '#3a3236', line = '#1c1719') {
   const t = canvas(512, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);

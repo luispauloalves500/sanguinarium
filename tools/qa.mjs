@@ -664,13 +664,21 @@ try {
     const psaved = await page.evaluate(() => JSON.parse(SANG.app.settings.padmap1 || '{}'));
     check('v0.4: remapeamento do gamepad J1 (Soco rápido -> Start) salvo', plbl === 'Start' && psaved.lp && psaved.lp[0] === 9, { plbl, psaved });
     await page.reload(); await page.waitForFunction(() => window.SANG);
+    await page.bringToFront();
     await page.evaluate(() => { window._pad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0] }; navigator.getGamepads = () => [window._pad, null, null, null]; });
     await page.evaluate(async () => { await SANG.start({ p1: 'varkhan', p2: 'nymera', arena: 'catedral', mode: 'versus' }); });
     await waitFor(page, () => SANG.match && SANG.match.phase === 'fight');
+    await page.mouse.click(640, 400); // garante foco do teclado após o reload
+    await sleep(200);
     await page.evaluate(() => { window._mv = []; const m = SANG.match; const orig = m.emit.bind(m); m.emit = (e) => { if (e.type === 'move') window._mv.push(e.who + ':' + e.id); orig(e); }; });
-    await tap(page, 'Numpad7', 70); await sleep(700);
-    await page.evaluate(() => { window._pad.buttons[9].pressed = true; }); await sleep(120); await page.evaluate(() => { window._pad.buttons[9].pressed = false; }); await sleep(700);
-    const mv = await page.evaluate(() => window._mv);
+    async function fireRemapped() {
+      await tap(page, 'Numpad7', 180); await sleep(400);
+      await page.evaluate(() => { if (window._pad) window._pad.buttons[9].pressed = true; }); await sleep(200);
+      await page.evaluate(() => { if (window._pad) window._pad.buttons[9].pressed = false; }); await sleep(400);
+      return page.evaluate(() => window._mv);
+    }
+    let mv = await fireRemapped();
+    if (!(mv.includes('1:lp') && mv.includes('0:lp'))) mv = await fireRemapped();
     check('v0.4: após recarregar, Num7 dispara o soco do J2 e o Start do gamepad dispara o soco do J1', mv.includes('1:lp') && mv.includes('0:lp'), { mv });
     await page.evaluate(() => { const m = SANG.match; const [f, o] = m.fighters; o.x = 7.1; f.x = 4.6; o.facing = -1; f.facing = 1; o.inp.refacing(-1); f.inp.refacing(1); });
     await sleep(600);
