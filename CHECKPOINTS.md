@@ -1,4 +1,4 @@
-# CHECKPOINTS — SANGUINARIUM v0.12.0
+# CHECKPOINTS — SANGUINARIUM v0.12.1
 
 Regra do GDD (§21): nada é marcado "Concluído" sem implementação real, testes de regressão **e validação nas
 plataformas-alvo**. Esta build foi validada em Chromium headless (SwiftShader, sem GPU), no site publicado
@@ -284,6 +284,11 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 - **D — Correções:** chão claro do Cemitério e da Floresta; latch de gamepad; balanceamento Difícil n=10, todos entre 41,8% e 60,0% (`reports/BALANCE-v012.md`).
 - **E — Vozes:** locutor Piper pt-BR processado; fallback do navegador; vozes procedurais dos 12; volume Vozes.
 - **F — Golpes/combos:** cada um dos 12 lutadores passou a ter 25 golpes básicos (sem `grab_whiff`) e 12 combos, com nomes próprios. Direcionais novos: →+J, ←+J, ←+U e os que faltavam de →/←; no ar, →+K e ↓+I. Correntes LK→LK2 ligadas em Varkhan, Pestilus e RX-99 (além das já existentes). Buffer de entrada 6→8; janela de cancelamento após o último quadro ativo +16→+20. A Lista de Golpes mostra esses comandos. Ainda sem validação em GPU/celular.
+
+## v0.12.1
+- CPU passa a executar direcionais e combos do F conforme o estilo, com checagem de alcance e confirmação de acerto antes de especial de continuação.
+- Lua da Floresta reposicionada para caber no quadro.
+- Balanço Difícil n=10 refeito: 44,1%–55,9% (`reports/BALANCE-v0121.md`). Indicador CPU×CPU.
 
 ## Como reproduzir os testes
 ```bash

@@ -1,4 +1,4 @@
-# SANGUINARIUM — Pacto de Sangue (v0.12.0)
+# SANGUINARIUM — Pacto de Sangue (v0.12.1)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
@@ -12,6 +12,11 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
 > **Lilith**, **Pestilus**, **Nymera** e **Varkhan** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 8 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.12.1
+- **CPU:** usa os golpes direcionais e os combos do F, com peso pelo estilo (agressivos preferem frente, zoners preferem recuo), só no alcance do golpe, e especiais de continuação só com confirmação de acerto. No salto de entrada pode usar o aéreo direcional.
+- **Floresta:** a lua vermelha desceu para a faixa de céu visível, sem corte pelo HUD.
+- **Balanço Difícil n=10** depois do F: os 12 entre 44,1% e 55,9% (`reports/BALANCE-v0121.md`).
 
 ## Novidades da v0.12.0
 - **Pés no chão:** os lutadores pareciam flutuar porque o corpo dos GLB não acompanhava o comprimento das pernas no retarget, o `d.foot` procedural era menor que a sola real, e a sombra de contato sumia quando o preset cortava o shadow map. O ajuste visual (`src/render/footplant.js`) planta a sola no chão (só no visual; a simulação continua em y=0) e a mancha de contato fica sempre visível, inclusive no preset baixo.
