@@ -351,9 +351,6 @@ function paintTumba(g, w, h) {
 function paintFloresta(g, w, h) {
   g.fillStyle = grad(g, 0, 0, 0, h, [[0, '#2a1020'], [0.4, '#6a2030'], [0.72, '#8a3040'], [1, '#5a2830']]);
   g.fillRect(0, 0, w, h);
-  g.fillStyle = '#e83838';
-  g.beginPath(); g.arc(w * 0.62, h * 0.16, 62, 0, Math.PI * 2); g.fill();
-  g.globalAlpha = 0.35; g.fillStyle = '#ff6060'; g.beginPath(); g.arc(w * 0.62, h * 0.16, 120, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   // árvores em silhueta, mas o chão pintado é claro o bastante para ler o piso
   for (let i = 0; i < 16; i++) {
     const x = i * (w / 16) + (i % 2) * 10;
@@ -362,6 +359,13 @@ function paintFloresta(g, w, h) {
     g.fillStyle = '#241014';
     g.beginPath(); g.ellipse(x + 23, h * 0.36, 30, 48, 0, 0, Math.PI * 2); g.fill();
   }
+  // v0.12.1: a lua estava no topo da textura e saía cortada pelo quadro/HUD.
+  // Desce para a faixa de céu visível, entre as copas, desenhada por cima das silhuetas.
+  g.globalAlpha = 0.32; g.fillStyle = '#ff6060';
+  g.beginPath(); g.arc(w * 0.70, h * 0.58, 78, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+  g.fillStyle = '#e83838';
+  g.beginPath(); g.arc(w * 0.70, h * 0.58, 46, 0, Math.PI * 2); g.fill();
   g.fillStyle = 'rgba(140,70,60,0.28)';
   g.fillRect(0, h * 0.78, w, h * 0.22);
 }
