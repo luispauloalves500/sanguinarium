@@ -603,7 +603,7 @@ const azraelMoves = {
     { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'katana' }),
   lp2: mv('lp2', 'Corte Alado (2)', 15, [hit(4, 6, [0.25, 1.1, 1.2, 1.65], 26, 'high', { hs: 14, bs: 10, slash: true })],
     { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
-  hp: mv('hp', 'Golpe Serafim', 28, [hit(9, 12, [0.25, 0.85, 1.5, 1.8], 56, 'mid', { hs: 18, bs: 13, push: 0.1, slash: true, heavy: true })],
+  hp: mv('hp', 'Golpe Serafim', 27, [hit(8, 11, [0.25, 0.85, 1.5, 1.8], 62, 'mid', { hs: 18, bs: 13, push: 0.1, slash: true, heavy: true })],
     { cancel: ['hk', ...STD_CANCEL], anim: 'katana' }),
   lk: mv('lk', 'Chute Celeste', 17, [hit(5, 7, [0.25, 0.4, 1.3, 0.95], 34, 'mid', { hs: 15, bs: 10 })],
     { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
@@ -826,7 +826,7 @@ const magnusMoves = {
     { cancel: ['lp2', 'hp', 'lk', ...STD_CANCEL], anim: 'jab' }),
   lp2: mv('lp2', 'Jab do Carrasco (2)', 15, [hit(4, 6, [0.25, 1.05, 1.2, 1.6], 28, 'high', { hs: 14, bs: 10 })],
     { cancel: ['hp', ...STD_CANCEL], anim: 'jab2', chainOnly: true }),
-  hp: mv('hp', 'Gancho Cruzado', 25, [hit(7, 10, [0.25, 0.8, 1.48, 1.75], 64, 'mid', { hs: 18, bs: 13, push: 0.1, heavy: true })],
+  hp: mv('hp', 'Gancho Cruzado', 25, [hit(7, 10, [0.25, 0.8, 1.48, 1.75], 58, 'mid', { hs: 18, bs: 13, push: 0.1, heavy: true })],
     { cancel: ['hk', ...STD_CANCEL], anim: 'smash' }),
   lk: mv('lk', 'Chute Baixo', 16, [hit(5, 7, [0.25, 0.35, 1.25, 0.95], 34, 'mid', { hs: 15, bs: 10 })],
     { cancel: ['lk2', 'hp', ...STD_CANCEL], anim: 'kickMid' }),
@@ -1083,7 +1083,7 @@ export const CHARACTERS = {
       { id: 'coracao_gelo', name: 'Coração de Gelo', motion: [6, 6, 4], btn: 'lp', range: [0, 1.7], label: '→ → ← + J (colado)', simple: 'f', proposal: true },
       { id: 'prisao_cristalina', name: 'Prisão Cristalina', motion: [2, 2, 6], btn: 'lk', range: [1.2, 4.0], label: '↓ ↓ → + U (média)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.7, zoning: 0.64, aggression: 0.52, feint: 0.14, pause: 0.16, jumpIn: 0.10, super: 0.18, fury: 0.20, specials: ['lanca_gelo', 'espinhos_gelo', 'armadilha', 'deslize', 'garra_inverno', 'nevasca', 'clone_gelo', 'passo_glacial'],
+    ai: { preferred: 2.55, zoning: 0.60, aggression: 0.60, feint: 0.14, pause: 0.12, jumpIn: 0.12, super: 0.18, fury: 0.20, specials: ['lanca_gelo', 'espinhos_gelo', 'armadilha', 'deslize', 'garra_inverno', 'nevasca', 'clone_gelo', 'passo_glacial'],
       close: ['nevasca', 'deslize', 'garra_inverno', 'clone_gelo'], long: ['lanca_gelo', 'espinhos_gelo', 'armadilha', 'lanca_gelo'], counter: 'clone_gelo', antiAir: 'garra_inverno' },
   },
   pestilus: {
@@ -1159,7 +1159,7 @@ export const CHARACTERS = {
       { id: 'sucata_humana', name: 'Sucata Humana', motion: [6, 6, 4], btn: 'lp', range: [0, 1.6], label: '→ → ← + J (colado)', simple: 'f', proposal: true },
       { id: 'eletrocucao', name: 'Eletrocussão Total', motion: [2, 2, 6], btn: 'lk', range: [1.0, 3.6], label: '↓ ↓ → + U (média)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.55, zoning: 0.48, aggression: 0.46, feint: 0.04, pause: 0.18, jumpIn: 0.05, super: 0.14, fury: 0.12, specials: ['missil', 'laser', 'barragem', 'punho_hidraulico', 'investida_pistao', 'sobrecarga', 'canhao', 'propulsao'],
+    ai: { preferred: 2.35, zoning: 0.52, aggression: 0.62, feint: 0.06, pause: 0.10, jumpIn: 0.06, super: 0.16, fury: 0.16, specials: ['missil', 'laser', 'barragem', 'punho_hidraulico', 'investida_pistao', 'sobrecarga', 'canhao', 'propulsao'],
       close: ['punho_hidraulico', 'investida_pistao', 'sobrecarga', 'canhao'], long: ['missil', 'laser', 'barragem', 'missil'], antiAir: 'canhao' },
   },
   fenrakk: {
@@ -1236,7 +1236,7 @@ export const CHARACTERS = {
       { id: 'queda_do_ceu', name: 'Queda do Céu', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'crucifixao_luz', name: 'Crucifixão de Luz', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.85, zoning: 0.38, aggression: 0.64, feint: 0.12, pause: 0.08, jumpIn: 0.22, super: 0.16, fury: 0.20, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
+    ai: { preferred: 1.7, zoning: 0.40, aggression: 0.76, feint: 0.12, pause: 0.06, jumpIn: 0.22, super: 0.18, fury: 0.22, specials: ['corte_alado', 'mergulho_celeste', 'raio_celeste', 'asas_cortantes', 'investida_serafim', 'asa_ascendente', 'juizo_raio', 'ascensao'],
       close: ['asas_cortantes', 'investida_serafim', 'juizo_raio', 'asa_ascendente'], long: ['corte_alado', 'raio_celeste', 'mergulho_celeste', 'ascensao'], antiAir: 'asa_ascendente' },
   },
 
@@ -1275,7 +1275,7 @@ export const CHARACTERS = {
       { id: 'coroa_vipera', name: 'Coroa de Víboras', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'enterro_areia', name: 'Enterro de Areia', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 2.4, zoning: 0.55, aggression: 0.48, feint: 0.14, pause: 0.18, jumpIn: 0.08, super: 0.16, fury: 0.18, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
+    ai: { preferred: 2.5, zoning: 0.50, aggression: 0.42, feint: 0.14, pause: 0.24, jumpIn: 0.07, super: 0.14, fury: 0.16, specials: ['serpente', 'danca_serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras', 'constricao', 'picada_ceu', 'deslize_areia'],
       close: ['danca_serpente', 'constricao', 'deslize_areia', 'picada_ceu'], long: ['serpente', 'tempestade_areia', 'maldicao', 'ninho_viboras'], antiAir: 'picada_ceu' },
   },
 
@@ -1353,7 +1353,7 @@ export const CHARACTERS = {
       { id: 'jaula_costelas', name: 'Jaula de Costelas', motion: [6, 6, 4], btn: 'lp', range: [2.0, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'esmagamento_cranio', name: 'Esmagamento de Crânio', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.25, zoning: 0.12, aggression: 0.84, feint: 0.14, pause: 0.08, jumpIn: 0.12, super: 0.20, fury: 0.24, specials: ['soco_cruzado', 'investida_ombro', 'quebra_ossos', 'contra_punho', 'rajada_punhos', 'martelo_brutal', 'gancho_devastador', 'pisao_carrasco'],
+    ai: { preferred: 1.4, zoning: 0.12, aggression: 0.62, feint: 0.14, pause: 0.18, jumpIn: 0.08, super: 0.14, fury: 0.16, specials: ['soco_cruzado', 'investida_ombro', 'quebra_ossos', 'contra_punho', 'rajada_punhos', 'martelo_brutal', 'gancho_devastador', 'pisao_carrasco'],
       close: ['quebra_ossos', 'rajada_punhos', 'soco_cruzado', 'contra_punho'], long: ['investida_ombro', 'martelo_brutal', 'pisao_carrasco', 'soco_cruzado'], antiAir: 'gancho_devastador' },
   },
 

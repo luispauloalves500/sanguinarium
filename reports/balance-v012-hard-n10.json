@@ -1,0 +1,1166 @@
+{
+ "difficulty": 2,
+ "n": 10,
+ "arenas": [
+  "coliseu",
+  "catedral",
+  "templo",
+  "forja"
+ ],
+ "pairs": {
+  "varkhan x lilith": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "varkhan x kazuro": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "varkhan x brakkor": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "varkhan x nymera": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "varkhan x pestilus": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "varkhan x rx99": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "varkhan x fenrakk": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "varkhan x azrael": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "varkhan x seraphis": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "varkhan x dullahan": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "varkhan x magnus": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "lilith x varkhan": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "lilith x kazuro": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "lilith x brakkor": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "lilith x nymera": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "lilith x pestilus": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "lilith x rx99": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "lilith x fenrakk": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "lilith x azrael": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "lilith x seraphis": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "lilith x dullahan": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "lilith x magnus": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "kazuro x varkhan": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "kazuro x lilith": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "kazuro x brakkor": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "kazuro x nymera": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "kazuro x pestilus": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "kazuro x rx99": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "kazuro x fenrakk": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "kazuro x azrael": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "kazuro x seraphis": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "kazuro x dullahan": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "kazuro x magnus": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "brakkor x varkhan": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "brakkor x lilith": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "brakkor x kazuro": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "brakkor x nymera": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "brakkor x pestilus": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "brakkor x rx99": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "brakkor x fenrakk": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "brakkor x azrael": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "brakkor x seraphis": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "brakkor x dullahan": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "brakkor x magnus": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "nymera x varkhan": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "nymera x lilith": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "nymera x kazuro": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "nymera x brakkor": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "nymera x pestilus": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "nymera x rx99": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "nymera x fenrakk": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "nymera x azrael": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "nymera x seraphis": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "nymera x dullahan": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "nymera x magnus": {
+   "w1": 1,
+   "w2": 9,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.1
+  },
+  "pestilus x varkhan": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "pestilus x lilith": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "pestilus x kazuro": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "pestilus x brakkor": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "pestilus x nymera": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "pestilus x rx99": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "pestilus x fenrakk": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "pestilus x azrael": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "pestilus x seraphis": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "pestilus x dullahan": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "pestilus x magnus": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "rx99 x varkhan": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "rx99 x lilith": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "rx99 x kazuro": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "rx99 x brakkor": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "rx99 x nymera": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "rx99 x pestilus": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "rx99 x fenrakk": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "rx99 x azrael": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "rx99 x seraphis": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "rx99 x dullahan": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "rx99 x magnus": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "fenrakk x varkhan": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "fenrakk x lilith": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "fenrakk x kazuro": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "fenrakk x brakkor": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "fenrakk x nymera": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "fenrakk x pestilus": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "fenrakk x rx99": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "fenrakk x azrael": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "fenrakk x seraphis": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "fenrakk x dullahan": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "fenrakk x magnus": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "azrael x varkhan": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "azrael x lilith": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "azrael x kazuro": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "azrael x brakkor": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "azrael x nymera": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "azrael x pestilus": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "azrael x rx99": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "azrael x fenrakk": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "azrael x seraphis": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "azrael x dullahan": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "azrael x magnus": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "seraphis x varkhan": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "seraphis x lilith": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "seraphis x kazuro": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "seraphis x brakkor": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "seraphis x nymera": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "seraphis x pestilus": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "seraphis x rx99": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "seraphis x fenrakk": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "seraphis x azrael": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "seraphis x dullahan": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "seraphis x magnus": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "dullahan x varkhan": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "dullahan x lilith": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "dullahan x kazuro": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "dullahan x brakkor": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "dullahan x nymera": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "dullahan x pestilus": {
+   "w1": 4,
+   "w2": 6,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.4
+  },
+  "dullahan x rx99": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "dullahan x fenrakk": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "dullahan x azrael": {
+   "w1": 2,
+   "w2": 8,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.2
+  },
+  "dullahan x seraphis": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "dullahan x magnus": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "magnus x varkhan": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "magnus x lilith": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "magnus x kazuro": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "magnus x brakkor": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "magnus x nymera": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "magnus x pestilus": {
+   "w1": 3,
+   "w2": 7,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.3
+  },
+  "magnus x rx99": {
+   "w1": 5,
+   "w2": 5,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.5
+  },
+  "magnus x fenrakk": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  },
+  "magnus x azrael": {
+   "w1": 7,
+   "w2": 3,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.7
+  },
+  "magnus x seraphis": {
+   "w1": 6,
+   "w2": 4,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.6
+  },
+  "magnus x dullahan": {
+   "w1": 8,
+   "w2": 2,
+   "d": 0,
+   "aborted": 0,
+   "n": 10,
+   "wr1": 0.8
+  }
+ },
+ "total": {
+  "varkhan": {
+   "w": 116,
+   "l": 104,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.527
+  },
+  "lilith": {
+   "w": 108,
+   "l": 112,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.491
+  },
+  "kazuro": {
+   "w": 114,
+   "l": 106,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.518
+  },
+  "brakkor": {
+   "w": 107,
+   "l": 113,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.486
+  },
+  "nymera": {
+   "w": 95,
+   "l": 125,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.432
+  },
+  "pestilus": {
+   "w": 119,
+   "l": 101,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.541
+  },
+  "rx99": {
+   "w": 116,
+   "l": 104,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.527
+  },
+  "fenrakk": {
+   "w": 114,
+   "l": 106,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.518
+  },
+  "azrael": {
+   "w": 92,
+   "l": 128,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.418
+  },
+  "seraphis": {
+   "w": 101,
+   "l": 119,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.459
+  },
+  "dullahan": {
+   "w": 106,
+   "l": 114,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.482
+  },
+  "magnus": {
+   "w": 132,
+   "l": 88,
+   "d": 0,
+   "aborted": 0,
+   "n": 220,
+   "wr": 0.6
+  }
+ }
+}
