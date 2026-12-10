@@ -38,6 +38,11 @@ export class CpuController {
         return 0;
       }
       const step = this.plan[0];
+      if (step.needHit) {
+        const op = match.fighters[1 - this.idx];
+        const confirmed = me.hitConfirm || (op && (op.state === 'hitstun' || op.state === 'juggle'));
+        if (!confirmed) { this.plan.length = 0; return 0; }
+      }
       if (--step.n <= 0) this.plan.shift();
       return this.abs(me, step.bits);
     }
@@ -91,27 +96,68 @@ export class CpuController {
     if (me.meter >= 100 && this.d >= 2 && this.rng() < 0.25) { this.push(BTN.lp | BTN.hp, 1); this.push(0, 2); }
     return true;
   }
+  // bits de um golpe básico, incluindo direcionais (flp, bhk, jfhp, jdhk) e correntes (lp2)
+  normalBits(id) {
+    let s = id;
+    let bits = 0;
+    if (s.startsWith('j')) s = s.slice(1);
+    if (s.startsWith('c') || s.startsWith('d')) { bits |= BTN.down; s = s.slice(1); }
+    else if (s.startsWith('f')) { bits |= BTN.right; s = s.slice(1); }
+    else if (s.startsWith('b')) { bits |= BTN.left; s = s.slice(1); }
+    s = s.replace(/2$/, '');
+    return bits | (BTN[s] || 0);
+  }
+  moveReach(m) {
+    if (!m || !m.hits || !m.hits.length || !m.hits[0].box) return 1.35;
+    return m.hits[0].box[2] + 0.25;
+  }
+  isDirNormal(id) {
+    return /^(j)?[fbd](lp|hp|lk|hk)$/.test(id);
+  }
   combo(me, opDist = 1) {
+    const prof = me.ch.ai || {};
     const list = me.ch.combos.filter((c) => {
-      if (c.seq[0] && c.seq[0].startsWith('j')) return false;
-      if (c.seq[0] && (c.seq[0].startsWith('f') || c.seq[0].startsWith('b')) && opDist > 1.8) return false;
+      const first = c.seq[0];
+      if (first && first.startsWith('j')) return false;
+      const mv = first && me.ch.moves[first];
+      const directional = first && /^(j)?[fb](lp|hp|lk|hk)$/.test(first);
+      if (directional && mv && opDist > this.moveReach(mv)) return false;
       return !c.seq.some((x) => me.ch.specials.find((s) => s.move === x)) || this.d >= 2;
     });
     if (!list.length) { this.push(BTN.lp, 1); this.push(0, 8); return; }
-    const c = this.rng.pick(list);
+    // estilo: agressivos preferem comandos para frente; zoners, os de recuo
+    const weights = list.map((c) => {
+      let w = 1;
+      const usesF = c.seq.some((id) => /^(j)?f(lp|hp|lk|hk)$/.test(id));
+      const usesB = c.seq.some((id) => /^(j)?b(lp|hp|lk|hk)$/.test(id));
+      if (usesF) w += (prof.aggression ?? 0.5) * 1.6;
+      if (usesB) w += (prof.zoning ?? 0.3) * 1.4;
+      if (c.seq.some((id) => this.isDirNormal(id))) w += 0.35;
+      return w;
+    });
+    let roll = this.rng() * weights.reduce((a, b) => a + b, 0);
+    let c = list[0];
+    for (let i = 0; i < list.length; i++) { roll -= weights[i]; if (roll <= 0) { c = list[i]; break; } }
     this.confirmGate = this.d >= 1; this.sawAttack = false;
     const full = this.rng() < this.p('combo');
     const n = full ? c.seq.length : 1;
     for (let i = 0; i < n; i++) {
       const id = c.seq[i];
       const sp = me.ch.specials.find((s) => s.move === id);
-      if (sp) { this.special(me, id); break; }
-      const base = id.replace(/2$/, '').replace(/^c/, '');
-      const crouch = id.startsWith('c') ? BTN.down : 0;
-      this.push(crouch | BTN[base], 1);
+      if (sp) {
+        // especial só entra com confirmação de acerto do golpe anterior
+        const before = this.plan.length;
+        this.special(me, id, opDist);
+        for (let k = before; k < this.plan.length; k++) this.plan[k].needHit = true;
+        break;
+      }
+      const bits = this.normalBits(id);
+      const dir = bits & (BTN.left | BTN.right | BTN.down);
+      this.push(bits, 1);
       const m = me.ch.moves[id];
-      const wait = m.hits.length ? m.hits[0].f0 + 4 : 8;
-      this.push(crouch, wait);
+      const wait = m && m.hits.length ? m.hits[0].f0 + 6 : 10;
+      // mantém a direção para o comando direcional não virar o golpe neutro
+      this.push(dir, wait);
     }
   }
 
@@ -218,7 +264,12 @@ export class CpuController {
     }
     if (dist > prof.preferred + 0.4) {
       const agr = prof.aggression * (losing || desperate ? 1.25 : 1);
-      if (r() < (prof.jumpIn ?? 0.12) * agr) { this.push(BTN.up | BTN.right, 2); this.push(0, 14); const b = r() < 0.5 ? BTN.hk : BTN.hp; this.push(b, 1); this.push(0, 20); return; }
+      if (r() < (prof.jumpIn ?? 0.12) * agr) {
+        this.push(BTN.up | BTN.right, 2); this.push(0, 14);
+        const useDir = me.ch.moves.jfhp && r() < 0.35 + (prof.aggression ?? 0.5) * 0.4;
+        const b = useDir ? (BTN.right | BTN.hp) : (r() < 0.5 ? BTN.hk : BTN.hp);
+        this.push(b, 1); this.push(useDir ? BTN.right : 0, 4); this.push(0, 16); return;
+      }
       this.hold = BTN.right; return;
     }
     if (dist < prof.preferred - 0.8 && prof.zoning > 0.5 && r() < 0.5) { this.hold = BTN.left; return; }
