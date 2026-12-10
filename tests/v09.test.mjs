@@ -111,7 +111,7 @@ test('animador: plantAmount suaviza a troca walk→idle (sem flip booleano imedi
 });
 
 test('buffer de entrada v0.9: ataque após 5 quadros ainda sai (antes o padrão era 4)', () => {
-  assert.equal(C.INPUT_BUFFER, 6);
+  assert.equal(C.INPUT_BUFFER, 8);
   assert.equal(C.MOTION_WINDOW, 22);
   assert.equal(C.MOTION_LATENESS, 10);
   const m = fightReady();

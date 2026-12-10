@@ -283,7 +283,7 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 - **C — Mais cenários:** 8 arenas do GDD (Manicômio, Navio, Laboratório RX, Cemitério Congelado, Tumba das Serpentes, Floresta da Lua Sangrenta, Castelo dos Imortais, Trono do Abismo), select e Arcade. Total 12.
 - **D — Correções:** chão claro do Cemitério e da Floresta; latch de gamepad; balanceamento Difícil n=10, todos entre 41,8% e 60,0% (`reports/BALANCE-v012.md`).
 - **E — Vozes:** locutor Piper pt-BR processado; fallback do navegador; vozes procedurais dos 12; volume Vozes.
-- **F — Golpes/combos:** a meta do GDD (24 básicos e 12 combos) continua aberta se este checkpoint não for fechado nesta publicação.
+- **F — Golpes/combos:** cada um dos 12 lutadores passou a ter 25 golpes básicos (sem `grab_whiff`) e 12 combos, com nomes próprios. Direcionais novos: →+J, ←+J, ←+U e os que faltavam de →/←; no ar, →+K e ↓+I. Correntes LK→LK2 ligadas em Varkhan, Pestilus e RX-99 (além das já existentes). Buffer de entrada 6→8; janela de cancelamento após o último quadro ativo +16→+20. A Lista de Golpes mostra esses comandos. Ainda sem validação em GPU/celular.
 
 ## Como reproduzir os testes
 ```bash

@@ -27,5 +27,11 @@ Base: v0.11.0 (`ae2f2d6`). Modelos GLB atuais e placeholders procedurais foram m
 - Vocalizações procedurais dos 12 (Web Audio), com variação e limite de 3 vozes simultâneas. RX-99 robótico, Fenrakk rosnado, Dullahan eco espectral, Seraphis sibilo.
 - Opção **Vozes** separada de **Voz do locutor**.
 
+## F — Golpes e combos
+- 25 básicos e 12 combos por lutador (meta do GDD: 24 e 12). Nomes duplicados introduzidos neste passo foram renomeados; o combo repetido “Pistão e Míssil” do RX-99 virou “Investida Curta e Míssil”.
+- Novos comandos comuns: →+J (`flp`), ←+J (`blp`), ←+U (`blk`), →+K aéreo (`jfhp`), ↓+I aéreo (`jdhk`), mais direcionais que faltavam por lutador e seguimentos de corrente (`lp2`/`lk2`).
+- Sensação: buffer 6→8 quadros; janela de cancelamento +16→+20 após o último quadro ativo.
+- A Lista de Golpes passou a listar os básicos de comando.
+
 ## Pendências
-Oito lutadores ainda usam modelo procedural; Umbra, Ghorum, Mordrek e Draven seguem fora; multiplayer online completo, campanha, torres/Krypta, clips baked, desmembramento real; meta de 24 básicos e 12 combos por lutador ainda não atingida; desempenho em GPU/celular não medido.
+Oito lutadores ainda usam modelo procedural; Umbra, Ghorum, Mordrek e Draven seguem fora; multiplayer online completo, campanha, torres/Krypta, clips baked, desmembramento real; desempenho em GPU/celular não medido. A meta numérica de 24/12 foi atingida na contagem de dados; a sensação em partida humana e em plataformas-alvo não foi validada.

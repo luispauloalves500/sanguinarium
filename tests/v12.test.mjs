@@ -132,3 +132,56 @@ test('v0.12 E: os 12 lutadores têm perfil de voz e limite de simultâneas', () 
   assert.equal(VOICE_PROFILES.dullahan.style, 'spectral');
   assert.equal(VOICE_PROFILES.seraphis.style, 'hiss');
 });
+
+test('v0.12 F: cada lutador tem pelo menos 24 básicos e 12 combos, sem nomes repetidos', () => {
+  for (const c of Object.values(CHARACTERS)) {
+    const basics = Object.values(c.moves).filter((m) => (m.kind || 'normal') === 'normal' && m.id !== 'grab_whiff');
+    assert.ok(basics.length >= 24, `${c.id} básicos ${basics.length}`);
+    assert.ok(c.combos.length >= 12, `${c.id} combos ${c.combos.length}`);
+    const names = basics.map((m) => m.name);
+    const dup = names.filter((n, i) => names.indexOf(n) !== i);
+    assert.deepEqual(dup, [], `${c.id} nomes de golpe repetidos`);
+    const cn = c.combos.map((x) => x.name);
+    const cd = cn.filter((n, i) => cn.indexOf(n) !== i);
+    assert.deepEqual(cd, [], `${c.id} nomes de combo repetidos`);
+    for (const cb of c.combos) for (const id of cb.seq) assert.ok(c.moves[id], `${c.id} combo ${cb.name} usa ${id}`);
+  }
+});
+
+test('v0.12 F: direcionais no chão e no ar saem, e a corrente LK→LK2 conecta', async () => {
+  const { fightReady, BTN, place } = await import('./helpers.mjs');
+  for (const id of Object.keys(CHARACTERS)) {
+    const runCase = (dir, btn, air) => {
+      const m = fightReady({ p1: id, p2: 'lilith' });
+      place(m, -1.2, 1.2);
+      const f = m.fighters[0];
+      if (air) {
+        m.step([BTN.up, 0]);
+        for (let i = 0; i < 20 && f.state !== 'air'; i++) m.step([0, 0]);
+      }
+      if (dir) m.step([dir, 0]);
+      m.step([dir | btn, 0]);
+      return f.move?.id;
+    };
+    assert.equal(runCase(BTN.right, BTN.lp, false), 'flp', id + ' →+J');
+    assert.equal(runCase(BTN.left, BTN.lp, false), 'blp', id + ' ←+J');
+    assert.equal(runCase(BTN.left, BTN.lk, false), 'blk', id + ' ←+U');
+    assert.equal(runCase(BTN.right, BTN.hp, true), 'jfhp', id + ' →+K aéreo');
+    assert.equal(runCase(BTN.down, BTN.hk, true), 'jdhk', id + ' ↓+I aéreo');
+  }
+  const m = fightReady({ p1: 'brakkor', p2: 'lilith' });
+  place(m, -0.55, 0.55);
+  const f = m.fighters[0];
+  m.step([BTN.lk, 0]);
+  let chained = false;
+  for (let i = 0; i < 60; i++) {
+    m.step([0, 0]);
+    if (f.connected && !m.hitstop && f.move?.id === 'lk' && f.mf >= f.move.hits.at(-1).f1) {
+      m.step([0, 0]);
+      m.step([BTN.lk, 0]);
+      chained = f.move?.id === 'lk2';
+      break;
+    }
+  }
+  assert.equal(chained, true, 'brakkor LK encadeia em LK2');
+});

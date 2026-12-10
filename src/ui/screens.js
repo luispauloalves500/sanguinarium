@@ -7,7 +7,9 @@ import { relabel as RL, keyFor } from './keylabels.js';
 const $ = (id) => document.getElementById(id);
 const IDS = Object.keys(CHARACTERS);
 const BTN_LABEL = { lp: 'J', hp: 'K', lk: 'U', hk: 'I' };
-const NORMAL_LABEL = { lp: 'J', lp2: 'J (após J)', lk2: 'U (após U)', hp: 'K', lk: 'U', hk: 'I', clp: '↓ + J', chp: '↓ + K', clk: '↓ + U', chk: '↓ + I', jlp: 'no ar + J', jhp: 'no ar + K', jlk: 'no ar + U', jhk: 'no ar + I' };
+const NORMAL_LABEL = { lp: 'J', lp2: 'J (após J)', lk2: 'U (após U)', hp: 'K', lk: 'U', hk: 'I', clp: '↓ + J', chp: '↓ + K', clk: '↓ + U', chk: '↓ + I', jlp: 'no ar + J', jhp: 'no ar + K', jlk: 'no ar + U', jhk: 'no ar + I',
+  flp: '→ + J', fhp: '→ + K', flk: '→ + U', fhk: '→ + I', blp: '← + J', bhp: '← + K', blk: '← + U', bhk: '← + I',
+  jfhp: 'no ar + → + K', jflp: 'no ar + → + J', jdhk: 'no ar + ↓ + I', jdhp: 'no ar + ↓ + K', getup_atk: 'ao levantar' };
 const LEVEL = { high: 'Alto', mid: 'Médio', low: 'Baixo', overhead: 'Por cima', unblockable: 'Imbloqueável' };
 
 export class Screens {
@@ -222,7 +224,12 @@ export class Screens {
     if (id === 'controls') { el.innerHTML = controlsHtml(this.app.devices); return; }
     const ch = CHARACTERS[id];
     const rowN = (mid) => { const m = ch.moves[mid]; const fd = moveFrameData(m); const h = m.hits[0]; return `<tr><td>${m.name}</td><td>${RL(NORMAL_LABEL[mid] || '')}</td><td>${h ? h.dmg : '-'}</td><td>${h ? LEVEL[h.level] : '-'}</td><td>${fd.startup ?? '-'}</td><td>${m.air ? '-' : fd.advBlock ?? '-'}</td></tr>`; };
-    const normals = ['lp', 'hp', 'lk', 'hk', 'clp', 'chp', 'clk', 'chk', 'jlp', 'jhp', 'jlk', 'jhk'];
+    const baseNormals = ['lp', 'hp', 'lk', 'hk', 'lp2', 'lk2', 'clp', 'chp', 'clk', 'chk', 'jlp', 'jhp', 'jlk', 'jhk'];
+    const extraNormals = Object.keys(ch.moves).filter((id) => {
+      const m = ch.moves[id];
+      return (m.kind || 'normal') === 'normal' && id !== 'grab_whiff' && !baseNormals.includes(id);
+    });
+    const normals = [...baseNormals, ...extraNormals].filter((id) => ch.moves[id]);
     const specials = ch.specials.map((s) => { const m = ch.moves[s.move]; const t = m.spawn ? ch.projectiles[m.spawn[0].proj] : null; const dmg = t ? t.hit.dmg : m.hits.reduce((a, h) => a + h.dmg, 0) || '-'; return `<tr><td>${m.name}</td><td>${s.cmd.label}${s.simple ? ` <small>(${keyFor('special')}${{ n: '', f: ' + →', b: ' + ←', d: ' + ↓' }[s.simple]})</small>` : ''}</td><td>${dmg}</td></tr>`; }).join('');
     el.innerHTML = `<h5>${ch.name.toUpperCase()}, ${ch.title.toUpperCase()}</h5>
       <table><tr><th>Golpe básico</th><th>Comando</th><th>Dano</th><th>Nível</th><th>Início</th><th>Vant. bloqueio</th></tr>${normals.map(rowN).join('')}

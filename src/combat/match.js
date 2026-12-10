@@ -182,7 +182,14 @@ export class Match {
         if (f.move) this.advanceMove(f, o);
         else if (!f.airUsed) {
           const btn = this.pressedAttack(f);
-          if (btn) { this.startMove(f, 'j' + btn); f.airUsed = true; }
+          if (btn) {
+            const d = f.inp.heldDigit();
+            let id = 'j' + btn;
+            if (d === 6 && f.ch.moves['jf' + btn]) id = 'jf' + btn;
+            else if (d <= 3 && f.ch.moves['jd' + btn]) id = 'jd' + btn;
+            else if (d === 4 && f.ch.moves['jb' + btn]) id = 'jb' + btn;
+            this.startMove(f, id); f.airUsed = true;
+          }
         }
         break;
       case 'land': if (f.sf >= C.LAND_RECOVERY) this.toNeutral(f); break;
@@ -397,7 +404,7 @@ export class Match {
     if (m.kind === 'normal' && f.mf <= 3 && !f.connected && (m.id === 'lk' || m.id === 'hk' || m.id === 'clk' || m.id === 'chk') && this.trySuper(f)) return;
     // cancelamentos (só após acerto/bloqueio, dentro da janela autorizada)
     if (f.connected && m.cancel.length && m.hits.length) {
-      const w0 = m.hits[0].f0, w1 = m.hits[m.hits.length - 1].f1 + 16;
+      const w0 = m.hits[0].f0, w1 = m.hits[m.hits.length - 1].f1 + 20; // v0.12 F: janela de cancelamento um pouco mais generosa
       if (f.mf >= w0 && f.mf <= w1) {
         if (m.cancel.includes('super') && this.trySuper(f)) return;
         if (m.cancel.includes('special') && this.trySpecial(f, o, 10, { confirm: true })) return;
