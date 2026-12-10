@@ -1,12 +1,10 @@
-# SANGUINARIUM — Pacto de Sangue (v0.11.0)
+# SANGUINARIUM — Pacto de Sangue (v0.12.0)
 
 Jogo de luta 2.5D de fantasia sombria (18+) feito com **Three.js** (incluído em `vendor/`, funciona offline).
 Conteúdo: **Varkhan, o Carrasco**, **Lilith, a Bruxa Carmesim**, **Kazuro, o Samurai Amaldiçoado**, **Brakkor, o Devorador**,
 **Nymera, a Rainha Glacial**, **Pestilus, o Médico da Peste**, **RX-99, a Máquina de Extermínio**, **Fenrakk, a Besta Lunar**,
 **Azrael, o Anjo Caído**, **Seraphis, a Imperatriz das Serpentes**, **Dullahan, o Cavaleiro Sem Cabeça** e **Magnus, o Quebra-Ossos**;
-arenas **Coliseu Carmesim**, **Catedral Profana**, **Templo dos Samurais Mortos** e **Forja Infernal**, cada uma com
-elementos interativos e uma transição para um segundo cenário (**Fosso do Coliseu** / **Cripta Profana** /
-**Cemitério dos Ronins** / **Coração da Forja**);
+arenas **Coliseu Carmesim**, **Catedral Profana**, **Templo dos Samurais Mortos**, **Forja Infernal**, **Manicômio Abandonado**, **Navio dos Condenados**, **Laboratório RX**, **Cemitério Congelado**, **Tumba das Serpentes**, **Floresta da Lua Sangrenta**, **Castelo dos Imortais** e **Trono do Abismo**, cada uma com elementos interativos e uma transição para um segundo cenário;
 Modo Arcade (escada de 12 lutas com final por personagem), 1 jogador vs CPU (5 dificuldades), 2 jogadores locais,
 treinamento, controles de toque e gamepad, remapeamento de teclado (J1 e J2) e de gamepad, sangue com poças
 persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por personagem) e **2 supergolpes por personagem**.
@@ -14,6 +12,12 @@ persistentes, ferimentos progressivos, **48 Sentenças de Sangue** (4 por person
 **Jogue no navegador:** https://luispauloalves500.github.io/sanguinarium/
 
 > **Lilith**, **Pestilus**, **Nymera** e **Varkhan** usam o modelo GLB do autor, animado com o sistema de poses do jogo (retarget procedural, sem clips baked). Os outros 8 lutadores ainda são placeholders de primitivas 3D (ver `CHECKPOINTS.md`).
+
+## Novidades da v0.12.0
+- **Pés no chão:** os lutadores pareciam flutuar porque o corpo dos GLB não acompanhava o comprimento das pernas no retarget, o `d.foot` procedural era menor que a sola real, e a sombra de contato sumia quando o preset cortava o shadow map. O ajuste visual (`src/render/footplant.js`) planta a sola no chão (só no visual; a simulação continua em y=0) e a mancha de contato fica sempre visível, inclusive no preset baixo.
+- **Arenas 2.5D:** fundo 2D procedural em camadas com parallax e chão, pilares, tochas e adereços 3D na frente. As 4 arenas anteriores foram refeitas nesse padrão. Entraram 8 arenas do GDD, no select e no Arcade: Manicômio Abandonado, Navio dos Condenados, Laboratório RX, Cemitério Congelado, Tumba das Serpentes, Floresta da Lua Sangrenta, Castelo dos Imortais e Trono do Abismo. O chão do Cemitério Congelado é gelo claro; o da Floresta é terra iluminada.
+- **Vozes de jogo de luta:** locutor grave com clips `.ogg`/`.mp3` (Piper, voz pt_BR-edresson-low, CC BY 4.0), preload, e `speechSynthesis` pt-BR como fallback. Os 12 lutadores têm vocalizações procedurais (ataque, dano, derrota, vitória). Volume separado **Vozes** nas opções, além de **Voz do locutor**. Licença em `assets/audio/announcer/LICENSE.txt`.
+- **Correções:** latch de borda do gamepad para toques curtos; rebalanceamento CPU×CPU no Difícil (n=10 por par, 220 lutas por lutador) com os 12 entre 41,8% e 60,0% — ver `reports/BALANCE-v012.md`.
 
 ## Novidades da v0.11.0
 - **Combate:** andada com aceleração/desaceleração por peso, avanço rápido e golpe com impulso no dash, troca de lado com atraso de 3 quadros. Hurtboxes segmentadas (cabeça, tronco, braços, pernas) independentes dos GLB, com overlay de depuração (`?boxes=1` ou `SANG.debug.setBoxes(true)`). Cada lutador ganhou golpes de comando únicos, ataque ao levantar e novas rotas de combo no chão e no ar (ainda abaixo da meta do GDD de 24 básicos e 12 combos). Especiais lentos só cancelam após confirmação de acerto; escala de dano e ricochete de parede (uma vez por combo).

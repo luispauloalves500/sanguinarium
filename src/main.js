@@ -17,7 +17,7 @@ import { preloadPestilus } from './characters/pestilus-glb.js';
 import { preloadNymera } from './characters/nymera-glb.js';
 import { preloadVarkhan } from './characters/varkhan-glb.js';
 
-export const VERSION = '0.11.0';
+export const VERSION = '0.12.0';
 
 const SIM_DT = 1 / 60;
 const params = new URLSearchParams(location.search);

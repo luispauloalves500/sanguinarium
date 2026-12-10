@@ -1,4 +1,4 @@
-# CHECKPOINTS — SANGUINARIUM v0.11.0
+# CHECKPOINTS — SANGUINARIUM v0.12.0
 
 Regra do GDD (§21): nada é marcado "Concluído" sem implementação real, testes de regressão **e validação nas
 plataformas-alvo**. Esta build foi validada em Chromium headless (SwiftShader, sem GPU), no site publicado
@@ -275,6 +275,15 @@ personagem; malhas separadas para desmembramento; medição de desempenho em GPU
 - O gamepad só foi testado com um gamepad simulado no navegador (sem controle físico neste ambiente).
 - O locutor depende de vozes pt-BR instaladas no sistema.
 - **v0.11:** o elenco avançou (17–19 básicos e 7–8 combos por lutador) mas ainda não fecha a meta do GDD de 24 básicos e 12 combos. O QA headless desta publicação fechou **160/160** (0 erros de console). A falha intermitente do harness de gamepad (Num7/Start), vista em versões anteriores, não apareceu nesta bateria, mas segue como risco conhecido.
+
+
+## v0.12
+- **A — Flutuação:** causa visual (retarget do GLB, sola procedural curta, sem sombra de contato quando o shadow map cai). Correção visual em `src/render/footplant.js` + blob sempre ligado. Teste de idle/agachado/aterrissagem nos 12 lutadores.
+- **B — Cenários 2.5D:** fundos pintados procedurais com parallax; props 3D e interativos preservados.
+- **C — Mais cenários:** 8 arenas do GDD (Manicômio, Navio, Laboratório RX, Cemitério Congelado, Tumba das Serpentes, Floresta da Lua Sangrenta, Castelo dos Imortais, Trono do Abismo), select e Arcade. Total 12.
+- **D — Correções:** chão claro do Cemitério e da Floresta; latch de gamepad; balanceamento Difícil n=10, todos entre 41,8% e 60,0% (`reports/BALANCE-v012.md`).
+- **E — Vozes:** locutor Piper pt-BR processado; fallback do navegador; vozes procedurais dos 12; volume Vozes.
+- **F — Golpes/combos:** a meta do GDD (24 básicos e 12 combos) continua aberta se este checkpoint não for fechado nesta publicação.
 
 ## Como reproduzir os testes
 ```bash
