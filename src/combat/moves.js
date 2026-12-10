@@ -1410,7 +1410,7 @@ export const CHARACTERS = {
       { id: 'lua_vermelha', name: 'Lua Vermelha', motion: [6, 6, 4], btn: 'lp', range: [2.2, 99], label: '→ → ← + J (longe)', simple: 'f', proposal: true },
       { id: 'despedacamento', name: 'Despedaçamento', motion: [2, 2, 4], btn: 'lk', range: [0, 1.8], label: '↓ ↓ ← + U (perto)', simple: 'b', proposal: true },
     ],
-    ai: { preferred: 1.8, zoning: 0.22, aggression: 0.40, feint: 0.10, pause: 0.24, jumpIn: 0.06, super: 0.08, fury: 0.10, specials: ['corte_lunar', 'salto_predador', 'mordida', 'danca_garras', 'investida_besta', 'garra_ceu', 'uivo', 'salto_sombra'],
+    ai: { preferred: 1.8, zoning: 0.22, aggression: 0.40, feint: 0.10, pause: 0.24, jumpIn: 0.09, super: 0.08, fury: 0.10, specials: ['corte_lunar', 'salto_predador', 'mordida', 'danca_garras', 'investida_besta', 'garra_ceu', 'uivo', 'salto_sombra'],
       close: ['mordida', 'danca_garras', 'corte_lunar', 'investida_besta'], long: ['uivo', 'salto_predador', 'investida_besta', 'salto_sombra'], antiAir: 'garra_ceu' },
   },
 

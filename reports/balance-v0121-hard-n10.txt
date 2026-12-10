@@ -1,4 +1,4 @@
-diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"lilith":{"w":109,"l":111,"d":0,"aborted":0,"n":220,"wr":0.495},"kazuro":{"w":107,"l":113,"d":0,"aborted":0,"n":220,"wr":0.486},"brakkor":{"w":110,"l":110,"d":0,"aborted":0,"n":220,"wr":0.5},"nymera":{"w":118,"l":102,"d":0,"aborted":0,"n":220,"wr":0.536},"pestilus":{"w":110,"l":110,"d":0,"aborted":0,"n":220,"wr":0.5},"rx99":{"w":106,"l":114,"d":0,"aborted":0,"n":220,"wr":0.482},"fenrakk":{"w":99,"l":121,"d":0,"aborted":0,"n":220,"wr":0.45},"azrael":{"w":111,"l":109,"d":0,"aborted":0,"n":220,"wr":0.505},"seraphis":{"w":124,"l":96,"d":0,"aborted":0,"n":220,"wr":0.564},"dullahan":{"w":97,"l":123,"d":0,"aborted":0,"n":220,"wr":0.441},"magnus":{"w":106,"l":114,"d":0,"aborted":0,"n":220,"wr":0.482}}
+diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"lilith":{"w":109,"l":111,"d":0,"aborted":0,"n":220,"wr":0.495},"kazuro":{"w":107,"l":113,"d":0,"aborted":0,"n":220,"wr":0.486},"brakkor":{"w":111,"l":109,"d":0,"aborted":0,"n":220,"wr":0.505},"nymera":{"w":117,"l":103,"d":0,"aborted":0,"n":220,"wr":0.532},"pestilus":{"w":110,"l":110,"d":0,"aborted":0,"n":220,"wr":0.5},"rx99":{"w":106,"l":114,"d":0,"aborted":0,"n":220,"wr":0.482},"fenrakk":{"w":101,"l":119,"d":0,"aborted":0,"n":220,"wr":0.459},"azrael":{"w":111,"l":109,"d":0,"aborted":0,"n":220,"wr":0.505},"seraphis":{"w":122,"l":98,"d":0,"aborted":0,"n":220,"wr":0.555},"dullahan":{"w":97,"l":123,"d":0,"aborted":0,"n":220,"wr":0.441},"magnus":{"w":106,"l":114,"d":0,"aborted":0,"n":220,"wr":0.482}}
 {
  "difficulty": 2,
  "n": 10,
@@ -58,12 +58,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr1": 0.3
   },
   "varkhan x fenrakk": {
-   "w1": 6,
-   "w2": 4,
+   "w1": 7,
+   "w2": 3,
    "d": 0,
    "aborted": 0,
    "n": 10,
-   "wr1": 0.6
+   "wr1": 0.7
   },
   "varkhan x azrael": {
    "w1": 7,
@@ -322,12 +322,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr1": 0.7
   },
   "brakkor x fenrakk": {
-   "w1": 7,
-   "w2": 3,
+   "w1": 8,
+   "w2": 2,
    "d": 0,
    "aborted": 0,
    "n": 10,
-   "wr1": 0.7
+   "wr1": 0.8
   },
   "brakkor x azrael": {
    "w1": 4,
@@ -626,12 +626,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr1": 0.5
   },
   "fenrakk x varkhan": {
-   "w1": 5,
-   "w2": 5,
+   "w1": 6,
+   "w2": 4,
    "d": 0,
    "aborted": 0,
    "n": 10,
-   "wr1": 0.5
+   "wr1": 0.6
   },
   "fenrakk x lilith": {
    "w1": 4,
@@ -658,12 +658,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr1": 0.2
   },
   "fenrakk x nymera": {
-   "w1": 3,
-   "w2": 7,
+   "w1": 4,
+   "w2": 6,
    "d": 0,
    "aborted": 0,
    "n": 10,
-   "wr1": 0.3
+   "wr1": 0.4
   },
   "fenrakk x pestilus": {
    "w1": 5,
@@ -690,12 +690,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr1": 0.6
   },
   "fenrakk x seraphis": {
-   "w1": 7,
-   "w2": 3,
+   "w1": 8,
+   "w2": 2,
    "d": 0,
    "aborted": 0,
    "n": 10,
-   "wr1": 0.7
+   "wr1": 0.8
   },
   "fenrakk x dullahan": {
    "w1": 7,
@@ -858,12 +858,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr1": 0.7
   },
   "seraphis x fenrakk": {
-   "w1": 6,
-   "w2": 4,
+   "w1": 5,
+   "w2": 5,
    "d": 0,
    "aborted": 0,
    "n": 10,
-   "wr1": 0.6
+   "wr1": 0.5
   },
   "seraphis x azrael": {
    "w1": 3,
@@ -1092,20 +1092,20 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr": 0.486
   },
   "brakkor": {
-   "w": 110,
-   "l": 110,
+   "w": 111,
+   "l": 109,
    "d": 0,
    "aborted": 0,
    "n": 220,
-   "wr": 0.5
+   "wr": 0.505
   },
   "nymera": {
-   "w": 118,
-   "l": 102,
+   "w": 117,
+   "l": 103,
    "d": 0,
    "aborted": 0,
    "n": 220,
-   "wr": 0.536
+   "wr": 0.532
   },
   "pestilus": {
    "w": 110,
@@ -1124,12 +1124,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr": 0.482
   },
   "fenrakk": {
-   "w": 99,
-   "l": 121,
+   "w": 101,
+   "l": 119,
    "d": 0,
    "aborted": 0,
    "n": 220,
-   "wr": 0.45
+   "wr": 0.459
   },
   "azrael": {
    "w": 111,
@@ -1140,12 +1140,12 @@ diff 2 TOTAL {"varkhan":{"w":123,"l":97,"d":0,"aborted":0,"n":220,"wr":0.559},"l
    "wr": 0.505
   },
   "seraphis": {
-   "w": 124,
-   "l": 96,
+   "w": 122,
+   "l": 98,
    "d": 0,
    "aborted": 0,
    "n": 220,
-   "wr": 0.564
+   "wr": 0.555
   },
   "dullahan": {
    "w": 97,
